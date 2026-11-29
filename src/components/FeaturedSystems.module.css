@@ -1,0 +1,37 @@
+:global(#webpoint-systems).section { padding:85px 30px; background:#f5f8fc!important; position:relative; border-block:1px solid #e2e9f2!important; color:#1f3449!important; font-family:'Segoe UI',sans-serif; }
+:global(#webpoint-systems) .container { max-width:1200px; margin:auto; }
+:global(#webpoint-systems) .intro { display:flex; align-items:end; justify-content:space-between; gap:45px; margin-bottom:38px; }
+:global(#webpoint-systems) .kicker { color:#6c8796!important; font-size:12px; font-weight:600; letter-spacing:1.6px; }
+:global(#webpoint-systems) h2 { color:#223d4d!important; font-size:clamp(30px,3.3vw,44px); font-weight:500; line-height:1.16; letter-spacing:-1.5px; margin:15px 0 0; background:transparent!important; }
+:global(#webpoint-systems) h2>span { color:#6a8b92!important; }
+:global(#webpoint-systems) .intro>p { max-width:370px; color:#748995!important; font-size:15px; line-height:1.85; }
+:global(#webpoint-systems) .grid { display:grid; grid-template-columns:1fr 1fr; gap:26px; }
+:global(#webpoint-systems) .card { --accent:#1e7250; --soft:#e8f7ed; --edge:#c9e5d5; --muted:#648b75; padding:29px; border:1px solid var(--edge)!important; border-radius:20px; background:var(--soft)!important; box-shadow:0 15px 45px #3159460d!important; overflow:hidden; transition:translate .25s,box-shadow .25s; }
+:global(#webpoint-systems) .card[data-theme=salon] { --accent:#ad4420; --soft:#fff1e6; --edge:#f0d2b9; --muted:#ad8363; }
+:global(#webpoint-systems) .cardTop { display:flex; align-items:center; gap:12px; font-size:10px; letter-spacing:1.1px; color:var(--muted)!important; }
+:global(#webpoint-systems) .icon { color:var(--accent)!important; background:#ffffffaa!important; border:1px solid var(--edge)!important; padding:11px; border-radius:12px; display:flex; }
+:global(#webpoint-systems) .icon svg { width:23px; height:23px; }
+:global(#webpoint-systems) .cardTop>small { margin-left:auto; color:var(--muted)!important; font-size:12px; }
+:global(#webpoint-systems) h3 { font-size:34px; color:var(--accent)!important; font-weight:550; letter-spacing:-1px; margin:25px 0 12px; background:transparent!important; }
+:global(#webpoint-systems) .cardCopy>p { color:var(--muted)!important; font-size:15px; line-height:1.8; min-height:80px; }
+:global(#webpoint-systems) .preview { display:block; margin:25px 0 22px; border:1px solid var(--edge)!important; border-radius:11px; overflow:hidden; background:white!important; box-shadow:0 10px 24px #253a4012!important; transition:translate .25s; }
+:global(#webpoint-systems) .chrome { display:flex; gap:5px; align-items:center; padding:10px 12px; background:#ffffff!important; color:var(--muted)!important; font-size:9px; border-bottom:1px solid var(--edge)!important; }
+:global(#webpoint-systems) .chrome>i { width:5px; height:5px; border-radius:50%; background:var(--edge)!important; }
+:global(#webpoint-systems) .chrome>span { margin-left:9px; color:var(--muted)!important; }
+:global(#webpoint-systems) .chrome>svg { margin-left:auto; }
+:global(#webpoint-systems) .preview img { display:block; width:100%; height:auto; aspect-ratio:1.95; object-fit:cover; object-position:top; }
+:global(#webpoint-systems) .features { list-style:none; padding:0; margin:0 0 25px; display:flex; flex-wrap:wrap; gap:10px 15px; }
+:global(#webpoint-systems) .features li { color:var(--muted)!important; font-size:12px; display:flex; align-items:center; gap:5px; }
+:global(#webpoint-systems) .features svg { color:var(--accent)!important; }
+:global(#webpoint-systems) .cardBottom { border-top:1px solid var(--edge)!important; padding-top:22px; display:flex; align-items:center; justify-content:space-between; gap:15px; }
+:global(#webpoint-systems) .cardBottom>div>span { display:block; color:var(--muted)!important; font-size:9px; letter-spacing:1.4px; margin-bottom:6px; }
+:global(#webpoint-systems) .cardBottom strong { color:var(--accent)!important; font-size:21px; font-weight:550; letter-spacing:-.5px; }
+:global(#webpoint-systems) .cardBottom strong small { color:var(--muted)!important; font-size:11px; font-weight:400; letter-spacing:0; }
+:global(#webpoint-systems) .cardBottom>a { display:flex; align-items:center; gap:14px; padding:12px 15px; color:white!important; background:var(--accent)!important; border:1px solid var(--accent)!important; border-radius:7px; text-decoration:none; font-size:12px; font-weight:600; }
+:global(#webpoint-systems) .cardBottom>a svg { color:white!important; }
+:global(#webpoint-systems) svg { fill:none!important; stroke:currentColor!important; flex-shrink:0; }
+:global(#webpoint-systems) :is(a,button):focus-visible { outline:3px solid var(--accent); outline-offset:5px; }
+:global(#webpoint-systems) .footnote { color:#8a9ca5!important; font-size:12px; margin-top:25px; text-align:center; }
+@media(hover:hover) and (prefers-reduced-motion:no-preference) { :global(#webpoint-systems) .card:hover { translate:0 -5px; box-shadow:0 22px 45px #31594617!important; }:global(#webpoint-systems) .preview:hover { translate:0 -3px; } }
+@media(max-width:850px) { :global(#webpoint-systems) .intro { display:block; }:global(#webpoint-systems) .intro>p { margin-top:23px; max-width:100%; }:global(#webpoint-systems) .grid { gap:18px; }:global(#webpoint-systems) .card { padding:22px; }:global(#webpoint-systems) .cardBottom { flex-wrap:wrap; } }
+@media(max-width:650px) { :global(#webpoint-systems).section { padding:60px 23px; }:global(#webpoint-systems) .grid { grid-template-columns:1fr; }:global(#webpoint-systems) h2 { font-size:32px; }:global(#webpoint-systems) .card { padding:25px; }:global(#webpoint-systems) .cardCopy>p { min-height:0; font-size:14px; }:global(#webpoint-systems) .cardBottom { gap:20px; }:global(#webpoint-systems) .cardBottom>a { font-size:12px; }:global(#webpoint-systems) .footnote { font-size:11px; } }

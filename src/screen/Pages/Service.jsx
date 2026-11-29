@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import styles from './Services.module.css';
 
 import websiteDevImg from '../../assets/webpost.jpeg';
+import FeaturedSystems from '../../components/FeaturedSystems';
 
 const Services = () => {
   const [activeService, setActiveService] = useState('website');
@@ -754,6 +755,8 @@ const Services = () => {
 
         </div>
       </div>
+
+      <FeaturedSystems />
 
       {/* =====================================================
           SERVICES GRID SECTION

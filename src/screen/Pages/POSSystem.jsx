@@ -432,7 +432,7 @@ const POSSystem = () => {
                 <li>✓ Mobile App Included</li>
                 <li>✓ Live Chat Support</li>
               </ul>
-              <button className={styles.posTypeBtn} style={{ background: '#8b5cf6' }} onClick={() => navigate('/contact')}>
+              <button className={styles.posTypeBtn} style={{ background: '#8b5cf6' }} onClick={() => navigate('/mint-pos')}>
                 Get Cloud POS
               </button>
             </div>

@@ -30,6 +30,8 @@ import Service from './screen/Pages/Service';
 import WebService from './screen/WebService';
 import Systems from './screen/Pages/Systems';
 import POSSystem from './screen/Pages/POSSystem';
+import MintPOS from './screen/Pages/MintPOS';
+import SalonFlow from './screen/Pages/SalonFlow';
 import DigitalSolution from './screen/Pages/DigitalSolution';
 
 import AddRest from './screen/Resturant/AddRest';
@@ -137,6 +139,8 @@ const UserDashboardLayout = ({ children }) => {
 // ─────────────────────────────────────────────────────────────
 
 const ROUTES_WITHOUT_LAYOUT = [
+  '/mint-pos',
+  '/salonflow',
   // Restaurant Routes
   '/addrest',
   '/restaurant/menu',
@@ -417,6 +421,16 @@ function App() {
           <Route
             path="/systems"
             element={<Systems />}
+          />
+
+          <Route
+            path="/salonflow"
+            element={<SalonFlow />}
+          />
+
+          <Route
+            path="/mint-pos"
+            element={<MintPOS />}
           />
 
           <Route
@@ -772,5 +786,5 @@ function App() {
   );
 }
 
-
+  
 export default App;
