@@ -107,3 +107,10 @@
 
 .page:global(#salonflow-page) .centerHeading h2>span,.page:global(#salonflow-page) .industryStrip b,.page:global(#salonflow-page) .planTop b,.page:global(#salonflow-page) .planButton { color:#793a20!important; }
 .page:global(#salonflow-page) .actualPrice>span,.page:global(#salonflow-page) .actualPrice>small { color:#674634!important; font-size:14px; }
+
+/* WhatsApp contact action in the demo enquiry section. */
+.page:global(#salonflow-page) .whatsappButton { display:inline-flex; align-items:center; justify-content:center; gap:11px; width:fit-content; max-width:100%; margin-top:23px; padding:13px 18px; min-height:50px; border:1px solid #128c48!important; border-radius:9px; color:#fff!important; background:#128c48!important; font-size:15px; font-weight:600; line-height:1.5; box-shadow:0 6px 18px #128c4826; transition:background .2s,box-shadow .2s; }
+.page:global(#salonflow-page) .whatsappButton:hover { background:#087c3b!important; border-color:#087c3b!important; box-shadow:0 8px 22px #128c4833; }
+.page:global(#salonflow-page) .whatsappButton svg:first-child { width:23px; height:23px; fill:currentColor!important; stroke:none!important; }
+.page:global(#salonflow-page) .whatsappButton svg:last-child { width:16px; height:16px; }
+.page:global(#salonflow-page) .planFeatures li { line-height:1.6; }
