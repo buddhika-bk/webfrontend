@@ -42,7 +42,11 @@ function Header() {
   const { pathname } = useLocation();
   const { user, logout, isAuthenticated } = useAuth();
 
-  const activeIndex = NAV.findIndex((n) => pathname.startsWith(n.path));
+  // service sub-pages light up the Services tab
+  const SERVICE_PAGES = ['/pos-system', '/systems', '/webservice', '/digital-solution', '/mint-pos', '/salonflow'];
+  const navPath = SERVICE_PAGES.some((p) => pathname.startsWith(p)) ? '/service' : pathname;
+  const activeIndex = NAV.findIndex((n) => navPath.startsWith(n.path));
+  const isDemo = pathname.toLowerCase().startsWith("/demo");
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -193,7 +197,8 @@ function Header() {
         </div>
       </header>
 
-      {/* ── mobile floating tab bar ── */}
+      {/* ── mobile floating tab bar (not on client demo sites) ── */}
+      {!isDemo && (
       <nav className="wph-tabbar" aria-label="Mobile">
         {NAV.map((item, i) => {
           const Icon = item.icon;
@@ -225,6 +230,7 @@ function Header() {
           <span className="wph-tab-label">More</span>
         </button>
       </nav>
+      )}
 
       {/* ── mobile bottom sheet ── */}
       <div className={`wph-sheet-backdrop ${sheet ? 'is-open' : ''}`} onClick={() => setSheet(false)} aria-hidden="true" />

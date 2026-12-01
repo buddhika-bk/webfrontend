@@ -1,0 +1,100 @@
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const base=process.env.PREVIEW_URL||'http://127.0.0.1:5182';
+(async()=>{
+  fs.mkdirSync('tmp/lms-qa',{recursive:true});
+  const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_EXECUTABLE_PATH||undefined});
+  const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(base+'/webpoint-lms',{waitUntil:'domcontentloaded'});
+  const frame=page.locator('#preview [data-theme]');
+  const nav=page.getByRole('navigation',{name:'Webpoint LMS demo navigation'});
+  const content=page.getByLabel('LMS demo content',{exact:true});
+  const screens=['Home','Math lessons','Practice','My tutes','Game Mode','Math tutor','Messages','My progress','My profile','Help'];
+  await page.screenshot({path:'tmp/lms-qa/desktop-hero.png'});
+  for(const dark of [false,true]){
+    if(dark)await page.getByRole('button',{name:'Switch LMS demo to dark mode'}).click();
+    for(const name of screens){
+      await nav.getByRole('button',{name,exact:true}).click();
+      assert.equal(Math.round((await frame.boundingBox()).height),740);
+      await content.getByRole('heading',{name:name==='Home'?'Hello, Demo learner!':name,exact:true}).waitFor();
+    }
+    await nav.getByRole('button',{name:'Home',exact:true}).click();
+    await frame.screenshot({path:`tmp/lms-qa/desktop-${dark?'dark':'light'}.png`});
+  }
+  await nav.getByRole('button',{name:'Math lessons',exact:true}).click();
+  await content.getByLabel('Search lessons',{exact:true}).fill('Circles');
+  assert.equal(await content.locator('[class*="lessonCard_"]').count(),1);
+  await content.getByRole('button',{name:/Circles/}).click();
+  await content.getByRole('button',{name:'Mark as read',exact:true}).click();
+  await content.getByRole('button',{name:'Try practice',exact:true}).click();
+  await content.getByRole('radio',{name:'8 cm',exact:true}).check();
+  await content.getByRole('button',{name:'Check answer',exact:true}).click();
+  await content.getByText('Diameter = 2 × radius = 2 × 4 = 8 cm.',{exact:true}).waitFor();
+  await content.getByRole('button',{name:'Next question',exact:true}).click();
+  await content.getByRole('radio',{name:'Radius',exact:true}).check();
+  await content.getByRole('button',{name:'Check answer',exact:true}).click();
+  await content.getByRole('button',{name:'Finish sample practice',exact:true}).click();
+  await nav.getByRole('button',{name:'My progress',exact:true}).click();
+  assert.match(await content.innerText(),/100%/);
+  assert.match(await content.innerText(),/1\/8/);
+  await content.getByRole('button',{name:'Show as table',exact:true}).click();
+  assert.equal(await content.locator('tbody tr').count(),3);
+  await nav.getByRole('button',{name:'My tutes',exact:true}).click();
+  const pdf=await page.request.get(base+'/documents/lms-sample-circles-worksheet.pdf');
+  assert.equal((await pdf.body()).subarray(0,5).toString(),'%PDF-');
+  const [download]=await Promise.all([page.waitForEvent('download'),content.getByRole('link',{name:'Download worksheet',exact:true}).click()]);
+  assert.equal(await download.failure(),null);
+  await content.getByLabel('A note for your sample teacher',{exact:true}).fill('Sample investigation complete.');
+  await content.getByRole('button',{name:'Hand in sample assignment',exact:true}).click();
+  assert.equal(await content.getByRole('button',{name:'Handed in',exact:true}).isDisabled(),true);
+  await nav.getByRole('button',{name:'Game Mode',exact:true}).click();
+  await content.getByRole('button',{name:'Continue adventure',exact:true}).click();
+  await content.getByLabel('Game answer',{exact:true}).fill('3');
+  await content.getByRole('button',{name:'Check challenge',exact:true}).click();
+  await content.getByRole('button',{name:'Level 2 available',exact:true}).waitFor();
+  await nav.getByRole('button',{name:'Math tutor',exact:true}).click();
+  await content.getByLabel('Explanation language',{exact:true}).selectOption('සිංහල');
+  await content.getByRole('button',{name:'Explain how to find 25% of 80.',exact:true}).click();
+  assert.match(await content.innerText(),/හතරෙන් එකකි/);
+  await content.getByLabel('Your maths question',{exact:true}).fill('A different example');
+  await content.getByRole('button',{name:'Ask sample tutor',exact:true}).click();
+  assert.match(await content.innerText(),/A live AI tutor is not connected/);
+  await nav.getByRole('button',{name:'Messages',exact:true}).click();
+  await content.getByLabel('Your message',{exact:true}).fill('Local test message');
+  await content.getByRole('button',{name:'Save sample message',exact:true}).click();
+  assert.match(await content.innerText(),/Local test message/);
+  await nav.getByRole('button',{name:'My profile',exact:true}).click();
+  await content.getByLabel('Display name',{exact:true}).fill('Test learner');
+  await content.getByRole('button',{name:'Save sample profile',exact:true}).click();
+  await nav.getByRole('button',{name:'Home',exact:true}).click();
+  await content.getByRole('heading',{name:'Hello, Test learner!',exact:true}).waitFor();
+  await page.getByRole('button',{name:'Reference screens',exact:true}).click();
+  assert.equal(await content.getByLabel('LMS reference image',{exact:true}).locator('option').count(),11);
+  await content.getByLabel('LMS reference image',{exact:true}).selectOption('home-dark');
+  await content.locator('img').evaluate(image=>image.decode());
+  assert.ok(await content.locator('img').evaluate(image=>image.naturalWidth>0));
+  await page.getByRole('button',{name:'Reset demo',exact:true}).click();
+  assert.equal(await frame.getAttribute('data-theme'),'light');
+  for(const width of [1024,390]){
+    await page.setViewportSize({width,height:1000});
+    await page.evaluate(()=>scrollTo(0,0));
+    await page.screenshot({path:`tmp/lms-qa/${width}-hero.png`});
+    await frame.screenshot({path:`tmp/lms-qa/${width}-light.png`});
+    await page.getByRole('button',{name:'Switch LMS demo to dark mode'}).click();
+    await frame.screenshot({path:`tmp/lms-qa/${width}-dark.png`});
+    await page.getByRole('button',{name:'Switch LMS demo to light mode'}).click();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Overflow at '+width);
+    assert.equal(Math.round((await frame.boundingBox()).height),width<=760?840:740);
+  }
+  for(const route of ['/home','/service']){
+    await page.goto(base+route,{waitUntil:'domcontentloaded'});
+    const links=page.locator('#webpoint-systems a[href="/webpoint-lms"]');
+    assert.equal(await links.count(),2);
+    await links.last().click();await page.waitForURL('**/webpoint-lms');
+  }
+  assert.deepEqual(errors,[]);
+  console.log(JSON.stringify({screens:10,themes:2,referenceImages:11,viewports:[1440,1024,390],practiceAndProgress:true,assignment:true,game:true,tutorExamples:true,localMessages:true,profile:true,pdf:true,homeAndServicesLinks:true,errors}));
+  await browser.close();
+})().catch(e=>{console.error(e);process.exit(1)});

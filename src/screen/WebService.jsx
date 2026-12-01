@@ -4,6 +4,12 @@ import {
   FiArrowRight,
   FiArrowUpRight,
   FiCheck,
+  FiChevronLeft,
+  FiHeart,
+  FiHome,
+  FiSearch,
+  FiShoppingBag,
+  FiUser,
   FiClock,
   FiMonitor,
   FiSettings,
@@ -24,6 +30,9 @@ import cartImg from '../assets/democard.png';
 import dressImg from '../assets/demodress.png';
 import phoneImg from '../assets/demophone.png';
 import saloonImg from '../assets/demosaloon.png';
+import shoeShot from '../assets/mobile-shop/shoe.webp';
+import bagShot from '../assets/mobile-shop/bag.webp';
+import dressShot from '../assets/mobile-shop/dress.webp';
 
 const services = [
   {
@@ -149,8 +158,64 @@ const WebService = () => {
                 </div>
                 <img src={demoshopImg} alt="Demo shop website built by WebPoint" />
               </div>
-              <div className={`wp-glass ${styles.phone}`}>
-                <img src={phoneImg} alt="" />
+              <div className={`wp-glass ${styles.phone}`} aria-label="Example mobile shop website built by WebPoint" role="img">
+                <div className={styles.screen}>
+                  <div className={styles.status}>
+                    <b>9:41</b>
+                    <span className={styles.statusIcons} aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                  </div>
+                  <div className={styles.mTop}>
+                    <span className={styles.mRound}><FiChevronLeft /></span>
+                    <strong>BKSTAR</strong>
+                    <span className={styles.mRound}>
+                      <FiShoppingBag />
+                      <em>2</em>
+                    </span>
+                  </div>
+                  <div className={styles.mSearch}>
+                    <FiSearch /> Search shoes, bags
+                  </div>
+                  <div className={styles.mPromo}>
+                    <img src={shoeShot} alt="" />
+                    <div>
+                      <small>New season</small>
+                      <b>Up to 30% off</b>
+                      <span>Shop now</span>
+                    </div>
+                  </div>
+                  <div className={styles.mChips}>
+                    <span className={styles.mChipOn}>All</span>
+                    <span>Shoes</span>
+                    <span>Bags</span>
+                    <span>Dresses</span>
+                  </div>
+                  <p className={styles.mTitle}>Trending</p>
+                  <div className={styles.mGrid}>
+                    {[
+                      { img: bagShot, name: 'Urban Backpack', price: 'Rs 6,450' },
+                      { img: dressShot, name: 'Chiffon Dress', price: 'Rs 4,990' },
+                    ].map((item) => (
+                      <div key={item.name} className={styles.mCard}>
+                        <img src={item.img} alt="" />
+                        <small>{item.name}</small>
+                        <div>
+                          <b>{item.price}</b>
+                          <span>+</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className={styles.mTabbar} aria-hidden="true">
+                    <span><FiHome /></span>
+                    <span className={styles.mTabOn}><FiShoppingBag /></span>
+                    <span><FiHeart /></span>
+                    <span><FiUser /></span>
+                  </div>
+                </div>
               </div>
               <div className={`wp-glass ${styles.badge}`}>
                 <b className="wp-accent">48h</b>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   FiArrowRight,
@@ -10,7 +10,7 @@ import {
   FiCoffee,
   FiCpu,
   FiDollarSign,
-  FiLock,
+  FiMove,
   FiMonitor,
   FiPenTool,
   FiPlusSquare,
@@ -22,10 +22,11 @@ import {
   FiWifiOff,
   FiZap,
 } from 'react-icons/fi';
-import { GlassBackdrop, GlassOrbs, SectionHead, TiltCard } from '../../components/glass/Glass';
+import { GlassBackdrop, SectionHead, TiltCard } from '../../components/glass/Glass';
 import { useReveal } from '../../components/glass/motion';
 import FeaturedSystems from '../../components/FeaturedSystems';
 import CreativeStudio from '../../components/glass/CreativeStudio';
+import HeroScene from '../../components/glass/HeroScene';
 import styles from './HomeStyle.module.css';
 
 const services = [
@@ -120,12 +121,81 @@ const basePackages = [
   },
 ];
 
-const heroLines = ['Software', 'That Drives', 'Growth'];
+const heroWords = [
+  { text: 'Websites', grad: 'linear-gradient(100deg, #9cc4ff, #3b82f6)' },
+  { text: 'POS Systems', grad: 'linear-gradient(100deg, #ffb27a, #ff6a00)' },
+  { text: 'ERP Software', grad: 'linear-gradient(100deg, #c7b8ff, #6366f1)' },
+  { text: 'Mobile Apps', grad: 'linear-gradient(100deg, #7cf0d0, #22c55e)' },
+  { text: 'Brands', grad: 'linear-gradient(100deg, #ffd27a, #ff7a1a)' },
+];
+
+const heroScreens = [
+  { key: 'web', code: 'WEB', name: 'Websites', kind: 'Web development', accent: '#3b82f6', path: '/webservice' },
+  { key: 'pos', code: 'POS', name: 'POS Systems', kind: 'Offline & cloud', accent: '#ff7a1a', path: '/pos-system' },
+  { key: 'erp', code: 'ERP', name: 'Webpoint One', kind: 'ERP system', accent: '#6366f1', path: '/service#webpoint-systems' },
+  { key: 'salon', code: 'SAL', name: 'SalonFlow', kind: 'Salon management', accent: '#f97316', path: '/salonflow' },
+  { key: 'lms', code: 'LMS', name: 'Webpoint LMS', kind: 'Learning platform', accent: '#eab308', path: '/service#webpoint-systems' },
+  { key: 'app', code: 'APP', name: 'Mobile Apps', kind: 'iOS & Android', accent: '#22c55e', path: '/service' },
+]
+
+const heroStats = [
+  { to: 100, suffix: '+', label: 'Projects delivered' },
+  { to: 48, suffix: 'h', label: 'Website delivery' },
+  { to: 24, suffix: '/7', label: 'Support' },
+  { to: 99.9, suffix: '%', label: 'Satisfaction', decimals: 1 },
+];
+
+/** Counts up to `to` once it scrolls into view. */
+function CountUp({ to, suffix = '', decimals = 0 }) {
+  const ref = useRef(null);
+  const [val, setVal] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setVal(to);
+      return undefined;
+    }
+    let raf = 0;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      const start = performance.now();
+      const tick = (now) => {
+        const p = Math.min(1, (now - start) / 1600);
+        setVal(to * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    });
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [to]);
+  return (
+    <span ref={ref}>
+      {val.toFixed(decimals)}
+      {suffix}
+    </span>
+  );
+}
+
 
 const Home = () => {
   const navigate = useNavigate();
   const [usdRate, setUsdRate] = useState(336);
+  const [front, setFront] = useState(0);
+  const [wordIdx, setWordIdx] = useState(0);
   useReveal();
+
+  // rotating headline word
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const id = setInterval(() => setWordIdx((i) => (i + 1) % heroWords.length), 2600);
+    return () => clearInterval(id);
+  }, []);
 
   // indicative LKR rate shown beside the USD prices
   useEffect(() => {
@@ -142,87 +212,94 @@ const Home = () => {
     <div className={`wp ${styles.home}`}>
       <GlassBackdrop />
 
-      {/* ═════════════ HERO — glass frame ═════════════ */}
-      <section className={`wp-hero ${styles.hero}`} id="home">
-        <GlassOrbs
-          items={[
-            { size: 180, left: '2%', top: '22%', depth: 40 },
-            { size: 120, right: '6%', top: '14%', depth: -36, orange: true },
-            { size: 70, right: '30%', bottom: '8%', depth: 60 },
-          ]}
+      {/* ═════════════ HERO — 3D product universe ═════════════ */}
+      <section className={styles.hero} id="home">
+        <div className={styles.heroFloor} aria-hidden="true" />
+        <div className={styles.heroBeam} aria-hidden="true" />
+
+        <HeroScene
+          className={styles.heroScene}
+          screens={heroScreens}
+          onFront={setFront}
+          onSelect={(key) => navigate(heroScreens.find((x) => x.key === key)?.path || '/service')}
         />
 
-        <div className={`wp-frame wp-glass wp-glass--lg ${styles.frame}`}>
-          <div className="wp-frame-lines" aria-hidden="true" />
-
-          <div className={styles.heroTop}>
-            <span className="wp-eyebrow">
+        <div className={styles.heroInner}>
+          <div className={styles.heroCopy}>
+            <span className={`wp-eyebrow ${styles.heroEyebrow}`}>
               <i />
               Trusted by 100+ Sri Lankan businesses
             </span>
-            <span className={styles.heroMeta}>Web · POS · Software · Design</span>
-          </div>
 
-          <h1 className={styles.heroTitle} aria-label="Software that drives growth">
-            {heroLines.map((line, i) => (
-              <span key={line} className={styles.heroLine} style={{ '--i': i }} aria-hidden="true">
-                <span>
-                  {line}
-                  {i === 2 && <em className={styles.heroDot}>.</em>}
-                </span>
+            <h1 className={styles.heroTitle}>
+              <span className={styles.heroRow}>We build</span>
+              <span className={styles.heroRotator}>
+                {heroWords.map((w, i) => {
+                  const state =
+                    i === wordIdx ? styles.wordIn : i === (wordIdx + heroWords.length - 1) % heroWords.length ? styles.wordOut : '';
+                  return (
+                    <span key={w.text} className={`${styles.heroWord} ${state}`} style={{ '--g': w.grad }} aria-hidden={i !== wordIdx}>
+                      {w.text}
+                    </span>
+                  );
+                })}
               </span>
-            ))}
-          </h1>
+              <span className={styles.heroRow}>
+                that drive growth<em>.</em>
+              </span>
+            </h1>
 
-          <div className={styles.heroMid}>
+            <p className={styles.heroLead}>
+              Websites, POS, ERP and creative work — designed, engineered and supported in-house by WebPoint.lk, so Sri
+              Lankan businesses sell more and decide faster.
+            </p>
+
             <div className={styles.heroActions}>
               <button className="wp-btn wp-btn--primary" onClick={() => navigate('/contact')}>
                 Let&apos;s Talk <FiArrowRight />
               </button>
-              <button className="wp-btn" onClick={() => scrollTo('#services')}>
-                Explore Services
+              <button className="wp-btn" onClick={() => scrollTo('#webpoint-systems')}>
+                Explore products <FiArrowUpRight />
               </button>
             </div>
 
-            <p className={styles.heroLead}>
-              Turn your ideas into fast websites, reliable POS and custom software. We blend clarity, trust and
-              innovation — helping Sri Lankan businesses sell more and decide faster.
-            </p>
-          </div>
-
-          <div className={styles.heroBottom}>
-            <div className={styles.heroCaption}>
-              <p>
-                <i aria-hidden="true" />
-                48-hour website delivery, 24/7 support and 99.9% client satisfaction.
-              </p>
-              <button className="wp-scroll-cue" onClick={() => scrollTo('#services')}>
-                <span aria-hidden="true" />
-                Scroll down
-              </button>
-            </div>
-
-            <div className={styles.heroCards}>
-              <TiltCard className={styles.heroCard} max={10}>
-                <h3>Accelerate Growth</h3>
-                <p>Scale with precision and confidence.</p>
-                <svg className={styles.chart} viewBox="0 0 260 120" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-                  {[52, 38, 26, 92, 80].map((h, i) => (
-                    <rect key={i} x={6 + i * 52} y={120 - h} width="40" height={h} rx="5" />
-                  ))}
-                  <path d="M6 88 C 40 70, 60 92, 90 84 S 140 104, 170 62 S 220 18, 252 34" />
-                </svg>
-              </TiltCard>
-              <TiltCard className={`${styles.heroCard} ${styles.heroCardAlt}`} max={10}>
-                <h3>Secure &amp; Cloud-Ready</h3>
-                <p>Protect your data while you innovate.</p>
-                <div className={styles.lock} aria-hidden="true">
-                  <FiLock />
+            <div className={styles.heroStats}>
+              {heroStats.map((st) => (
+                <div key={st.label} className={styles.heroStat}>
+                  <strong>
+                    <CountUp to={st.to} suffix={st.suffix} decimals={st.decimals} />
+                  </strong>
+                  <span>{st.label}</span>
                 </div>
-              </TiltCard>
+              ))}
             </div>
           </div>
         </div>
+
+        {/* which product is facing the viewer */}
+        <button
+          type="button"
+          className={`wp-glass ${styles.heroNow}`}
+          style={{ '--accent': heroScreens[front].accent }}
+          onClick={() => navigate(heroScreens[front].path)}
+          key={heroScreens[front].key}
+        >
+          <i aria-hidden="true" />
+          <span>
+            <small>Now orbiting · {heroScreens[front].kind}</small>
+            <b>{heroScreens[front].name}</b>
+          </span>
+          <FiArrowUpRight />
+        </button>
+
+        <div className={styles.heroHint} aria-hidden="true">
+          <FiMove /> Drag to spin · tap a tile
+        </div>
+
+        <button className={`wp-scroll-cue ${styles.heroCue}`} onClick={() => scrollTo('#services')}>
+          <span aria-hidden="true" />
+          Scroll down
+        </button>
       </section>
 
       {/* ═════════════ INDUSTRIES MARQUEE ═════════════ */}

@@ -32,6 +32,8 @@ import Systems from './screen/Pages/Systems';
 import POSSystem from './screen/Pages/POSSystem';
 import MintPOS from './screen/Pages/MintPOS';
 import SalonFlow from './screen/Pages/SalonFlow';
+import WebpointOne from './screen/Pages/WebpointOne';
+import WebpointLMS from './screen/Pages/WebpointLMS';
 import DigitalSolution from './screen/Pages/DigitalSolution';
 
 import AddRest from './screen/Resturant/AddRest';
@@ -141,6 +143,8 @@ const UserDashboardLayout = ({ children }) => {
 const ROUTES_WITHOUT_LAYOUT = [
   '/mint-pos',
   '/salonflow',
+  '/webpoint-one',
+  '/webpoint-lms',
   // Restaurant Routes
   '/addrest',
   '/restaurant/menu',
@@ -421,6 +425,16 @@ function App() {
           <Route
             path="/systems"
             element={<Systems />}
+          />
+
+          <Route
+            path="/webpoint-lms"
+            element={<WebpointLMS />}
+          />
+
+          <Route
+            path="/webpoint-one"
+            element={<WebpointOne />}
           />
 
           <Route

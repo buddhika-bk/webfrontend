@@ -1,0 +1,2 @@
+from pathlib import Path
+p=Path('src/screen/Pages/LmsWorkspace.jsx');t=p.read_text(encoding='utf-8').replace('<select value={tutorLanguage}', '<select aria-label="Explanation language" value={tutorLanguage}').replace('<select value={profileDraft.grade}', '<select aria-label="Grade" value={profileDraft.grade}').replace('<select value={profileDraft.language}', '<select aria-label="Preferred language" value={profileDraft.language}');p.write_text(t,encoding='utf-8')

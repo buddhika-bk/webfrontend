@@ -8,7 +8,7 @@
 
 .browser {
   position: absolute;
-  inset: 6% 8% 14% 0;
+  inset: 6% 14% 14% 0;
   padding: 8px;
   border-radius: 20px !important;
   transform: rotateY(calc(-14deg + var(--mx) * 8deg)) rotateX(calc(6deg + var(--my) * -6deg));
@@ -43,17 +43,184 @@
 .phone {
   position: absolute;
   right: 0;
-  bottom: 0;
-  width: 30%;
-  aspect-ratio: 9 / 18;
+  bottom: -2%;
+  width: 34%;
+  aspect-ratio: 9 / 19;
   padding: 6px;
-  border-radius: 26px !important;
+  border-radius: 34px !important;
   overflow: hidden;
+  container-type: inline-size;
   transform: translateZ(80px) translate3d(calc(var(--mx) * -24px), calc(var(--my) * -18px), 0);
   transition: transform 1s var(--wp-ease);
 }
 
-.phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 20px; }
+/* ── in-phone mobile shop UI (sized in em, scaled to the phone width) ── */
+.screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #f6f6f8;
+  color: #111;
+  font-family: 'Inter', -apple-system, system-ui, sans-serif;
+  font-size: 4.2cqw;
+  padding: 0.7em 0.8em 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+}
+
+.status { display: flex; justify-content: space-between; align-items: center; padding: 0.15em 0.4em 0; font-size: 0.82em; }
+.status b { font-weight: 700; }
+.statusIcons { display: flex; gap: 0.18em; align-items: flex-end; }
+.statusIcons i { display: block; width: 0.28em; background: #111; border-radius: 1px; }
+.statusIcons i:nth-child(1) { height: 0.4em; }
+.statusIcons i:nth-child(2) { height: 0.6em; }
+.statusIcons i:nth-child(3) { width: 1.2em; height: 0.6em; border-radius: 0.15em; margin-left: 0.2em; }
+
+.mTop { display: flex; align-items: center; justify-content: space-between; }
+.mTop strong { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; letter-spacing: 0.08em; font-size: 0.95em; }
+
+.mRound {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.1em;
+  height: 2.1em;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0.15em 0.5em rgba(0, 0, 0, 0.06);
+  font-size: 0.9em;
+}
+
+.mRound em {
+  position: absolute;
+  top: -0.15em;
+  right: -0.15em;
+  display: grid;
+  place-items: center;
+  width: 1.05em;
+  height: 1.05em;
+  border-radius: 50%;
+  background: #ff6a00;
+  color: #fff;
+  font-style: normal;
+  font-size: 0.62em;
+  font-weight: 700;
+}
+
+.mSearch {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.6em 0.8em;
+  border-radius: 999px;
+  background: #fff;
+  color: #8a8a92;
+  font-size: 0.78em;
+}
+
+.mPromo {
+  position: relative;
+  height: 6.6em;
+  flex-shrink: 0;
+  border-radius: 1em;
+  overflow: hidden;
+}
+
+.mPromo img { width: 100%; height: 100%; object-fit: cover; }
+
+.mPromo div {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.15em;
+  padding: 0 0.9em;
+  color: #fff;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0) 75%);
+}
+
+.mPromo small { font-size: 0.62em; opacity: 0.85; }
+.mPromo b { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.05em; line-height: 1.1; max-width: 6em; }
+
+.mPromo span {
+  width: fit-content;
+  margin-top: 0.3em;
+  padding: 0.3em 0.75em;
+  border-radius: 999px;
+  background: #ff6a00;
+  font-size: 0.6em;
+  font-weight: 700;
+}
+
+.mChips { display: flex; gap: 0.35em; flex-shrink: 0; }
+
+.mChips span {
+  padding: 0.38em 0.7em;
+  border-radius: 999px;
+  border: 1px solid #e3e3e8;
+  background: #fff;
+  font-size: 0.62em;
+  color: #555;
+  white-space: nowrap;
+}
+
+.mChips .mChipOn { background: #ff6a00; border-color: #ff6a00; color: #fff; font-weight: 600; }
+
+.mTitle { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 0.85em; margin: 0.1em 0 -0.2em !important; color: #111; }
+
+.mGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5em; }
+
+.mCard {
+  padding: 0.35em 0.35em 0.45em;
+  border-radius: 0.9em;
+  background: #fff;
+  box-shadow: 0 0.2em 0.6em rgba(0, 0, 0, 0.05);
+}
+
+.mCard img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 0.65em; background: #eee; }
+.mCard small { display: block; margin: 0.35em 0.15em 0.1em; font-size: 0.6em; font-weight: 600; color: #222; }
+.mCard div { display: flex; align-items: center; justify-content: space-between; padding: 0 0.15em; }
+.mCard b { font-size: 0.68em; font-weight: 800; }
+
+.mCard span {
+  display: grid;
+  place-items: center;
+  width: 1.35em;
+  height: 1.35em;
+  border-radius: 50%;
+  background: #ff6a00;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.75em;
+}
+
+.mTabbar {
+  position: absolute;
+  left: 50%;
+  bottom: 0.8em;
+  display: flex;
+  gap: 0.15em;
+  padding: 0.25em;
+  border-radius: 999px;
+  background: #121212;
+  transform: translateX(-50%);
+  box-shadow: 0 0.5em 1.2em rgba(0, 0, 0, 0.3);
+}
+
+.mTabbar span {
+  display: grid;
+  place-items: center;
+  width: 2.1em;
+  height: 2.1em;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 0.85em;
+}
+
+.mTabbar .mTabOn { background: #ff6a00; }
 
 .badge {
   position: absolute;
@@ -166,4 +333,11 @@
 
 @media (max-width: 480px) {
   .demos { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+  .heroVisual { height: 400px; }
+  .browser { inset: 4% 30% 22% 0; }
+  .phone { width: 46%; bottom: 0; }
+  .badge { left: 0; bottom: 2%; }
 }
