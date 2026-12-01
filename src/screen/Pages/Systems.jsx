@@ -1,73 +1,60 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import {
+  FiArrowRight,
+  FiBarChart2,
+  FiBookOpen,
+  FiBriefcase,
+  FiCalendar,
+  FiCheck,
+  FiClock,
+  FiCpu,
+  FiDollarSign,
+  FiFileText,
+  FiFlag,
+  FiHeart,
+  FiHome,
+  FiMapPin,
+  FiSettings,
+  FiShare2,
+  FiShoppingBag,
+  FiStar,
+  FiTruck,
+  FiUsers,
+  FiWifi,
+  FiZap,
+} from 'react-icons/fi';
+import { GlassBackdrop, GlassOrbs, SectionHead, TiltCard } from '../../components/glass/Glass';
+import { useReveal } from '../../components/glass/motion';
+import FeaturedSystems from '../../components/FeaturedSystems';
 import styles from './Systems.module.css';
 
-// Import local images
-import posSystemImg from '../../assets/pos.jpeg';
-import dashboardImg from '../../assets/dashboad.jpeg';
-import analyticsImg from '../../assets/reportview.jpeg';
-import lmsSystemImg from '../../assets/lms.jpeg';
-import financeSystemImg from '../../assets/financial.jpeg';
-import mobileAppImg from '../../assets/mobile.jpeg';
+const CATEGORY_ICONS = {
+  business: FiBriefcase,
+  healthcare: FiHeart,
+  education: FiBookOpen,
+  ecommerce: FiShoppingBag,
+  financial: FiDollarSign,
+  government: FiFlag,
+  hotel: FiMapPin,
+  hr: FiUsers,
+  logistics: FiTruck,
+  social: FiShare2,
+  realestate: FiHome,
+  manufacturing: FiSettings,
+  booking: FiCalendar,
+  ai: FiCpu,
+  cms: FiFileText,
+  dashboard: FiBarChart2,
+  iot: FiWifi,
+};
 
 const Systems = () => {
   const [activeSystem, setActiveSystem] = useState('business');
   const [activeCategory, setActiveCategory] = useState('crm');
-  const [scrolled, setScrolled] = useState(false);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [isVisible, setIsVisible] = useState({});
   const navigate = useNavigate();
+  useReveal([activeSystem]);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-      
-      // Calculate scroll progress
-      const totalScroll = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = (window.scrollY / totalScroll) * 100;
-      setScrollProgress(progress);
-    };
-    
-    const handleMouseMove = (e) => {
-      const { clientX, clientY } = e;
-      const { innerWidth, innerHeight } = window;
-      const x = (clientX / innerWidth - 0.5) * 2;
-      const y = (clientY / innerHeight - 0.5) * 2;
-      setMousePos({ x, y });
-    };
-
-    // Intersection Observer for scroll reveal animations
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setIsVisible((prev) => ({
-              ...prev,
-              [entry.target.dataset.section]: true
-            }));
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-
-    // Observe all sections
-    document.querySelectorAll('[data-section]').forEach((el) => {
-      observer.observe(el);
-    });
-
-    window.addEventListener('scroll', handleScroll);
-    window.addEventListener('mousemove', handleMouseMove);
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('mousemove', handleMouseMove);
-      observer.disconnect();
-    };
-  }, []);
-
-  // System Categories
   const systemCategories = [
     {
       id: 'business',
@@ -513,326 +500,244 @@ const Systems = () => {
     }
   ];
 
-  // Get current category systems
-  const currentCategory = systemCategories.find(cat => cat.id === activeSystem);
-  const currentSystem = currentCategory?.systems.find(sys => sys.id === activeCategory);
 
-  // Select a category and automatically scroll to the
-  // Systems Detail Section after the new details are rendered.
+  const currentCategory = systemCategories.find((cat) => cat.id === activeSystem);
+  const currentSystem = currentCategory?.systems.find((sys) => sys.id === activeCategory);
+  const CurrentIcon = CATEGORY_ICONS[currentCategory?.id] || FiBriefcase;
+  const totalSystems = systemCategories.reduce((n, c) => n + c.systems.length, 0);
+
   const handleCategoryClick = (categoryId) => {
     setActiveSystem(categoryId);
-
-    const category = systemCategories.find(
-      cat => cat.id === categoryId
-    );
-
-    if (category && category.systems.length > 0) {
-      setActiveCategory(category.systems[0].id);
-    }
-
-    // Wait for React to render the selected category/system,
-    // then smoothly move the user to the Systems Detail Section.
+    const category = systemCategories.find((cat) => cat.id === categoryId);
+    if (category && category.systems.length > 0) setActiveCategory(category.systems[0].id);
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        const detailElement =
-          document.getElementById('systems-details');
-
-        if (detailElement) {
-          detailElement.scrollIntoView({
-            behavior: 'smooth',
-            block: 'start'
-          });
-        }
+        document.getElementById('systems-details')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
   };
 
-  // Select an individual system inside the detail section.
-  const handleSystemClick = (systemId) => {
-    setActiveCategory(systemId);
-  };
-
-  // Handle card tilt effect
-  const handleCardTilt = (e, index) => {
-    const card = document.querySelector(`[data-system-card="${index}"]`);
-    if (!card) return;
-
-    const rect = card.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
-    
-    const rotateX = ((y - centerY) / centerY) * -10;
-    const rotateY = ((x - centerX) / centerX) * 10;
-    
-    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
-  };
-
-  const resetCardTilt = (index) => {
-    const card = document.querySelector(`[data-system-card="${index}"]`);
-    if (!card) return;
-    card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)';
-  };
-
   return (
-    <div className={styles.systemsContainer}>
-      
-      {/* ===== 3D ANIMATED BACKGROUND ===== */}
-      <div className={styles.threeDBackground}>
-        <div className={styles.gridLines}></div>
-        <div className={styles.floatingOrb} style={{ 
-          left: `${50 + mousePos.x * 20}%`, 
-          top: `${50 + mousePos.y * 20}%` 
-        }}></div>
-        <div className={styles.floatingOrb2} style={{ 
-          left: `${30 + mousePos.x * -10}%`, 
-          top: `${30 + mousePos.y * -10}%` 
-        }}></div>
-        <div className={styles.floatingOrb3} style={{ 
-          left: `${70 + mousePos.x * -15}%`, 
-          top: `${40 + mousePos.y * 15}%` 
-        }}></div>
-        <div className={styles.particles}>
-          {[...Array(20)].map((_, i) => (
-            <div key={i} className={styles.particle} style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 5}s`,
-              animationDuration: `${3 + Math.random() * 5}s`
-            }}></div>
-          ))}
-        </div>
-      </div>
+    <div className="wp">
+      <GlassBackdrop />
 
-      {/* ===== SCROLL PROGRESS BAR ===== */}
-      <div className={styles.scrollProgressBar} style={{ width: `${scrollProgress}%` }}></div>
-
-      {/* ===== HERO SECTION ===== */}
-      <div className={styles.heroSection} data-section="hero">
-        <div className={styles.heroBackground3D} style={{
-          transform: `translate(${mousePos.x * 30}px, ${mousePos.y * 30}px)`
-        }}>
-          <div className={styles.heroSphere}></div>
-        </div>
-        
-        <div className={styles.heroContent} style={{
-          transform: `translate(${mousePos.x * -15}px, ${mousePos.y * -15}px)`
-        }}>
-          <div className={styles.heroText}>
-            <div className={styles.heroBadge}>
-              <span className={styles.pulseDot}></span>
-              <span>✦ Enterprise Systems</span>
-            </div>
-            
-            <h1 className={styles.heroTitle}>
-              <span>Comprehensive</span>
-              <span className={styles.highlightText}>Business Systems</span>
-              <span>for Every Industry</span>
-            </h1>
-            
-            <p className={styles.heroDescription}>
-              We develop custom business management systems tailored to your specific industry needs. 
-              From CRM and ERP to healthcare and education systems, we deliver enterprise-grade solutions.
-            </p>
-            
-            <div className={styles.heroStats}>
-              <div className={styles.statItem}>
-                <span className={styles.statNumber}>18+</span>
-                <span className={styles.statLabel}>Industry Categories</span>
+      {/* ═════════════ HERO ═════════════ */}
+      <section className="wp-hero">
+        <GlassOrbs
+          items={[
+            { size: 150, left: '3%', top: '30%', depth: 34 },
+            { size: 96, right: '5%', top: '16%', depth: -30, orange: true },
+          ]}
+        />
+        <div className="wp-frame wp-glass wp-glass--lg">
+          <div className="wp-frame-lines" aria-hidden="true" />
+          <div className="wp-hero-grid">
+            <div>
+              <span className="wp-eyebrow" data-reveal>
+                <i />
+                Enterprise systems
+              </span>
+              <h1 className="wp-hero-title" data-reveal style={{ '--delay': '0.08s' }}>
+                <span>Business systems</span>
+                <span className="wp-grad">for every industry.</span>
+              </h1>
+              <p className="wp-lead" data-reveal style={{ '--delay': '0.16s', maxWidth: 560 }}>
+                We build custom business management systems tailored to your industry — from CRM and ERP to
+                healthcare and education — with enterprise-grade reliability.
+              </p>
+              <div className="wp-hero-actions" data-reveal style={{ '--delay': '0.24s' }}>
+                <button className="wp-btn wp-btn--primary" onClick={() => navigate('/contact')}>
+                  Discuss your project <FiArrowRight />
+                </button>
+                <button
+                  className="wp-btn"
+                  onClick={() => document.getElementById('categories')?.scrollIntoView({ behavior: 'smooth' })}
+                >
+                  Explore systems
+                </button>
               </div>
-              <div className={styles.statItem}>
-                <span className={styles.statNumber}>50+</span>
-                <span className={styles.statLabel}>System Solutions</span>
-              </div>
-              <div className={styles.statItem}>
-                <span className={styles.statNumber}>24/7</span>
-                <span className={styles.statLabel}>Support Available</span>
-              </div>
-            </div>
-            
-            <div className={styles.heroButtons}>
-              <button className={styles.primaryButton} onClick={() => navigate('/contact')}>
-                Discuss Your Project
-                <span className={styles.buttonArrow}>→</span>
-              </button>
-              <button className={styles.secondaryButton} onClick={() => document.querySelector(`.${styles.categoriesSection}`)?.scrollIntoView({ behavior: 'smooth' })}>
-                <span className={styles.playIcon}>▶</span>
-                Explore Systems
-              </button>
-            </div>
-          </div>
-          
-          <div className={styles.heroVisual}>
-            <div className={styles.heroCard3D} style={{
-              transform: `perspective(1000px) rotateY(${mousePos.x * 10}deg) rotateX(${mousePos.y * -10}deg)`
-            }}>
-              <div className={styles.heroCardHeader}>
-                <div className={styles.cardDots}>
-                  <span></span><span></span><span></span>
-                </div>
-                <span className={styles.cardTitle}>Our Systems</span>
-              </div>
-              <div className={styles.heroCardContent}>
-                <div className={styles.cardMetrics}>
-                  {systemCategories.slice(0, 4).map((cat) => (
-                    <div key={cat.id} className={styles.cardMetric}>
-                      <span className={styles.metricIcon}>{cat.icon}</span>
-                      <div>
-                        <div className={styles.metricValue}>{cat.title}</div>
-                        <div className={styles.metricLabel}>{cat.systems.length} Solutions</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ===== CATEGORIES SECTION ===== */}
-      <div className={styles.categoriesSection} data-section="categories">
-        <div className={styles.sectionContainer}>
-          <div className={`${styles.sectionHeader} ${isVisible.categories ? styles.visible : ''}`}>
-            <div className={styles.sectionBadge}>
-              <span>✦ System Categories</span>
-            </div>
-            <h2 className={styles.sectionTitle}>Explore Our <span className={styles.textGradient}>System Solutions</span></h2>
-            <p className={styles.sectionSubtitle}>
-              Choose from 18+ industry categories with 50+ specialized system solutions
-            </p>
-          </div>
-
-          <div className={styles.categoriesGrid}>
-            {systemCategories.map((category, index) => (
-              <div
-                key={category.id}
-                className={`${styles.categoryCard} ${activeSystem === category.id ? styles.active : ''} ${isVisible.categories ? styles.visible : ''}`}
-                data-system-card={`category-${index}`}
-                onMouseMove={(e) => handleCardTilt(e, `category-${index}`)}
-                onMouseLeave={() => resetCardTilt(`category-${index}`)}
-                onClick={() => handleCategoryClick(category.id)}
-                style={{ 
-                  '--category-color': category.color,
-                  transitionDelay: `${index * 0.05}s`
-                }}
-              >
-                <div className={styles.categoryIcon}>{category.icon}</div>
-                <h3>{category.title}</h3>
-                <span className={styles.categoryCount}>{category.systems.length} Systems</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* ===== SYSTEMS DETAIL SECTION ===== */}
-      {currentCategory && currentSystem && (
-        <div
-          id="systems-details"
-          className={styles.systemsDetailSection}
-          data-section="details"
-          style={{ scrollMarginTop: '80px' }}
-        >
-          <div className={styles.sectionContainer}>
-            <div className={`${styles.detailHeader} ${isVisible.details ? styles.visible : ''}`}>
-              <div className={styles.detailBreadcrumb}>
-                <span className={styles.breadcrumbItem}>{currentCategory.title}</span>
-                <span className={styles.breadcrumbSeparator}>/</span>
-                <span className={styles.breadcrumbItem} style={{ color: currentCategory.color }}>{currentSystem.title}</span>
-              </div>
-            </div>
-
-            <div className={styles.detailContent}>
-              <div className={`${styles.systemList} ${isVisible.details ? styles.visible : ''}`}>
-                {currentCategory.systems.map((sys, index) => (
-                  <div
-                    key={sys.id}
-                    className={`${styles.systemListItem} ${activeCategory === sys.id ? styles.active : ''} ${isVisible.details ? styles.visible : ''}`}
-                    data-system-card={`system-${index}`}
-                    onMouseMove={(e) => handleCardTilt(e, `system-${index}`)}
-                    onMouseLeave={() => resetCardTilt(`system-${index}`)}
-                    onClick={() => handleSystemClick(sys.id)}
-                    style={{ 
-                      '--system-color': currentCategory.color,
-                      transitionDelay: `${index * 0.05}s`
-                    }}
-                  >
-                    <span className={styles.systemListIcon}>{sys.icon}</span>
-                    <span className={styles.systemListName}>{sys.title}</span>
+              <div className="wp-stats" data-reveal style={{ '--delay': '0.32s' }}>
+                {[
+                  [`${systemCategories.length}`, 'Industry categories'],
+                  [`${totalSystems}+`, 'System solutions'],
+                  ['24/7', 'Support available'],
+                ].map(([n, l]) => (
+                  <div key={l} className="wp-stat">
+                    <strong>{n}</strong>
+                    <span>{l}</span>
                   </div>
                 ))}
               </div>
+            </div>
 
-              <div className={`${styles.systemDetailPanel} ${isVisible.details ? styles.visible : ''}`}>
-                <div className={styles.systemDetailHeader}>
-                  <div className={styles.systemDetailIcon} style={{ background: `${currentCategory.color}20`, color: currentCategory.color }}>
-                    {currentSystem.icon}
-                  </div>
-                  <div>
-                    <h3>{currentSystem.title}</h3>
-                    <p style={{ color: currentCategory.color }}>Key Features</p>
-                  </div>
-                </div>
-
-                <div className={styles.systemDetailFeatures}>
-                  {currentSystem.features.map((feature, index) => (
-                    <div key={index} className={`${styles.systemDetailFeature} ${isVisible.details ? styles.visible : ''}`} style={{ transitionDelay: `${index * 0.05}s` }}>
-                      <span className={styles.featureCheck}>✓</span>
-                      <span>{feature}</span>
-                    </div>
-                  ))}
-                </div>
-
-                <div className={`${styles.systemDetailActions} ${isVisible.details ? styles.visible : ''}`}>
-                  <button className={styles.systemDetailBtn} onClick={() => navigate('/contact')}>
-                    Request a Demo
-                  </button>
-                </div>
+            <div className="wp-float-stack" data-reveal="right">
+              <div className="wp-float-card wp-list-card wp-glass">
+                <header>
+                  <i />
+                  <i />
+                  <i />
+                  Our systems
+                </header>
+                {systemCategories.slice(0, 5).map((cat, i) => {
+                  const Icon = CATEGORY_ICONS[cat.id] || FiBriefcase;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      className={`wp-list-row ${styles.heroRow}`}
+                      onClick={() => handleCategoryClick(cat.id)}
+                    >
+                      <span className={`wp-icon ${i % 2 ? 'wp-icon--orange' : ''}`}>
+                        <Icon />
+                      </span>
+                      <span>
+                        <strong>{cat.title}</strong>
+                        <small>{cat.systems.length} solutions</small>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="wp-float-card wp-mini-card wp-mini-a wp-glass">
+                <b className="wp-accent">{totalSystems}+</b>
+                <span>Ready-to-build systems</span>
               </div>
             </div>
           </div>
         </div>
+      </section>
+
+      {/* ═════════════ READY-MADE PRODUCTS ═════════════ */}
+      <FeaturedSystems />
+
+      {/* ═════════════ CATEGORIES ═════════════ */}
+      <section className="wp-section" id="categories">
+        <div className="wp-container">
+          <SectionHead
+            eyebrow="System categories"
+            title={
+              <>
+                Explore our <span className="wp-grad">system solutions</span>
+              </>
+            }
+            aside={`Choose from ${systemCategories.length} industry categories with ${totalSystems}+ specialised systems. Pick one to see what's inside.`}
+          />
+          <div className={styles.categories}>
+            {systemCategories.map((category, index) => {
+              const Icon = CATEGORY_ICONS[category.id] || FiBriefcase;
+              const active = activeSystem === category.id;
+              return (
+                <TiltCard
+                  key={category.id}
+                  max={10}
+                  className={`${styles.category} ${active ? styles.categoryActive : ''}`}
+                  data-reveal
+                  style={{ '--delay': `${(index % 6) * 0.05}s` }}
+                  onClick={() => handleCategoryClick(category.id)}
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={active}
+                  onKeyDown={(e) => e.key === 'Enter' && handleCategoryClick(category.id)}
+                >
+                  <span className={`wp-icon ${index % 3 === 1 ? 'wp-icon--orange' : ''}`}>
+                    <Icon />
+                  </span>
+                  <h3>{category.title}</h3>
+                  <span className={styles.count}>{category.systems.length} systems</span>
+                </TiltCard>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ═════════════ DETAILS ═════════════ */}
+      {currentCategory && currentSystem && (
+        <section id="systems-details" className="wp-section" style={{ paddingTop: 0, scrollMarginTop: 90 }}>
+          <div className="wp-container">
+            <div className={styles.crumbs}>
+              <span>{currentCategory.title}</span>
+              <span>/</span>
+              <strong>{currentSystem.title}</strong>
+            </div>
+            <div className={styles.detail} key={currentCategory.id}>
+              <div className={`wp-glass ${styles.list}`}>
+                {currentCategory.systems.map((sys) => (
+                  <button
+                    key={sys.id}
+                    type="button"
+                    className={`${styles.listItem} ${activeCategory === sys.id ? styles.listItemActive : ''}`}
+                    onClick={() => setActiveCategory(sys.id)}
+                  >
+                    <span className={styles.listEmoji} aria-hidden="true">
+                      {sys.icon}
+                    </span>
+                    <span>{sys.title}</span>
+                    <FiArrowRight className={styles.listArrow} />
+                  </button>
+                ))}
+              </div>
+
+              <div className={`wp-glass wp-glass--lg ${styles.panel}`} key={currentSystem.id}>
+                <div className={styles.panelHead}>
+                  <span className="wp-icon wp-icon--orange">
+                    <CurrentIcon />
+                  </span>
+                  <div>
+                    <h3>{currentSystem.title}</h3>
+                    <p>Key features</p>
+                  </div>
+                </div>
+                <div className={styles.features}>
+                  {currentSystem.features.map((feature, i) => (
+                    <span key={feature} style={{ animationDelay: `${i * 0.05}s` }}>
+                      <FiCheck /> {feature}
+                    </span>
+                  ))}
+                </div>
+                <div className={styles.panelActions}>
+                  <button className="wp-btn wp-btn--primary" onClick={() => navigate('/contact')}>
+                    Request a demo <FiArrowRight />
+                  </button>
+                  <span className={styles.panelNote}>Tailored to your workflow · Cloud or on-premise</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
       )}
 
-      {/* ===== CTA SECTION ===== */}
-      <div className={styles.ctaSection} data-section="cta">
-        <div className={styles.ctaBackground3D} style={{
-          transform: `translate(${mousePos.x * 20}px, ${mousePos.y * 20}px)`
-        }}></div>
-        <div className={styles.sectionContainer}>
-          <div className={`${styles.ctaContent} ${isVisible.cta ? styles.visible : ''}`} style={{
-            transform: `translate(${mousePos.x * -10}px, ${mousePos.y * -10}px)`
-          }}>
-            <div className={styles.ctaBadge}>
-              <span>✦ Let's Build Something Together</span>
-            </div>
-            <h2 className={styles.ctaTitle}>
-              Ready to Build Your <span>Custom System</span>?
+      {/* ═════════════ CTA ═════════════ */}
+      <section className="wp-section" style={{ paddingTop: 0 }}>
+        <div className="wp-container">
+          <div className="wp-cta wp-glass wp-glass--lg" data-reveal="zoom">
+            <span className="wp-eyebrow">
+              <i />
+              Let&apos;s build something together
+            </span>
+            <h2 className="wp-h2">
+              Ready to build your <span className="wp-grad">custom system?</span>
             </h2>
-            <p className={styles.ctaDescription}>
-              Let's discuss your requirements and create a custom system solution tailored to your business needs.
-              Get a free consultation and project estimate.
+            <p className="wp-lead" style={{ maxWidth: 600 }}>
+              Let&apos;s discuss your requirements and create a system tailored to your business. Get a free
+              consultation and project estimate.
             </p>
-            <div className={styles.ctaButtons}>
-              <button className={styles.ctaPrimary} onClick={() => navigate('/contact')}>
-                Get Free Consultation
-                <span className={styles.buttonArrow}>→</span>
+            <div className="wp-hero-actions" style={{ justifyContent: 'center', marginTop: 10 }}>
+              <button className="wp-btn wp-btn--primary" onClick={() => navigate('/contact')}>
+                Get free consultation <FiArrowRight />
               </button>
-              <button className={styles.ctaSecondary} onClick={() => navigate('/service')}>
-                View All Services
+              <button className="wp-btn" onClick={() => navigate('/service')}>
+                View all services
               </button>
             </div>
-            <div className={styles.ctaGuarantee}>
-              <span>⚡ 48-Hour Delivery</span>
-              <span>🕐 24/7 Support</span>
-              <span>⭐ 99.9% Satisfaction</span>
+            <div className="wp-cta-guarantees">
+              <span className="wp-chip"><FiZap /> 48-hour delivery</span>
+              <span className="wp-chip"><FiClock /> 24/7 support</span>
+              <span className="wp-chip"><FiStar /> 99.9% satisfaction</span>
             </div>
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 };

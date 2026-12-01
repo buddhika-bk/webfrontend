@@ -1,530 +1,372 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import {
+  FiArrowRight,
+  FiCheckCircle,
+  FiClock,
+  FiCpu,
+  FiMail,
+  FiMapPin,
+  FiMessageCircle,
+  FiMonitor,
+  FiPenTool,
+  FiPhone,
+  FiShoppingCart,
+  FiSmartphone,
+  FiStar,
+  FiZap,
+} from 'react-icons/fi';
+import { GlassBackdrop, GlassOrbs, SectionHead } from '../../components/glass/Glass';
+import { useReveal } from '../../components/glass/motion';
 import styles from './Contact.module.css';
+
+const contactMethods = [
+  { icon: FiPhone, title: 'Phone', value: '070-7312180 / 071-6646377', href: 'tel:+94707312180' },
+  { icon: FiMessageCircle, title: 'WhatsApp', value: '072-1202070 / 070-6646255', href: 'https://wa.me/94716646255' },
+  { icon: FiMail, title: 'Email', value: 'info@webpoint.lk', href: 'mailto:info@webpoint.lk' },
+  { icon: FiMapPin, title: 'Location', value: 'Suncity Tower, Malabe, Colombo.' },
+];
+
+const interests = [
+  { name: 'Web Development', icon: FiMonitor },
+  { name: 'POS Systems', icon: FiShoppingCart },
+  { name: '3D & Flyer Design', icon: FiPenTool },
+  { name: 'Custom Software', icon: FiCpu },
+  { name: 'Mobile Apps', icon: FiSmartphone },
+];
+
+const hours = [
+  ['Mon – Fri', '9:00 AM – 6:00 PM'],
+  ['Saturday', '9:00 AM – 1:00 PM'],
+  ['Sunday', 'Closed'],
+];
+
+const emptyForm = { name: '', email: '', phone: '', subject: '', message: '' };
 
 const Contact = () => {
   const navigate = useNavigate();
-  const [scrolled, setScrolled] = useState(false);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [isVisible, setIsVisible] = useState({});
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    subject: '',
-    message: ''
-  });
+  const [formData, setFormData] = useState(emptyForm);
+  const [selected, setSelected] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-      
-      // Calculate scroll progress
-      const totalScroll = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = (window.scrollY / totalScroll) * 100;
-      setScrollProgress(progress);
-    };
-    
-    const handleMouseMove = (e) => {
-      const { clientX, clientY } = e;
-      const { innerWidth, innerHeight } = window;
-      const x = (clientX / innerWidth - 0.5) * 2;
-      const y = (clientY / innerHeight - 0.5) * 2;
-      setMousePos({ x, y });
-    };
-
-    // Intersection Observer for scroll reveal animations
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setIsVisible((prev) => ({
-              ...prev,
-              [entry.target.dataset.section]: true
-            }));
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-
-    // Observe all sections
-    document.querySelectorAll('[data-section]').forEach((el) => {
-      observer.observe(el);
-    });
-
-    window.addEventListener('scroll', handleScroll);
-    window.addEventListener('mousemove', handleMouseMove);
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('mousemove', handleMouseMove);
-      observer.disconnect();
-    };
-  }, []);
+  useReveal();
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
+
+  const toggleInterest = (name) =>
+    setSelected((prev) => (prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name]));
 
   const handleSubmit = (e) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
     setTimeout(() => {
       setIsSubmitting(false);
       setSubmitStatus('success');
-      setFormData({
-        name: '',
-        email: '',
-        phone: '',
-        subject: '',
-        message: ''
-      });
+      setFormData(emptyForm);
+      setSelected([]);
       setTimeout(() => setSubmitStatus(null), 5000);
     }, 1500);
   };
 
-  const contactMethods = [
-    { icon: '📞', title: 'Phone', value: '070-7312180 / 071-6646377', color: '#8b5cf6' },
-    { icon: '💬', title: 'WhatsApp', value: '072-1202070', color: '#10b981' },
-    { icon: '✉️', title: 'Email', value: 'info@webpoint.lk', color: '#3b82f6' },
-    { icon: '📍', title: 'Location', value: 'Suncity Tower, Malabe, Colombo.', color: '#f59e0b' }
-  ];
-
-  const services = [
-    { name: 'Web Development', icon: '💻' },
-    { name: 'POS Systems', icon: '🛒' },
-    { name: '3D & Flyer Design', icon: '🎨' },
-    { name: 'Custom Software', icon: '⚙️' },
-    { name: 'Mobile Apps', icon: '📱' }
-  ];
-
-  // Handle card tilt effect
-  const handleCardTilt = (e, index) => {
-    const card = document.querySelector(`[data-contact-card="${index}"]`);
-    if (!card) return;
-
-    const rect = card.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
-    
-    const rotateX = ((y - centerY) / centerY) * -10;
-    const rotateY = ((x - centerX) / centerX) * 10;
-    
-    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
-  };
-
-  const resetCardTilt = (index) => {
-    const card = document.querySelector(`[data-contact-card="${index}"]`);
-    if (!card) return;
-    card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)';
-  };
-
-  const handleAnchorClick = (e, targetId) => {
-    e.preventDefault();
-    const targetElement = document.querySelector(targetId);
-    if (targetElement) {
-      targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
   return (
-    <div className={styles.contactContainer}>
-      
-      {/* ===== 3D ANIMATED BACKGROUND ===== */}
-      <div className={styles.threeDBackground}>
-        <div className={styles.gridLines}></div>
-        <div className={styles.floatingOrb} style={{ 
-          left: `${50 + mousePos.x * 20}%`, 
-          top: `${50 + mousePos.y * 20}%` 
-        }}></div>
-        <div className={styles.floatingOrb2} style={{ 
-          left: `${30 + mousePos.x * -10}%`, 
-          top: `${30 + mousePos.y * -10}%` 
-        }}></div>
-        <div className={styles.floatingOrb3} style={{ 
-          left: `${70 + mousePos.x * -15}%`, 
-          top: `${40 + mousePos.y * 15}%` 
-        }}></div>
-        <div className={styles.particles}>
-          {[...Array(20)].map((_, i) => (
-            <div key={i} className={styles.particle} style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 5}s`,
-              animationDuration: `${3 + Math.random() * 5}s`
-            }}></div>
-          ))}
-        </div>
-      </div>
+    <div className="wp">
+      <GlassBackdrop />
 
-      {/* ===== SCROLL PROGRESS BAR ===== */}
-      <div className={styles.scrollProgressBar} style={{ width: `${scrollProgress}%` }}></div>
+      {/* ═════════════ HERO ═════════════ */}
+      <section className="wp-hero">
+        <GlassOrbs
+          items={[
+            { size: 150, left: '3%', top: '28%', depth: 34 },
+            { size: 100, right: '6%', top: '14%', depth: -30, orange: true },
+          ]}
+        />
+        <div className="wp-frame wp-glass wp-glass--lg">
+          <div className="wp-frame-lines" aria-hidden="true" />
+          <div className="wp-hero-grid">
+            <div>
+              <span className="wp-eyebrow" data-reveal>
+                <i />
+                Get in touch
+              </span>
+              <h1 className="wp-hero-title" data-reveal style={{ '--delay': '0.08s' }}>
+                <span>Let&apos;s build</span>
+                <span className="wp-grad">something amazing</span>
+                <span>together.</span>
+              </h1>
+              <p className="wp-lead" data-reveal style={{ '--delay': '0.16s', maxWidth: 540 }}>
+                Ready to transform your digital presence? Contact us today for a free consultation and let&apos;s
+                discuss how we can help your business grow.
+              </p>
+              <div className="wp-hero-actions" data-reveal style={{ '--delay': '0.24s' }}>
+                <a className="wp-btn wp-btn--primary" href="tel:+94716646377">
+                  <FiPhone /> Call 071-6646377
+                </a>
+                <button
+                  className="wp-btn"
+                  onClick={() => document.getElementById('message')?.scrollIntoView({ behavior: 'smooth' })}
+                >
+                  Send a message
+                </button>
+              </div>
+              <div className="wp-stats" data-reveal style={{ '--delay': '0.32s' }}>
+                {[
+                  ['24hr', 'Response time'],
+                  ['Free', 'Consultation'],
+                  ['99.9%', 'Satisfaction'],
+                ].map(([n, l]) => (
+                  <div key={l} className="wp-stat">
+                    <strong>{n}</strong>
+                    <span>{l}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
 
-      {/* ===== HERO SECTION ===== */}
-      <div className={styles.heroSection} id="contact-hero" data-section="hero">
-        <div className={styles.heroBackground3D} style={{
-          transform: `translate(${mousePos.x * 30}px, ${mousePos.y * 30}px)`
-        }}>
-          <div className={styles.heroSphere}></div>
-        </div>
-        
-        <div className={styles.heroContent} style={{
-          transform: `translate(${mousePos.x * -15}px, ${mousePos.y * -15}px)`
-        }}>
-          <div className={styles.heroText}>
-            <div className={styles.heroBadge}>
-              <span className={styles.pulseDot}></span>
-              <span>✦ Get In Touch</span>
-            </div>
-            
-            <h1 className={styles.heroTitle}>
-              <span>Let's Build</span>
-              <span className={styles.highlightText}>Something Amazing</span>
-              <span>Together</span>
-            </h1>
-            
-            <p className={styles.heroDescription}>
-              Ready to transform your digital presence? Contact us today for a free consultation 
-              and let's discuss how we can help your business grow.
-            </p>
-            
-            <div className={styles.heroStats}>
-              <div className={styles.statItem}>
-                <span className={styles.statNumber}>24hr</span>
-                <span className={styles.statLabel}>Response Time</span>
+            <div className="wp-float-stack" data-reveal="right">
+              <div className="wp-float-card wp-list-card wp-glass">
+                <header>
+                  <i />
+                  <i />
+                  <i />
+                  Contact us
+                </header>
+                {contactMethods.map(({ icon: Icon, title, value, href }, i) => {
+                  const Tag = href ? 'a' : 'div';
+                  return (
+                    <Tag
+                      key={title}
+                      className={`wp-list-row ${styles.heroRow}`}
+                      {...(href ? { href, target: href.startsWith('http') ? '_blank' : undefined, rel: 'noopener noreferrer' } : {})}
+                    >
+                      <span className={`wp-icon ${i % 2 ? 'wp-icon--orange' : ''}`}>
+                        <Icon />
+                      </span>
+                      <span>
+                        <strong>{title}</strong>
+                        <small>{value}</small>
+                      </span>
+                    </Tag>
+                  );
+                })}
               </div>
-              <div className={styles.statItem}>
-                <span className={styles.statNumber}>Free</span>
-                <span className={styles.statLabel}>Consultation</span>
-              </div>
-              <div className={styles.statItem}>
-                <span className={styles.statNumber}>99.9%</span>
-                <span className={styles.statLabel}>Satisfaction</span>
-              </div>
-            </div>
-            
-            <div className={styles.heroButtons}>
-              <button className={styles.primaryButton} onClick={() => window.location.href = 'tel:+94716646377'}>
-                Call Now: 071-6646377
-                <span className={styles.buttonArrow}>→</span>
-              </button>
-              <button className={styles.secondaryButton} onClick={() => navigate('/service')}>
-                <span className={styles.playIcon}>▶</span>
-                Our Services
-              </button>
-            </div>
-          </div>
-          
-          <div className={styles.heroVisual}>
-            <div className={styles.heroCard3D} style={{
-              transform: `perspective(1000px) rotateY(${mousePos.x * 10}deg) rotateX(${mousePos.y * -10}deg)`
-            }}>
-              <div className={styles.heroCardHeader}>
-                <div className={styles.cardDots}>
-                  <span></span><span></span><span></span>
-                </div>
-                <span className={styles.cardTitle}>Contact Us</span>
-              </div>
-              <div className={styles.heroCardContent}>
-                <div className={styles.cardMetrics}>
-                  {contactMethods.map((method, index) => (
-                    <div key={index} className={styles.cardMetric} style={{ '--method-color': method.color }}>
-                      <span className={styles.metricIcon}>{method.icon}</span>
-                      <div>
-                        <div className={styles.metricValue}>{method.title}</div>
-                        <div className={styles.metricLabel}>{method.value}</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+              <div className="wp-float-card wp-mini-card wp-mini-a wp-glass">
+                <b className="wp-accent">24h</b>
+                <span>Average reply</span>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* ===== MAIN CONTENT ===== */}
-      <div className={styles.mainContent} data-section="main">
-        <div className={styles.sectionContainer}>
-          <div className={styles.contentWrapper}>
-            {/* Contact Form Section */}
-            <div className={`${styles.formSection} ${isVisible.main ? styles.visible : ''}`}>
-              <div className={styles.sectionHeader}>
-                <div className={styles.sectionBadge}>
-                  <span>✦ Send Message</span>
-                </div>
-                <h2 className={styles.sectionTitle}>Get a <span className={styles.textGradient}>Free Quote</span></h2>
-                <p className={styles.sectionSubtitle}>
-                  Fill out the form below and we'll get back to you within 24 hours
-                </p>
-              </div>
+      {/* ═════════════ FORM + INFO ═════════════ */}
+      <section className="wp-section" id="message">
+        <div className="wp-container">
+          <div className={styles.layout}>
+            <div className={`wp-glass wp-glass--lg ${styles.formCard}`} data-reveal="left">
+              <SectionHead
+                eyebrow="Send message"
+                title={
+                  <>
+                    Get a <span className="wp-grad">free quote</span>
+                  </>
+                }
+                lead="Fill out the form and we'll get back to you within 24 hours."
+              />
 
-              <form className={styles.contactForm} onSubmit={handleSubmit}>
+              <form className={styles.form} onSubmit={handleSubmit}>
                 {submitStatus === 'success' && (
-                  <div className={styles.successMessage}>
-                    ✅ Thank you! Your message has been sent successfully. We'll contact you soon.
+                  <div className={styles.success} role="status">
+                    <FiCheckCircle /> Thank you! Your message has been sent. We&apos;ll contact you soon.
                   </div>
                 )}
-                
-                <div className={styles.formRow}>
-                  <div className={styles.formGroup}>
-                    <label htmlFor="name">Full Name *</label>
-                    <input
-                      type="text"
-                      id="name"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleChange}
-                      placeholder="Enter your full name"
-                      required
-                    />
+
+                <div className={styles.row}>
+                  <div className="wp-field">
+                    <label htmlFor="name">Full name *</label>
+                    <input className="wp-input" id="name" name="name" value={formData.name} onChange={handleChange} placeholder="Your full name" required />
                   </div>
-                  <div className={styles.formGroup}>
-                    <label htmlFor="email">Email Address *</label>
-                    <input
-                      type="email"
-                      id="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      placeholder="Enter your email"
-                      required
-                    />
+                  <div className="wp-field">
+                    <label htmlFor="email">Email address *</label>
+                    <input className="wp-input" type="email" id="email" name="email" value={formData.email} onChange={handleChange} placeholder="you@company.com" required />
                   </div>
                 </div>
 
-                <div className={styles.formRow}>
-                  <div className={styles.formGroup}>
-                    <label htmlFor="phone">Phone Number</label>
-                    <input
-                      type="tel"
-                      id="phone"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleChange}
-                      placeholder="Enter your phone number"
-                    />
+                <div className={styles.row}>
+                  <div className="wp-field">
+                    <label htmlFor="phone">Phone number</label>
+                    <input className="wp-input" type="tel" id="phone" name="phone" value={formData.phone} onChange={handleChange} placeholder="07X XXX XXXX" />
                   </div>
-                  <div className={styles.formGroup}>
+                  <div className="wp-field">
                     <label htmlFor="subject">Subject *</label>
-                    <input
-                      type="text"
-                      id="subject"
-                      name="subject"
-                      value={formData.subject}
-                      onChange={handleChange}
-                      placeholder="What is this regarding?"
-                      required
-                    />
+                    <input className="wp-input" id="subject" name="subject" value={formData.subject} onChange={handleChange} placeholder="What is this regarding?" required />
                   </div>
                 </div>
 
-                <div className={styles.formGroup}>
-                  <label htmlFor="message">Your Message *</label>
+                <div className="wp-field">
+                  <label htmlFor="message-text">Your message *</label>
                   <textarea
-                    id="message"
+                    className="wp-input"
+                    id="message-text"
                     name="message"
                     value={formData.message}
                     onChange={handleChange}
-                    placeholder="Tell us about your project or inquiry..."
+                    placeholder="Tell us about your project or inquiry…"
                     rows="6"
                     required
-                  ></textarea>
+                  />
                 </div>
 
-                <div className={styles.servicesSelection}>
-                  <label>Interested In:</label>
-                  <div className={styles.servicesGrid}>
-                    {services.map((service, index) => (
-                      <div key={index} className={styles.serviceCheckbox}>
-                        <input type="checkbox" id={`service-${index}`} />
-                        <label htmlFor={`service-${index}`}>
-                          <span className={styles.serviceIcon}>{service.icon}</span>
-                          {service.name}
-                        </label>
-                      </div>
-                    ))}
+                <fieldset className={styles.interests}>
+                  <legend>Interested in</legend>
+                  <div>
+                    {interests.map(({ name, icon: Icon }) => {
+                      const on = selected.includes(name);
+                      return (
+                        <button
+                          type="button"
+                          key={name}
+                          className={on ? styles.interestOn : ''}
+                          aria-pressed={on}
+                          onClick={() => toggleInterest(name)}
+                        >
+                          <Icon /> {name}
+                        </button>
+                      );
+                    })}
                   </div>
-                </div>
+                </fieldset>
 
-                <button 
-                  type="submit" 
-                  className={styles.submitButton}
-                  disabled={isSubmitting}
-                >
+                <button type="submit" className="wp-btn wp-btn--primary wp-btn--block" disabled={isSubmitting}>
                   {isSubmitting ? (
                     <>
-                      <span className={styles.spinner}></span>
-                      Sending...
+                      <span className={styles.spinner} /> Sending…
                     </>
                   ) : (
                     <>
-                      Send Message
-                      <span className={styles.buttonArrow}>→</span>
+                      Send message <FiArrowRight />
                     </>
                   )}
                 </button>
               </form>
             </div>
 
-            {/* Info Section */}
-            <div className={`${styles.infoSection} ${isVisible.main ? styles.visible : ''}`}>
-              <div className={styles.infoCard}>
-                <div className={styles.infoHeader}>
-                  <div className={styles.infoBadge}>
-                    <span>✦ Contact Details</span>
-                  </div>
-                  <h3>How to Reach Us</h3>
-                  <p>Choose your preferred method of communication</p>
+            <aside className={styles.info} data-reveal="right">
+              <div className={`wp-glass ${styles.infoCard}`}>
+                <span className="wp-eyebrow">
+                  <i />
+                  Contact details
+                </span>
+                <h3>How to reach us</h3>
+                <p>Choose your preferred way to talk.</p>
+                <div className={styles.methods}>
+                  {contactMethods.map(({ icon: Icon, title, value, href }) => {
+                    const Tag = href ? 'a' : 'div';
+                    return (
+                      <Tag
+                        key={title}
+                        className={styles.method}
+                        {...(href ? { href, target: href.startsWith('http') ? '_blank' : undefined, rel: 'noopener noreferrer' } : {})}
+                      >
+                        <Icon />
+                        <div>
+                          <small>{title}</small>
+                          <strong>{value}</strong>
+                        </div>
+                      </Tag>
+                    );
+                  })}
                 </div>
+              </div>
 
-                <div className={styles.contactInfo}>
-                  <div className={styles.contactItem}>
-                    <div className={styles.contactIcon}>📞</div>
-                    <div>
-                      <h4>Phone</h4>
-                      <p>070-7312180 / 071-6646377</p>
-                    </div>
+              <div className={`wp-glass ${styles.infoCard}`}>
+                <h4 className={styles.hoursTitle}>
+                  <FiClock /> Office hours
+                </h4>
+                {hours.map(([d, h]) => (
+                  <div key={d} className={styles.hour}>
+                    <span>{d}</span>
+                    <span>{h}</span>
                   </div>
-                  <div className={styles.contactItem}>
-                    <div className={styles.contactIcon}>💬</div>
-                    <div>
-                      <h4>WhatsApp</h4>
-                      <p>072-1202070 / 070-6646255</p>
-                    </div>
-                  </div>
-                  <div className={styles.contactItem}>
-                    <div className={styles.contactIcon}>✉️</div>
-                    <div>
-                      <h4>Email</h4>
-                      <p>info@webpoint.lk</p>
-                    </div>
-                  </div>
-                  <div className={styles.contactItem}>
-                    <div className={styles.contactIcon}>📍</div>
-                    <div>
-                      <h4>Location</h4>
-                      <p>Suncity Tower, Malabe, Colombo</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className={styles.officeHours}>
-                  <h4>Office Hours</h4>
-                  <div className={styles.hoursItem}>
-                    <span>🕐 Mon - Fri</span>
-                    <span>9:00 AM - 6:00 PM</span>
-                  </div>
-                  <div className={styles.hoursItem}>
-                    <span>🕐 Saturday</span>
-                    <span>9:00 AM - 1:00 PM</span>
-                  </div>
-                  <div className={styles.hoursItem}>
-                    <span>🕐 Sunday</span>
-                    <span>Closed</span>
-                  </div>
-                </div>
-
-                <div className={styles.quickActions}>
-                  <a 
-                    href="https://wa.me/94716646255" 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className={styles.whatsappButton}
-                  >
-                    <span>💬</span>
-                    Message on WhatsApp
+                ))}
+                <div className={styles.quick}>
+                  <a className="wp-btn wp-btn--sm" href="https://wa.me/94716646255" target="_blank" rel="noopener noreferrer">
+                    <FiMessageCircle /> WhatsApp
                   </a>
-                  <button 
-                    className={styles.callButton}
-                    onClick={() => window.location.href = 'tel:+94707312180'}
-                  >
-                    <span>📞</span>
-                    Call Now
-                  </button>
+                  <a className="wp-btn wp-btn--sm wp-btn--blue" href="tel:+94707312180">
+                    <FiPhone /> Call now
+                  </a>
                 </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      {/* ═════════════ MAP ═════════════ */}
+      <section className="wp-section" style={{ paddingTop: 0 }}>
+        <div className="wp-container">
+          <SectionHead
+            align="center"
+            eyebrow="Find us"
+            title={
+              <>
+                Our <span className="wp-grad">location</span>
+              </>
+            }
+          />
+          <div className={`wp-glass wp-glass--lg ${styles.map}`} data-reveal="zoom">
+            <iframe
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15825.006627732612!2d80.00440334515252!3d7.091541294807006!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ae2fbe433c1c2db%3A0x363c2a6f4d5e7778!2sMalabe%2C%20Sri%20Lanka!5e0!3m2!1sen!2s!4v1706181234567!5m2!1sen!2s"
+              allowFullScreen=""
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              title="Google Maps - WebPoint Location"
+            />
+            <div className={`wp-glass ${styles.mapTag}`}>
+              <FiMapPin />
+              <div>
+                <strong>WebPoint.lk</strong>
+                <small>Suncity Tower, Malabe, Colombo</small>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* ===== MAP SECTION ===== */}
-      <div className={styles.mapSection} data-section="map">
-        <div className={styles.sectionContainer}>
-          <div className={`${styles.sectionHeader} ${isVisible.map ? styles.visible : ''}`}>
-            <div className={styles.sectionBadge}>
-              <span>✦ Find Us</span>
-            </div>
-            <h2 className={styles.sectionTitle}>Our <span className={styles.textGradient}>Location</span></h2>
-          </div>
-          
-          <div className={`${styles.mapContainer} ${isVisible.map ? styles.visible : ''}`}>
-            <div className={styles.mapWrapper}>
-              <iframe
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15825.006627732612!2d80.00440334515252!3d7.091541294807006!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ae2fbe433c1c2db%3A0x363c2a6f4d5e7778!2sMalabe%2C%20Sri%20Lanka!5e0!3m2!1sen!2s!4v1706181234567!5m2!1sen!2s"
-                width="100%"
-                height="100%"
-                style={{ border: 0, borderRadius: '16px' }}
-                allowFullScreen=""
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                title="Google Maps - WebPoint Location"
-              ></iframe>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ===== CTA SECTION ===== */}
-      <div className={styles.ctaSection} data-section="cta">
-        <div className={styles.ctaBackground3D} style={{
-          transform: `translate(${mousePos.x * 20}px, ${mousePos.y * 20}px)`
-        }}></div>
-        <div className={styles.sectionContainer}>
-          <div className={`${styles.ctaContent} ${isVisible.cta ? styles.visible : ''}`} style={{
-            transform: `translate(${mousePos.x * -10}px, ${mousePos.y * -10}px)`
-          }}>
-            <div className={styles.ctaBadge}>
-              <span>✦ Start Your Journey</span>
-            </div>
-            <h2 className={styles.ctaTitle}>
-              Ready to Transform Your <span>Business</span>?
+      {/* ═════════════ CTA ═════════════ */}
+      <section className="wp-section" style={{ paddingTop: 0 }}>
+        <div className="wp-container">
+          <div className="wp-cta wp-glass wp-glass--lg" data-reveal="zoom">
+            <span className="wp-eyebrow">
+              <i />
+              Start your journey
+            </span>
+            <h2 className="wp-h2">
+              Ready to transform your <span className="wp-grad">business?</span>
             </h2>
-            <p className={styles.ctaDescription}>
-              Don't wait to transform your business. Contact us now and let's create 
-              something extraordinary together.
+            <p className="wp-lead" style={{ maxWidth: 560 }}>
+              Don&apos;t wait to transform your business. Contact us now and let&apos;s create something extraordinary
+              together.
             </p>
-            <div className={styles.ctaButtons}>
-              <button className={styles.ctaPrimary} onClick={() => navigate('/service')}>
-                View Our Services
-                <span className={styles.buttonArrow}>→</span>
+            <div className="wp-hero-actions" style={{ justifyContent: 'center', marginTop: 10 }}>
+              <button className="wp-btn wp-btn--primary" onClick={() => navigate('/service')}>
+                View our services <FiArrowRight />
               </button>
-              <button className={styles.ctaSecondary} onClick={() => window.location.href = 'tel:+94707312180'}>
-                <span>📞</span>
-                Call Now: 071-6646377
-              </button>
+              <a className="wp-btn" href="tel:+94707312180">
+                <FiPhone /> Call 070-7312180
+              </a>
             </div>
-            <div className={styles.ctaGuarantee}>
-              <span>⚡ 48-Hour Delivery</span>
-              <span>🕐 24/7 Support</span>
-              <span>⭐ 100% Satisfaction</span>
+            <div className="wp-cta-guarantees">
+              <span className="wp-chip"><FiZap /> 48-hour delivery</span>
+              <span className="wp-chip"><FiClock /> 24/7 support</span>
+              <span className="wp-chip"><FiStar /> 100% satisfaction</span>
             </div>
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 };

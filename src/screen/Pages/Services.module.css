@@ -1,1256 +1,269 @@
-/* Reset and Base Styles */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+/* Services — page specifics on top of src/styles/glass.css */
 
-.servicesContainer {
+/* hero list rows are buttons */
+.heroRow {
   width: 100%;
-  min-height: 100vh;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background: #0a0a1a;
-  color: #fff;
-  position: relative;
-  overflow-x: hidden;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
 }
 
-/* Section Container */
-.sectionContainer {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 24px;
-  width: 100%;
+.heroRowArrow {
+  margin-left: auto;
+  color: var(--wp-faint);
+  transition: transform 0.3s, color 0.3s;
 }
 
-/* ===== 3D ANIMATED BACKGROUND ===== */
-.threeDBackground {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 0;
-  pointer-events: none;
-  background: linear-gradient(180deg, #0a0a1a 0%, #1a1a3a 50%, #0a0a1a 100%);
-  overflow: hidden;
-}
+.heroRow:hover .heroRowArrow { color: var(--wp-orange); transform: translate(2px, -2px); }
 
-.gridLines {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-image: 
-    linear-gradient(rgba(37, 99, 235, 0.1) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(37, 99, 235, 0.1) 1px, transparent 1px);
-  background-size: 60px 60px;
-  animation: gridMove 20s linear infinite;
-  perspective: 1000px;
-  transform: rotateX(30deg) translateZ(-50px);
-}
-
-@keyframes gridMove {
-  0% {
-    background-position: 0 0;
-  }
-  100% {
-    background-position: 60px 60px;
-  }
-}
-
-.floatingOrb {
-  position: absolute;
-  width: 300px;
-  height: 300px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(37, 99, 235, 0.3) 0%, transparent 70%);
-  filter: blur(20px);
-  transition: left 0.3s ease, top 0.3s ease;
-  animation: orbFloat 8s ease-in-out infinite;
-}
-
-.floatingOrb2 {
-  position: absolute;
-  width: 200px;
-  height: 200px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(79, 70, 229, 0.4) 0%, transparent 70%);
-  filter: blur(15px);
-  transition: left 0.5s ease, top 0.5s ease;
-  animation: orbFloat2 6s ease-in-out infinite;
-}
-
-.floatingOrb3 {
-  position: absolute;
-  width: 150px;
-  height: 150px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 215, 0, 0.2) 0%, transparent 70%);
-  filter: blur(10px);
-  transition: left 0.4s ease, top 0.4s ease;
-  animation: orbFloat3 7s ease-in-out infinite;
-}
-
-@keyframes orbFloat {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-20px) scale(1.05); }
-}
-
-@keyframes orbFloat2 {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(15px) scale(0.95); }
-}
-
-@keyframes orbFloat3 {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-10px) scale(1.1); }
-}
-
-.particles {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  pointer-events: none;
-}
-
-.particle {
-  position: absolute;
-  width: 4px;
-  height: 4px;
-  background: rgba(37, 99, 235, 0.8);
-  border-radius: 50%;
-  animation: particleFloat linear infinite;
-}
-
-@keyframes particleFloat {
-  0% {
-    transform: translateY(0) translateX(0);
-    opacity: 0;
-  }
-  10% {
-    opacity: 1;
-  }
-  90% {
-    opacity: 0.5;
-  }
-  100% {
-    transform: translateY(-100vh) translateX(20px);
-    opacity: 0;
-  }
-}
-
-/* ===== SCROLL PROGRESS BAR ===== */
-.scrollProgressBar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 3px;
-  background: linear-gradient(90deg, #2563eb, #4f46e5, #7c3aed);
-  z-index: 10000;
-  transition: width 0.1s ease;
-  border-radius: 0 3px 3px 0;
-}
-
-/* ===== HERO SECTION ===== */
-.heroSection {
-  position: relative;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  padding: 120px 0 80px;
-  overflow: hidden;
-  z-index: 1;
-}
-
-.heroBackground3D {
-  position: absolute;
-  top: -50px;
-  left: -50px;
-  right: -50px;
-  bottom: -50px;
-  z-index: -1;
-  transition: transform 0.3s ease;
-}
-
-.heroSphere {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 500px;
-  height: 500px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(37, 99, 235, 0.3) 0%, rgba(37, 99, 235, 0.1) 50%, transparent 70%);
-  transform: translate(-50%, -50%);
-  animation: spherePulse 4s ease-in-out infinite;
-}
-
-@keyframes spherePulse {
-  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.8; }
-  50% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
-}
-
-.heroContent {
-  position: relative;
-  z-index: 2;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 24px;
+/* services grid */
+.grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 60px;
-  align-items: center;
-  min-height: 80vh;
-  transition: transform 0.2s ease;
-}
-
-.heroText {
-  display: flex;
-  flex-direction: column;
+  grid-template-columns: repeat(6, 1fr);
   gap: 20px;
 }
 
-.heroBadge {
+.card {
+  grid-column: span 2;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 30px 28px;
+  cursor: pointer;
+}
+
+.card:nth-child(4),
+.card:nth-child(5) { grid-column: span 3; }
+
+.card:focus-visible { outline: 2px solid var(--wp-orange); outline-offset: 4px; }
+
+.cardActive {
+  border-color: rgba(255, 162, 76, 0.55) !important;
+  background: linear-gradient(160deg, rgba(255, 122, 26, 0.14), rgba(255, 255, 255, 0.03) 55%, rgba(37, 99, 235, 0.1)) !important;
+}
+
+.cardTop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.cardNum { font-family: var(--wp-font-mono); font-size: 13px; color: var(--wp-faint); }
+.card h3 { font-size: 24px; font-weight: 700; }
+.tagline { font-size: 14px; color: var(--wp-orange-2); font-weight: 500; }
+.desc { color: var(--wp-muted); line-height: 1.65; font-size: 15px; margin-bottom: 6px !important; }
+
+.cardLink {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(10px);
-  padding: 8px 16px;
-  border-radius: 50px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.8);
-  width: fit-content;
-}
-
-.pulseDot {
-  width: 8px;
-  height: 8px;
-  background: #10b981;
-  border-radius: 50%;
-  animation: pulse-dot 1.5s ease-in-out infinite;
-}
-
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.5; transform: scale(0.8); }
-}
-
-.heroTitle {
-  font-size: 3.8rem;
-  font-weight: 700;
-  line-height: 1.1;
-  color: #fff;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.highlightText {
-  background: linear-gradient(135deg, #ffd700, #f59e0b);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  display: inline-block;
-  animation: gradientShift 3s ease infinite;
-}
-
-@keyframes gradientShift {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-
-.heroDescription {
-  font-size: 1.2rem;
-  line-height: 1.7;
-  color: rgba(255, 255, 255, 0.7);
-  max-width: 500px;
-}
-
-.heroStats {
-  display: flex;
-  gap: 32px;
-  padding-top: 8px;
-  flex-wrap: wrap;
-}
-
-.statItem {
-  display: flex;
-  flex-direction: column;
-}
-
-.statNumber {
-  font-size: 1.8rem;
-  font-weight: 700;
-  color: #fff;
-  background: linear-gradient(135deg, #2563eb, #4f46e5);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.statLabel {
-  font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.5);
-}
-
-.heroButtons {
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.primaryButton {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 32px;
-  background: linear-gradient(135deg, #2563eb, #4f46e5);
-  color: #fff;
-  border: none;
-  border-radius: 10px;
+  gap: 6px;
+  margin-top: 10px;
+  font-family: var(--wp-font-display);
   font-weight: 600;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+  font-size: 14.5px;
+  color: var(--wp-sky);
 }
 
-.primaryButton:hover {
-  transform: translateY(-3px) scale(1.02);
-  box-shadow: 0 8px 25px rgba(37, 99, 235, 0.5);
-}
+.cardActive .cardLink { color: var(--wp-orange-2); }
 
-.buttonArrow {
-  transition: transform 0.3s ease;
-}
-
-.primaryButton:hover .buttonArrow {
-  transform: translateX(4px);
-}
-
-.secondaryButton {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 32px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 10px;
-  font-weight: 600;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  backdrop-filter: blur(10px);
-}
-
-.secondaryButton:hover {
-  background: rgba(255, 255, 255, 0.15);
-  transform: translateY(-3px);
-}
-
-.playIcon {
-  font-size: 0.8rem;
-}
-
-/* Hero Visual - 3D Card */
-.heroVisual {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  perspective: 1000px;
-}
-
-.heroCard3D {
-  width: 100%;
-  max-width: 520px;
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.2), rgba(79, 70, 229, 0.1));
-  backdrop-filter: blur(20px);
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  overflow: hidden;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
-  transition: transform 0.1s ease;
-  position: relative;
-}
-
-.heroCard3D::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
-}
-
-.heroCardHeader {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 18px 24px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.03);
-}
-
-.cardDots {
+/* tabs */
+.tabs {
   display: flex;
   gap: 6px;
-}
-
-.cardDots span {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-}
-
-.cardDots span:nth-child(1) { background: #ef4444; }
-.cardDots span:nth-child(2) { background: #f59e0b; }
-.cardDots span:nth-child(3) { background: #10b981; }
-
-.cardTitle {
-  color: rgba(255, 255, 255, 0.6);
-  font-size: 0.95rem;
-  font-weight: 600;
-  margin-left: 8px;
-}
-
-.heroCardContent {
-  padding: 28px 24px;
-}
-
-.cardMetrics {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-
-.cardMetric {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 18px 20px;
-  background: rgba(255, 255, 255, 0.04);
-  border-radius: 12px;
-  transition: all 0.3s ease;
-  border: 1px solid rgba(255, 255, 255, 0.04);
-}
-
-.cardMetric:hover {
-  background: rgba(255, 255, 255, 0.1);
-  transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.1);
-}
-
-.metricIcon {
-  font-size: 2rem;
-  flex-shrink: 0;
-}
-
-.metricValue {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: #fff;
-  line-height: 1.2;
-}
-
-.metricLabel {
-  font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.5);
-  line-height: 1.2;
-}
-
-/* ===== SECTION HEADER ===== */
-.sectionHeader {
-  text-align: center;
-  margin-bottom: 60px;
-  opacity: 0;
-  transform: translateY(30px);
-  transition: opacity 0.6s ease, transform 0.6s ease;
-}
-
-.sectionHeader.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.sectionBadge {
-  display: inline-block;
-  background: rgba(37, 99, 235, 0.1);
-  color: #60a5fa;
-  padding: 6px 16px;
-  border-radius: 50px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  margin-bottom: 12px;
-  border: 1px solid rgba(37, 99, 235, 0.2);
-}
-
-.sectionTitle {
-  font-size: 2.8rem;
-  font-weight: 700;
-  color: #fff;
-  margin-bottom: 12px;
-}
-
-.sectionSubtitle {
-  font-size: 1.1rem;
-  color: rgba(255, 255, 255, 0.6);
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-.textGradient {
-  background: linear-gradient(135deg, #2563eb, #4f46e5);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* Scroll Reveal Classes */
-.visible {
-  opacity: 1 !important;
-  transform: translateY(0) !important;
-}
-
-/* ===== SERVICES SECTION ===== */
-.servicesSection {
-  padding: 100px 0;
-  background: #f8fafc;
-}
-
-.servicesSection .sectionTitle {
-  color: #fbfbfb;
-}
-
-.servicesSection .sectionSubtitle {
-  color: #64748b;
-}
-
-.servicesSection .sectionBadge {
-  background: rgba(37, 99, 235, 0.08);
-}
-
-.servicesGrid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 24px;
-  perspective: 1000px;
-}
-
-.serviceCard {
-  background: #fff;
-  padding: 28px 20px;
-  border-radius: 16px;
-  border: 1px solid #e2e8f0;
-  transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.6s ease;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  transform-style: preserve-3d;
-  opacity: 0;
-  transform: translateY(30px);
-}
-
-.serviceCard.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.serviceCard:hover {
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
-  border-color: var(--service-color, #2563eb);
-}
-
-.serviceCard.active {
-  border-color: var(--service-color, #2563eb);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
-}
-
-.serviceIconWrapper {
-  width: 56px;
-  height: 56px;
-  background: rgba(37, 99, 235, 0.08);
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 14px;
-}
-
-.serviceIcon {
-  font-size: 1.8rem;
-}
-
-.serviceCard h3 {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: #0f172a;
-  margin-bottom: 4px;
-}
-
-.serviceTagline {
-  font-size: 0.85rem;
-  color: var(--service-color, #2563eb);
-  font-weight: 500;
-  margin-bottom: 8px;
-}
-
-.serviceDescription {
-  font-size: 0.9rem;
-  color: #64748b;
-  line-height: 1.6;
-  margin-bottom: 14px;
-  flex-grow: 1;
-}
-
-.serviceFeaturesList {
-  list-style: none;
-  padding: 0;
-  margin-bottom: 16px;
-}
-
-.serviceFeaturesList li {
-  padding: 3px 0;
-  font-size: 0.85rem;
-  color: #475569;
-}
-
-.serviceButton {
-  background: none;
-  border: none;
-  color: var(--service-color, #2563eb);
-  font-weight: 600;
-  font-size: 0.9rem;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0;
-  transition: gap 0.3s ease;
-  margin-top: auto;
-}
-
-.serviceButton:hover {
-  gap: 12px;
-}
-
-/* ===== SERVICE DETAILS ===== */
-.serviceDetails {
-  padding: 80px 0;
-  background: transparent;
-  position: relative;
-  z-index: 1;
-}
-
-.detailsContainer {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 60px;
-  align-items: start;
-}
-
-.detailsContent {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.detailsHeader {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.detailsIcon {
-  width: 64px;
-  height: 64px;
-  border-radius: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 2rem;
-  flex-shrink: 0;
-}
-
-.detailsHeader h2 {
-  font-size: 2rem;
-  font-weight: 700;
-  color: #fff;
-  margin-bottom: 4px;
-}
-
-.detailsTagline {
-  font-size: 1.1rem;
-  font-weight: 500;
-}
-
-.detailsDescription {
-  font-size: 1.05rem;
-  color: rgba(255, 255, 255, 0.7);
-  line-height: 1.7;
-}
-
-.featuresList {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.featureListItem {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 26px;
+  padding: 6px;
+  overflow-x: auto;
+  border-radius: 999px;
+  border: 1px solid var(--wp-stroke);
   background: rgba(255, 255, 255, 0.05);
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  scrollbar-width: none;
 }
 
-.featureBullet {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+.tabs button {
   flex-shrink: 0;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--wp-muted);
+  font: 500 14px var(--wp-font);
+  cursor: pointer;
+  transition: background 0.3s, color 0.3s;
 }
 
-.featureListItem span {
+.tabs button:hover { color: #fff; }
+
+.tabs .tabActive {
   color: #fff;
-  font-size: 0.95rem;
+  background: linear-gradient(135deg, #ff8a33, #ff6a00);
+  box-shadow: 0 8px 20px -8px rgba(255, 122, 26, 0.8);
 }
 
-/* Pricing */
-.pricingSection h3 {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #fff;
-  margin-bottom: 20px;
+/* details */
+.details {
+  padding: clamp(24px, 4vw, 52px);
+  animation: detailsIn 0.7s var(--wp-ease);
 }
 
-.pricingCards {
+@keyframes detailsIn {
+  from { opacity: 0; transform: perspective(1200px) translateY(24px) rotateX(6deg); }
+  to { opacity: 1; transform: none; }
+}
+
+.detailsTop {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: clamp(24px, 4vw, 52px);
+  align-items: center;
+}
+
+.detailsCopy { display: grid; gap: 22px; }
+
+.detailsHead { display: flex; align-items: center; gap: 16px; }
+.detailsHead h2 { font-size: clamp(28px, 3vw, 40px); font-weight: 700; }
+.detailsHead p { color: var(--wp-orange-2); font-weight: 500; margin-top: 4px !important; }
+
+.featureGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.featureGrid span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--wp-stroke);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 14.5px;
+}
+
+.featureGrid svg { color: var(--wp-orange); flex-shrink: 0; }
+
+.detailsImage {
+  position: relative;
+  padding: 8px;
+  border-radius: 22px;
+  border: 1px solid var(--wp-stroke-strong);
+  background: rgba(255, 255, 255, 0.06);
+  transform: perspective(1200px) rotateY(calc(-8deg + var(--mx) * 6deg)) rotateX(calc(4deg + var(--my) * -4deg));
+  transition: transform 1s var(--wp-ease);
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.8);
+}
+
+.detailsImage img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 16px;
+}
+
+.pricingTitle {
+  margin: clamp(36px, 5vw, 56px) 0 22px !important;
+  font-family: var(--wp-font-mono) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase;
+  color: var(--wp-faint) !important;
+}
+
+.pricing {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-}
-
-.pricingCard {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 20px;
-  transition: all 0.3s ease;
-  backdrop-filter: blur(10px);
-}
-
-.pricingCard:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-}
-
-.pricingHeader {
-  text-align: center;
-  padding-bottom: 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  margin-bottom: 16px;
-}
-
-.pricingHeader h4 {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: #fff;
-  margin-bottom: 4px;
+  gap: 18px;
+  align-items: stretch;
 }
 
 .price {
-  font-size: 1.8rem;
-  font-weight: 700;
-}
-
-.pricingFeatures {
-  list-style: none;
-  padding: 0;
-  margin-bottom: 16px;
-}
-
-.pricingFeatures li {
-  padding: 6px 0;
-  font-size: 0.9rem;
-  color: rgba(255, 255, 255, 0.7);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-.pricingFeatures li:last-child {
-  border-bottom: none;
-}
-
-.pricingButton {
-  width: 100%;
-  padding: 10px;
-  border: 1px solid;
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 0.95rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.pricingButton:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-/* Details Visual */
-.detailsVisual {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+  padding: 26px 24px 22px;
+  border-radius: 20px !important;
 }
 
-.imageWrapper {
-  position: relative;
-  width: 100%;
-  max-width: 500px;
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+.price :global(.wp-ticks) { flex: 1; margin: 6px 0 14px; }
+.price :global(.wp-ticks li) { font-size: 14px; }
+
+.priceHot {
+  border-color: rgba(255, 162, 76, 0.5) !important;
+  background: linear-gradient(170deg, rgba(255, 122, 26, 0.15), rgba(255, 255, 255, 0.03) 55%) !important;
 }
 
-.detailsImage {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  border-radius: 16px;
-  transition: transform 0.5s ease;
-}
-
-.imageWrapper:hover .detailsImage {
-  transform: scale(1.05);
-}
-
-.imageOverlay {
+.priceBadge {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  border-radius: 16px;
+  top: 16px;
+  right: 16px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff8a33, #ff6a00);
+  font-size: 11.5px;
+  font-weight: 600;
 }
 
-/* ===== PROCESS SECTION ===== */
-.processSection {
-  padding: 100px 0;
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.9));
-  position: relative;
-  z-index: 1;
-  backdrop-filter: blur(20px);
-}
+.price h4 { font-size: 18px; font-weight: 700; padding-right: 70px; }
+.priceValue { display: flex; align-items: baseline; gap: 8px; }
+.priceValue strong { font-family: var(--wp-font-display); font-size: 44px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; }
+.priceValue span { color: var(--wp-faint); font-size: 13px; }
 
-.processSection .sectionTitle {
-  color: #fff;
-}
-
-.processSection .sectionSubtitle {
-  color: rgba(255, 255, 255, 0.6);
-}
-
-.processSection .sectionBadge {
-  background: rgba(37, 99, 235, 0.1);
-}
-
-.processGrid {
+/* process */
+.process {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 30px;
-  perspective: 1000px;
+  gap: 18px;
 }
 
-.processStep {
-  background: rgba(255, 255, 255, 0.05);
-  padding: 32px 24px;
-  border-radius: 16px;
-  text-align: center;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.6s ease;
-  position: relative;
-  transform-style: preserve-3d;
-  backdrop-filter: blur(10px);
-  opacity: 0;
-  transform: translateY(30px);
-}
-
-.processStep.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.processStep:hover {
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
-  border-color: #2563eb;
-}
-
-.stepNumber {
-  font-size: 2.5rem;
-  font-weight: 800;
-  color: #2563eb;
-  margin-bottom: 8px;
-}
-
-.stepIcon {
-  font-size: 2.5rem;
-  margin-bottom: 12px;
-}
-
-.processStep h3 {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: #fff;
-  margin-bottom: 8px;
-}
-
-.processStep p {
-  font-size: 0.95rem;
-  color: rgba(255, 255, 255, 0.6);
-  line-height: 1.6;
-}
-
-/* ===== CTA SECTION ===== */
-.ctaSection {
-  padding: 100px 0;
-  background: transparent;
-  color: #fff;
-  text-align: center;
-  position: relative;
+.step {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  padding: 30px 28px;
   overflow: hidden;
-  z-index: 1;
 }
 
-.ctaBackground3D {
+.stepNum {
   position: absolute;
-  top: -50px;
-  left: -50px;
-  right: -50px;
-  bottom: -50px;
-  background: 
-    radial-gradient(ellipse at 30% 50%, rgba(37, 99, 235, 0.2) 0%, transparent 50%),
-    radial-gradient(ellipse at 70% 50%, rgba(79, 70, 229, 0.15) 0%, transparent 50%);
-  transition: transform 0.3s ease;
-  z-index: -1;
+  right: 20px;
+  top: 8px;
+  font-family: var(--wp-font-display);
+  font-size: 76px;
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.12);
+  pointer-events: none;
 }
 
-.ctaContent {
-  position: relative;
-  z-index: 2;
-  max-width: 700px;
-  margin: 0 auto;
-  opacity: 0;
-  transform: translateY(30px);
-  transition: opacity 0.6s ease, transform 0.6s ease;
+.step h3 { font-size: 20px; font-weight: 700; margin-top: 8px !important; }
+.step p { color: var(--wp-muted); line-height: 1.6; font-size: 15px; }
+
+@media (max-width: 1060px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+  .card,
+  .card:nth-child(4),
+  .card:nth-child(5) { grid-column: span 1; }
+  .card:nth-child(5) { grid-column: span 2; }
 }
 
-.ctaContent.visible {
-  opacity: 1;
-  transform: translateY(0);
+@media (max-width: 960px) {
+  .detailsTop { grid-template-columns: 1fr; }
+  .pricing,
+  .process { grid-template-columns: 1fr; }
 }
 
-.ctaBadge {
-  display: inline-block;
-  padding: 6px 16px;
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 50px;
-  font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.7);
-  margin-bottom: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+@media (max-width: 640px) {
+  .grid { grid-template-columns: 1fr; }
+  .card:nth-child(5) { grid-column: span 1; }
+  .featureGrid { grid-template-columns: 1fr; }
+  .tabs { border-radius: 18px; }
 }
 
-.ctaTitle {
-  font-size: 2.8rem;
-  font-weight: 700;
-  margin-bottom: 16px;
-}
-
-.ctaTitle span {
-  background: linear-gradient(135deg, #ffd700, #f59e0b);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.ctaDescription {
-  font-size: 1.1rem;
-  color: rgba(255, 255, 255, 0.6);
-  line-height: 1.7;
-  margin-bottom: 32px;
-}
-
-.ctaButtons {
-  display: flex;
-  gap: 16px;
-  justify-content: center;
-  flex-wrap: wrap;
-  margin-bottom: 32px;
-}
-
-.ctaPrimary {
-  padding: 14px 40px;
-  background: linear-gradient(135deg, #2563eb, #4f46e5);
-  color: #fff;
-  border: none;
-  border-radius: 10px;
-  font-weight: 600;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
-}
-
-.ctaPrimary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.5);
-}
-
-.ctaSecondary {
-  padding: 14px 40px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 10px;
-  font-weight: 600;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  backdrop-filter: blur(10px);
-}
-
-.ctaSecondary:hover {
-  background: rgba(255, 255, 255, 0.15);
-  transform: translateY(-2px);
-}
-
-.ctaGuarantee {
-  display: flex;
-  gap: 30px;
-  justify-content: center;
-  font-size: 0.9rem;
-  color: rgba(255, 255, 255, 0.5);
-  flex-wrap: wrap;
-}
-
-/* ===== RESPONSIVE ===== */
-
-/* Tablet */
-@media (max-width: 1024px) {
-  .heroContent {
-    grid-template-columns: 1fr;
-    gap: 40px;
-    text-align: center;
-    min-height: auto;
-  }
-
-  .heroText {
-    align-items: center;
-  }
-
-  .heroTitle {
-    font-size: 3rem;
-  }
-
-  .heroDescription {
-    max-width: 100%;
-  }
-
-  .heroStats {
-    justify-content: center;
-  }
-
-  .heroVisual {
-    max-width: 480px;
-    margin: 0 auto;
-  }
-
-  .heroCard3D {
-    max-width: 100%;
-  }
-
-  .servicesGrid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .detailsContainer {
-    grid-template-columns: 1fr;
-    gap: 40px;
-  }
-
-  .pricingCards {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .processGrid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-/* Mobile */
-@media (max-width: 768px) {
-  .heroSection {
-    padding: 100px 0 60px;
-    min-height: auto;
-  }
-
-  .heroTitle {
-    font-size: 2.4rem;
-  }
-
-  .heroDescription {
-    font-size: 1rem;
-  }
-
-  .heroButtons {
-    flex-direction: column;
-    align-items: center;
-    width: 100%;
-  }
-
-  .heroButtons button {
-    width: 100%;
-    max-width: 320px;
-    justify-content: center;
-  }
-
-  .heroStats {
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .cardMetrics {
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-
-  .cardMetric {
-    padding: 14px 16px;
-    gap: 12px;
-  }
-
-  .metricIcon {
-    font-size: 1.6rem;
-  }
-
-  .servicesGrid {
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-  }
-
-  .featuresList {
-    grid-template-columns: 1fr;
-  }
-
-  .pricingCards {
-    grid-template-columns: 1fr;
-  }
-
-  .processGrid {
-    grid-template-columns: 1fr;
-  }
-
-  .sectionTitle {
-    font-size: 2rem;
-  }
-
-  .ctaTitle {
-    font-size: 2rem;
-  }
-
-  .detailsHeader h2 {
-    font-size: 1.6rem;
-  }
-
-  .ctaButtons {
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .ctaButtons button {
-    width: 100%;
-    max-width: 320px;
-  }
-
-  .ctaGuarantee {
-    flex-direction: column;
-    gap: 12px;
-    align-items: center;
-  }
-}
-
-/* Small Mobile */
-@media (max-width: 480px) {
-  .heroTitle {
-    font-size: 1.8rem;
-  }
-
-  .heroBadge {
-    font-size: 0.75rem;
-    padding: 4px 12px;
-  }
-
-  .sectionTitle {
-    font-size: 1.6rem;
-  }
-
-  .ctaTitle {
-    font-size: 1.6rem;
-  }
-
-  .servicesGrid {
-    grid-template-columns: 1fr;
-  }
-
-  .cardMetrics {
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-
-  .cardMetric {
-    padding: 12px 14px;
-    flex-direction: column;
-    text-align: center;
-    gap: 8px;
-  }
-
-  .metricIcon {
-    font-size: 1.4rem;
-  }
-
-  .metricValue {
-    font-size: 0.85rem;
-  }
-
-  .metricLabel {
-    font-size: 0.7rem;
-  }
-
-  .detailsHeader {
-    flex-direction: column;
-    text-align: center;
-  }
-
-  .pricingCard {
-    padding: 16px;
-  }
-
-  .price {
-    font-size: 1.5rem;
-  }
-
-  .processStep {
-    padding: 24px 16px;
-  }
+@media (max-width: 760px) {
+  /* step number becomes a small label instead of a watermark behind the title */
+  .stepNum { position: static; order: -1; font-family: var(--wp-font-mono); font-size: 12px; font-weight: 500; letter-spacing: 0.14em; color: var(--wp-orange-2); -webkit-text-stroke: 0; }
 }

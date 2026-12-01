@@ -1,559 +1,506 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import {
+  FiArrowRight,
+  FiArrowUpRight,
+  FiBookOpen,
+  FiCheck,
+  FiClock,
+  FiCloud,
+  FiCoffee,
+  FiCpu,
+  FiDollarSign,
+  FiLock,
+  FiMonitor,
+  FiPenTool,
+  FiPlusSquare,
+  FiShoppingBag,
+  FiShoppingCart,
+  FiStar,
+  FiTarget,
+  FiTool,
+  FiWifiOff,
+  FiZap,
+} from 'react-icons/fi';
+import { GlassBackdrop, GlassOrbs, SectionHead, TiltCard } from '../../components/glass/Glass';
+import { useReveal } from '../../components/glass/motion';
+import FeaturedSystems from '../../components/FeaturedSystems';
+import CreativeStudio from '../../components/glass/CreativeStudio';
 import styles from './HomeStyle.module.css';
+
+const services = [
+  {
+    title: 'Web Development',
+    description: 'Professional websites designed and built around your business — with 48-hour delivery available.',
+    icon: FiMonitor,
+    features: ['Responsive design', 'SEO optimised', 'Custom UI/UX', 'CMS integration', '48-hour delivery'],
+    path: '/webservice',
+    tag: '01',
+  },
+  {
+    title: 'POS Systems',
+    description: 'Complete point-of-sale for supermarkets, restaurants, bookshops, pharmacies and hardware stores.',
+    icon: FiShoppingCart,
+    features: ['Offline & cloud', 'Inventory', 'Sales tracking', 'Customers', 'Analytics'],
+    path: '/pos-system',
+    tag: '02',
+    orange: true,
+  },
+  {
+    title: 'Concept Flyers & 3D Design',
+    description: 'Film posters, concert posters, 3D designs and brand identity that make your marketing stand out.',
+    icon: FiPenTool,
+    features: ['Film posters', 'Concert posters', '3D design', 'Brand identity'],
+    path: '/digital-solution',
+    tag: '03',
+  },
+  {
+    title: 'Custom Software',
+    description: 'Tailored software that streamlines operations and solves the problems off-the-shelf tools can’t.',
+    icon: FiCpu,
+    features: ['Custom solutions', 'System integration', 'API development', 'Cloud', 'Maintenance'],
+    path: '/systems',
+    tag: '04',
+    orange: true,
+  },
+];
+
+const posCategories = [
+  { name: 'Supermarkets', icon: FiShoppingBag, description: 'Barcode scanning, inventory and multi-branch management' },
+  { name: 'Restaurants', icon: FiCoffee, description: 'Tables, order tracking, kitchen display and billing' },
+  { name: 'Bookshops', icon: FiBookOpen, description: 'ISBN scanning, stock control and loyalty programmes' },
+  { name: 'Pharmacies', icon: FiPlusSquare, description: 'Expiry tracking, prescriptions and compliance' },
+  { name: 'Hardware Stores', icon: FiTool, description: 'Heavy inventory, suppliers and bulk pricing' },
+];
+
+const posTypes = [
+  {
+    title: 'Offline POS',
+    description: 'Keeps working without internet — ideal for remote locations or unreliable connections.',
+    icon: FiWifiOff,
+    features: ['Works offline', 'Local data storage', 'Syncs when online', 'Reliable performance'],
+  },
+  {
+    title: 'Cloud POS',
+    description: 'Run your business from anywhere with real-time sync across every location.',
+    icon: FiCloud,
+    features: ['Real-time sync', 'Access anywhere', 'Automatic backups', 'Multi-branch'],
+    orange: true,
+  },
+];
+
+const whyChooseUs = [
+  { title: '24/7 Service', description: 'Round-the-clock support so your business never stops.', icon: FiClock, wide: true },
+  { title: '48-Hour Delivery', description: 'Your professional website, live in just 48 hours.', icon: FiZap, orange: true },
+  { title: 'Expertise & Experience', description: 'Years of delivering digital solutions that exceed expectations.', icon: FiTarget },
+  { title: 'Creative Design', description: 'Visually striking work that leaves a lasting impression.', icon: FiPenTool, orange: true },
+  { title: 'Customer Satisfaction', description: 'Your success is our success — on every single project.', icon: FiStar },
+  { title: 'Affordable Pricing', description: 'Competitive pricing without compromising on quality.', icon: FiDollarSign, wide: true, orange: true },
+];
+
+const basePackages = [
+  {
+    name: 'Starter',
+    usd: 150,
+    description: 'Perfect for small businesses',
+    features: ['5 pages website', 'Responsive design', 'Contact form', 'Basic SEO', '1 month support'],
+  },
+  {
+    name: 'Professional',
+    usd: 250,
+    description: 'Ideal for growing businesses',
+    features: ['10 pages website', 'CMS integration', 'Basic SEO', '3 months support', 'Mobile friendly'],
+    recommended: true,
+  },
+  {
+    name: 'Enterprise',
+    usd: 350,
+    description: 'For large organisations',
+    features: ['20 pages website', 'Advanced SEO', 'E-commerce ready', '5 months support', 'Custom design'],
+  },
+];
+
+const heroLines = ['Software', 'That Drives', 'Growth'];
 
 const Home = () => {
   const navigate = useNavigate();
-  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [usdRate, setUsdRate] = useState(336);
-  const [isRateLive, setIsRateLive] = useState(true);
-  const [isShareBarOpen, setIsShareBarOpen] = useState(true);
+  useReveal();
 
-  // Mouse position state for 3D effects
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [isHovering, setIsHovering] = useState(false);
-
-  // Refs for 3D tilt effect
-  const heroRef = useRef(null);
-  const cardsRef = useRef([]);
-
-  // Scroll progress state
-  const [scrollProgress, setScrollProgress] = useState(0);
-
-  // 3D Card Tilt Effect
-  const handleMouseMove = (e) => {
-    const { clientX, clientY } = e;
-    const { innerWidth, innerHeight } = window;
-    
-    // Calculate normalized mouse position (-1 to 1)
-    const x = (clientX / innerWidth - 0.5) * 2;
-    const y = (clientY / innerHeight - 0.5) * 2;
-    
-    setMousePos({ x, y });
-  };
-
-  // Handle card tilt on mouse move
-  const handleCardTilt = (e, index) => {
-    const card = cardsRef.current[index];
-    if (!card) return;
-
-    const rect = card.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
-    
-    const rotateX = ((y - centerY) / centerY) * -10;
-    const rotateY = ((x - centerX) / centerX) * 10;
-    
-    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
-  };
-
-  const resetCardTilt = (index) => {
-    const card = cardsRef.current[index];
-    if (!card) return;
-    card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)';
-  };
-
-  // Simulate live USD rate update
+  // indicative LKR rate shown beside the USD prices
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-      
-      // Calculate scroll progress
-      const totalScroll = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = (window.scrollY / totalScroll) * 100;
-      setScrollProgress(progress);
-    };
-    
-    window.addEventListener('scroll', handleScroll);
-    window.addEventListener('mousemove', handleMouseMove);
-
-    // Simulate live rate updates every second
-    const rateInterval = setInterval(() => {
-      const change = (Math.random() - 0.5) * 2;
-      setUsdRate(prev => Math.max(300, Math.min(370, prev + change)));
+    const id = setInterval(() => {
+      setUsdRate((prev) => Math.max(300, Math.min(370, prev + (Math.random() - 0.5) * 2)));
     }, 1000);
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('mousemove', handleMouseMove);
-      clearInterval(rateInterval);
-    };
+    return () => clearInterval(id);
   }, []);
 
-  const toggleMobileNav = () => {
-    setIsMobileNavOpen(!isMobileNavOpen);
-  };
-
-  const closeMobileNav = () => {
-    setIsMobileNavOpen(false);
-  };
-
-  const smoothScroll = (targetId) => {
-    const targetElement = document.querySelector(targetId);
-    if (targetElement) {
-      targetElement.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-      });
-      closeMobileNav();
-    }
-  };
-
-  const handleAnchorClick = (e, targetId) => {
-    e.preventDefault();
-    smoothScroll(targetId);
-  };
-
-  // Updated services with navigation paths
-  const services = [
-    {
-      title: "Web Development",
-      description: "Professional website design and development tailored for your business needs. 48-hour delivery available.",
-      icon: "💻",
-      features: ["Responsive Design", "SEO Optimized", "Custom UI/UX", "CMS Integration", "48-Hour Delivery"],
-      path: "/webservice",
-      gradient: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)"
-    },
-    {
-      title: "POS Systems",
-      description: "Complete Point of Sale solutions for supermarkets, restaurants, bookshops, pharmacies, and hardware stores.",
-      icon: "🛒",
-      features: ["Offline & Cloud Based", "Inventory Management", "Sales Tracking", "Customer Management", "Analytics & Reporting"],
-      path: "/pos-system",
-      gradient: "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)"
-    },
-    {
-      title: "Concept Flyers & 3D Design",
-      description: "Creative design services including film posters, concert posters, and 3D designs for your marketing needs.",
-      icon: "🎨",
-      features: ["Film Posters", "Concert Posters", "3D Design", "Brand Identity", "Creative Concepts"],
-      path: "/digital-solution",
-      gradient: "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)"
-    },
-    {
-      title: "Custom Software Development",
-      description: "Tailored software solutions to streamline your business operations and solve complex challenges.",
-      icon: "⚙️",
-      features: ["Custom Solutions", "System Integration", "API Development", "Cloud Solutions", "Maintenance Support"],
-      path: "/systems",
-      gradient: "linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)"
-    }
-  ];
-
-  // POS categories
-  const posCategories = [
-    { name: "Supermarkets", icon: "🏪", description: "Complete POS with inventory, barcode scanning, and multi-branch management" },
-    { name: "Restaurants", icon: "🍽️", description: "Table management, order tracking, kitchen display, and billing" },
-    { name: "Bookshops", icon: "📚", description: "ISBN scanning, stock management, and customer loyalty programs" },
-    { name: "Pharmacies", icon: "💊", description: "Expiry tracking, prescription management, and compliance" },
-    { name: "Hardware Stores", icon: "🔧", description: "Heavy inventory, supplier management, and bulk pricing" }
-  ];
-
-  // POS types
-  const posTypes = [
-    {
-      title: "Offline POS",
-      description: "Works without internet connection. Perfect for remote locations or businesses with unreliable internet.",
-      icon: "📶",
-      features: ["Works Offline", "Local Data Storage", "Syncs When Online", "Reliable Performance"]
-    },
-    {
-      title: "Cloud POS",
-      description: "Access your business anywhere, anytime. Real-time data sync across all locations.",
-      icon: "☁️",
-      features: ["Real-time Sync", "Access Anywhere", "Automatic Backups", "Multi-Branch Management"]
-    }
-  ];
-
-  // Updated pricing packages
-  const packages = [
-    {
-      name: "Starter",
-      price: "$150",
-      priceLKR: "$150 × " + Math.round(usdRate) + " = LKR " + (150 * Math.round(usdRate)).toLocaleString(),
-      features: ["5 Pages Website", "Responsive Design", "Contact Form", "Basic SEO", "1 Month Support"],
-      recommended: false,
-      description: "Perfect for small businesses"
-    },
-    {
-      name: "Professional",
-      price: "$250",
-      priceLKR: "$250 × " + Math.round(usdRate) + " = LKR " + (250 * Math.round(usdRate)).toLocaleString(),
-      features: ["10 Pages Website", "CMS Integration", "SEO Basic", "3 Months Support", "Mobile Friendly"],
-      recommended: true,
-      description: "Ideal for growing businesses"
-    },
-    {
-      name: "Enterprise",
-      price: "$350",
-      priceLKR: "$350 × " + Math.round(usdRate) + " = LKR " + (350 * Math.round(usdRate)).toLocaleString(),
-      features: ["20 Pages Website", "Advanced SEO", "E-Commerce Ready", "5 Months Support", "Custom Design"],
-      recommended: false,
-      description: "For large organizations"
-    }
-  ];
-
-  const whyChooseUsFeatures = [
-    { title: "24/7 Service", description: "Round-the-clock support to ensure your business never stops. We're always here when you need us.", icon: "🕐" },
-    { title: "48-Hour Delivery", description: "Fast turnaround on website development. Get your professional website up and running in just 48 hours.", icon: "⚡" },
-    { title: "Expertise & Experience", description: "Years of experience delivering high-quality digital solutions that exceed client expectations.", icon: "🎯" },
-    { title: "Creative Design", description: "Talented designers craft visually stunning designs that capture attention and leave a lasting impression.", icon: "🎨" },
-    { title: "Customer Satisfaction", description: "We prioritize your satisfaction with every project. Your success is our success.", icon: "⭐" },
-    { title: "Affordable Pricing", description: "Competitive pricing without compromising on quality. Great value for your investment.", icon: "💲" }
-  ];
+  const scrollTo = (id) => document.querySelector(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const rate = Math.round(usdRate);
 
   return (
-    <div className={styles.homeContainer} onMouseMove={handleMouseMove}>
-      {/* 3D Animated Background */}
-      <div className={styles.threeDBackground}>
-        <div className={styles.gridLines}></div>
-        <div className={styles.floatingOrb} style={{ left: `${50 + mousePos.x * 20}%`, top: `${50 + mousePos.y * 20}%` }}></div>
-        <div className={styles.floatingOrb2} style={{ left: `${30 + mousePos.x * -10}%`, top: `${30 + mousePos.y * -10}%` }}></div>
-        <div className={styles.floatingOrb3} style={{ left: `${70 + mousePos.x * -15}%`, top: `${40 + mousePos.y * 15}%` }}></div>
-        <div className={styles.particles}>
-          {[...Array(20)].map((_, i) => (
-            <div key={i} className={styles.particle} style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 5}s`,
-              animationDuration: `${3 + Math.random() * 5}s`
-            }}></div>
-          ))}
-        </div>
-      </div>
+    <div className={`wp ${styles.home}`}>
+      <GlassBackdrop />
 
-      {/* Scroll Progress Bar */}
-      <div className={styles.scrollProgressBar} style={{ width: `${scrollProgress}%` }}></div>
+      {/* ═════════════ HERO — glass frame ═════════════ */}
+      <section className={`wp-hero ${styles.hero}`} id="home">
+        <GlassOrbs
+          items={[
+            { size: 180, left: '2%', top: '22%', depth: 40 },
+            { size: 120, right: '6%', top: '14%', depth: -36, orange: true },
+            { size: 70, right: '30%', bottom: '8%', depth: 60 },
+          ]}
+        />
 
-      {/* Hero Section - 3D Parallax */}
-      <section className={styles.heroSection} id="home" ref={heroRef}>
-        <div className={styles.heroBackground3D} style={{
-          transform: `translate(${mousePos.x * 30}px, ${mousePos.y * 30}px)`
-        }}>
-          <div className={styles.heroSphere}></div>
-        </div>
+        <div className={`wp-frame wp-glass wp-glass--lg ${styles.frame}`}>
+          <div className="wp-frame-lines" aria-hidden="true" />
 
-        <div className={styles.heroContent} style={{
-          transform: `translate(${mousePos.x * -15}px, ${mousePos.y * -15}px)`
-        }}>
-          <div className={styles.heroText}>
-            <div className={styles.heroBadge}>
-              <span className={styles.pulseDot}></span>
-              <span>🚀 Trusted by 100+ Sri Lankan Businesses</span>
-            </div>
+          <div className={styles.heroTop}>
+            <span className="wp-eyebrow">
+              <i />
+              Trusted by 100+ Sri Lankan businesses
+            </span>
+            <span className={styles.heroMeta}>Web · POS · Software · Design</span>
+          </div>
 
-            <h1 className={styles.heroTitle}>
-              <span className={styles.titleLine1}>Transform Your</span>
-              <span className={styles.highlightText}>Digital Presence</span>
-              <span className={styles.titleLine3}>in Sri Lanka</span>
-            </h1>
+          <h1 className={styles.heroTitle} aria-label="Software that drives growth">
+            {heroLines.map((line, i) => (
+              <span key={line} className={styles.heroLine} style={{ '--i': i }} aria-hidden="true">
+                <span>
+                  {line}
+                  {i === 2 && <em className={styles.heroDot}>.</em>}
+                </span>
+              </span>
+            ))}
+          </h1>
 
-            <p className={styles.heroDescription}>
-              We deliver professional web development, POS systems, creative design, and custom software solutions
-              tailored for Sri Lankan businesses. Fast delivery, 24/7 support, and guaranteed satisfaction.
-            </p>
-
-            <div className={styles.heroStats}>
-              <div className={styles.statItem}>
-                <span className={styles.statNumber}>48hr</span>
-                <span className={styles.statLabel}>Website Delivery</span>
-              </div>
-              <div className={styles.statItem}>
-                <span className={styles.statNumber}>24/7</span>
-                <span className={styles.statLabel}>Support Available</span>
-              </div>
-              <div className={styles.statItem}>
-                <span className={styles.statNumber}>99.9%</span>
-                <span className={styles.statLabel}>Satisfaction</span>
-              </div>
-            </div>
-
-            <div className={styles.heroButtons}>
-              <button className={styles.primaryButton} onClick={() => navigate('/login')}>
-                Get Started - It's Free
-                <span className={styles.buttonArrow}>→</span>
+          <div className={styles.heroMid}>
+            <div className={styles.heroActions}>
+              <button className="wp-btn wp-btn--primary" onClick={() => navigate('/contact')}>
+                Let&apos;s Talk <FiArrowRight />
               </button>
-              <button className={styles.secondaryButton} onClick={() => smoothScroll('#services')}>
-                <span className={styles.playIcon}>▶</span>
+              <button className="wp-btn" onClick={() => scrollTo('#services')}>
                 Explore Services
               </button>
             </div>
-          </div>
 
-          {/* Hero Visual - 3D Rotating Card */}
-          <div className={styles.heroVisual3D}>
-            <div className={styles.heroCard3D} style={{
-              transform: `perspective(1000px) rotateY(${mousePos.x * 10}deg) rotateX(${mousePos.y * -10}deg)`
-            }}>
-              <div className={styles.heroCardHeader}>
-                <div className={styles.cardDots}>
-                  <span></span><span></span><span></span>
-                </div>
-                <span className={styles.cardTitle}>WebPoint Solutions</span>
-              </div>
-              <div className={styles.heroCardContent}>
-                <div className={styles.cardMetrics}>
-                  <div className={styles.cardMetric}>
-                    <span className={styles.metricIcon}>💻</span>
-                    <div>
-                      <div className={styles.metricValue}>Web Dev</div>
-                      <div className={styles.metricLabel}>48hr Delivery</div>
-                    </div>
-                  </div>
-                  <div className={styles.cardMetric}>
-                    <span className={styles.metricIcon}>🛒</span>
-                    <div>
-                      <div className={styles.metricValue}>POS Systems</div>
-                      <div className={styles.metricLabel}>Offline & Cloud</div>
-                    </div>
-                  </div>
-                  <div className={styles.cardMetric}>
-                    <span className={styles.metricIcon}>🎨</span>
-                    <div>
-                      <div className={styles.metricValue}>3D Design</div>
-                      <div className={styles.metricLabel}>Creative Concepts</div>
-                    </div>
-                  </div>
-                  <div className={styles.cardMetric}>
-                    <span className={styles.metricIcon}>⚙️</span>
-                    <div>
-                      <div className={styles.metricValue}>Custom Software</div>
-                      <div className={styles.metricLabel}>Tailored Solutions</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Services Section - 3D Tilt Cards */}
-      <section className={styles.servicesSection} id="services">
-        <div className={styles.sectionContainer}>
-          <div className={styles.sectionHeader}>
-            <div className={styles.sectionBadge}>
-              <span>✦ Our Expertise</span>
-            </div>
-            <h2 className={styles.sectionTitle}>Comprehensive Digital Solutions</h2>
-            <p className={styles.sectionSubtitle}>From web development to custom software, we deliver excellence for Sri Lankan businesses</p>
-          </div>
-
-          <div className={styles.servicesGrid}>
-            {services.map((service, index) => (
-              <div
-                key={index}
-                className={styles.serviceCard}
-                onClick={() => navigate(service.path)}
-                style={{ cursor: "pointer" }}
-                ref={(el) => (cardsRef.current[index] = el)}
-                onMouseMove={(e) => handleCardTilt(e, index)}
-                onMouseLeave={() => resetCardTilt(index)}
-              >
-                <div className={styles.serviceCardGlow} style={{ background: service.gradient }}></div>
-                <div className={styles.serviceIconWrapper} style={{ background: service.gradient }}>
-                  <span className={styles.serviceIcon}>{service.icon}</span>
-                </div>
-                <h3 className={styles.serviceTitle}>{service.title}</h3>
-                <p className={styles.serviceDescription}>{service.description}</p>
-                <ul className={styles.serviceFeatures}>
-                  {service.features.map((feature, idx) => (
-                    <li key={idx}>{feature}</li>
-                  ))}
-                </ul>
-                <button
-                  type="button"
-                  className={styles.serviceCta}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    navigate(service.path);
-                  }}
-                >
-                  Learn More <span>→</span>
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* POS System Section */}
-      <section className={styles.posSystemSection} id="pos-system">
-        <div className={styles.sectionContainer}>
-          <div className={styles.sectionHeader}>
-            <div className={styles.sectionBadge}>
-              <span>✦ Point of Sale Systems</span>
-            </div>
-            <h2 className={styles.sectionTitle} style={{ color: '#fff' }}>Complete POS Solutions</h2>
-            <p className={styles.sectionSubtitle} style={{ color: 'rgba(255,255,255,0.7)' }}>
-              Offline and Cloud-based systems for every business type
+            <p className={styles.heroLead}>
+              Turn your ideas into fast websites, reliable POS and custom software. We blend clarity, trust and
+              innovation — helping Sri Lankan businesses sell more and decide faster.
             </p>
           </div>
 
-          {/* POS Types */}
-          <div className={styles.posTypes}>
-            {posTypes.map((type, index) => (
-              <div key={index} className={styles.posTypeCard} style={{
-                transform: `perspective(1000px) rotateY(${mousePos.x * 5}deg)`
-              }}>
-                <div className={styles.posTypeIcon}>{type.icon}</div>
-                <h3>{type.title}</h3>
-                <p>{type.description}</p>
-                <ul className={styles.posTypeFeatures}>
-                  {type.features.map((feature, idx) => (
-                    <li key={idx}>✓ {feature}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
+          <div className={styles.heroBottom}>
+            <div className={styles.heroCaption}>
+              <p>
+                <i aria-hidden="true" />
+                48-hour website delivery, 24/7 support and 99.9% client satisfaction.
+              </p>
+              <button className="wp-scroll-cue" onClick={() => scrollTo('#services')}>
+                <span aria-hidden="true" />
+                Scroll down
+              </button>
+            </div>
 
-          {/* POS Categories */}
-          <div className={styles.posCategories}>
-            <h3 className={styles.posCategoriesTitle}>Industries We Serve</h3>
-            <div className={styles.posCategoriesGrid}>
-              {posCategories.map((category, index) => (
-                <div key={index} className={styles.posCategoryCard}>
-                  <div className={styles.posCategoryIcon}>{category.icon}</div>
-                  <h4>{category.name}</h4>
-                  <p>{category.description}</p>
+            <div className={styles.heroCards}>
+              <TiltCard className={styles.heroCard} max={10}>
+                <h3>Accelerate Growth</h3>
+                <p>Scale with precision and confidence.</p>
+                <svg className={styles.chart} viewBox="0 0 260 120" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+                  {[52, 38, 26, 92, 80].map((h, i) => (
+                    <rect key={i} x={6 + i * 52} y={120 - h} width="40" height={h} rx="5" />
+                  ))}
+                  <path d="M6 88 C 40 70, 60 92, 90 84 S 140 104, 170 62 S 220 18, 252 34" />
+                </svg>
+              </TiltCard>
+              <TiltCard className={`${styles.heroCard} ${styles.heroCardAlt}`} max={10}>
+                <h3>Secure &amp; Cloud-Ready</h3>
+                <p>Protect your data while you innovate.</p>
+                <div className={styles.lock} aria-hidden="true">
+                  <FiLock />
                 </div>
-              ))}
+              </TiltCard>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div className={styles.posCta}>
-            <button className={styles.primaryButton} onClick={() => navigate('/pos-system')}>
-              Explore POS Solutions →
+      {/* ═════════════ INDUSTRIES MARQUEE ═════════════ */}
+      <div className={styles.marqueeWrap} aria-label="Industries we serve">
+        <div className="wp-marquee">
+          <div className="wp-marquee-track">
+            {[...posCategories, ...posCategories, ...posCategories, ...posCategories].map((c, i) => {
+              const Icon = c.icon;
+              return (
+                <span key={i} className={styles.marqueeItem}>
+                  <Icon /> {c.name}
+                </span>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* ═════════════ SERVICES ═════════════ */}
+      <section className="wp-section" id="services">
+        <div className="wp-container">
+          <SectionHead
+            eyebrow="Our expertise"
+            title={
+              <>
+                Comprehensive <span className="wp-grad">digital solutions</span>
+              </>
+            }
+            aside="From web development to custom software, we deliver excellence for Sri Lankan businesses — designed, built and supported in-house."
+          />
+
+          <div className={`${styles.servicesGrid} wp-rail`}>
+            {services.map((s, i) => {
+              const Icon = s.icon;
+              return (
+                <TiltCard
+                  key={s.title}
+                  className={styles.serviceCard}
+                  data-reveal
+                  style={{ '--delay': `${i * 0.08}s` }}
+                  onClick={() => navigate(s.path)}
+                  role="link"
+                  tabIndex={0}
+                  onKeyDown={(e) => e.key === 'Enter' && navigate(s.path)}
+                >
+                  <div className={styles.serviceTop}>
+                    <span className={`wp-icon ${s.orange ? 'wp-icon--orange' : ''}`}>
+                      <Icon />
+                    </span>
+                    <span className={styles.serviceTag}>{s.tag}</span>
+                  </div>
+                  <h3>{s.title}</h3>
+                  <p>{s.description}</p>
+                  <div className={styles.serviceChips}>
+                    {s.features.map((f) => (
+                      <span key={f} className="wp-chip">
+                        {f}
+                      </span>
+                    ))}
+                  </div>
+                  <span className={styles.serviceLink}>
+                    Learn more <FiArrowUpRight />
+                  </span>
+                </TiltCard>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ═════════════ PRODUCTS ═════════════ */}
+      <FeaturedSystems />
+
+      {/* ═════════════ CREATIVE & DIGITAL MARKETING ═════════════ */}
+      <CreativeStudio />
+
+      {/* ═════════════ POS ═════════════ */}
+      <section className="wp-section" id="pos-system">
+        <div className="wp-container">
+          <SectionHead
+            align="center"
+            eyebrow="Point of sale systems"
+            title={
+              <>
+                Complete POS, <span className="wp-grad">online or off.</span>
+              </>
+            }
+            lead="Offline and cloud-based systems for every business type."
+          />
+
+          <div className={`${styles.posTypes} wp-rail`}>
+            {posTypes.map((t, i) => {
+              const Icon = t.icon;
+              return (
+                <TiltCard
+                  key={t.title}
+                  className={styles.posType}
+                  max={6}
+                  data-reveal={i === 0 ? 'left' : 'right'}
+                >
+                  <span className={`wp-icon ${t.orange ? 'wp-icon--orange' : ''}`}>
+                    <Icon />
+                  </span>
+                  <h3>{t.title}</h3>
+                  <p>{t.description}</p>
+                  <ul className="wp-ticks">
+                    {t.features.map((f) => (
+                      <li key={f}>
+                        <FiCheck /> {f}
+                      </li>
+                    ))}
+                  </ul>
+                </TiltCard>
+              );
+            })}
+          </div>
+
+          <h3 className={styles.subTitle} data-reveal>
+            Industries we serve
+          </h3>
+          <div className={`${styles.industries} wp-rail wp-rail--narrow`}>
+            {posCategories.map((c, i) => {
+              const Icon = c.icon;
+              return (
+                <TiltCard
+                  key={c.name}
+                  className={styles.industry}
+                  max={12}
+                  data-reveal
+                  style={{ '--delay': `${i * 0.06}s` }}
+                >
+                  <Icon className={styles.industryIcon} />
+                  <h4>{c.name}</h4>
+                  <p>{c.description}</p>
+                </TiltCard>
+              );
+            })}
+          </div>
+
+          <div className={styles.center} data-reveal>
+            <button className="wp-btn wp-btn--blue" onClick={() => navigate('/pos-system')}>
+              Explore POS solutions <FiArrowRight />
             </button>
           </div>
         </div>
       </section>
 
-      {/* Pricing Section */}
-      <section className={styles.packagesSection} id="pricing">
-        <div className={styles.sectionContainer}>
-          <div className={styles.sectionHeader}>
-            <div className={styles.sectionBadge}>
-              <span>✦ Simple, Transparent Pricing</span>
-            </div>
-            <h2 className={styles.sectionTitle}>Choose Your Perfect Plan</h2>
-            <p className={styles.sectionSubtitle}>Priced in USD - Billed in LKR at daily bank rate</p>
+      {/* ═════════════ PRICING ═════════════ */}
+      <section className="wp-section" id="pricing">
+        <div className="wp-container">
+          <SectionHead
+            align="center"
+            eyebrow="Simple, transparent pricing"
+            title={
+              <>
+                Choose your <span className="wp-grad">perfect plan</span>
+              </>
+            }
+            lead="Priced in USD — billed in LKR at the daily bank rate."
+          />
+
+          <div className={styles.rate} data-reveal>
+            <span className={styles.rateLive}>
+              <i /> Rate
+            </span>
+            <span>
+              1 USD ≈ LKR <b>{rate}</b>
+            </span>
           </div>
 
-          {/* Live Rate Display */}
-          <div className={styles.liveRateContainer}>
-            <div className={styles.liveRateBadge}>
-              <span className={`${styles.liveIndicator} ${isRateLive ? styles.live : ''}`}>
-                {isRateLive ? '● LIVE' : '● OFFLINE'}
-              </span>
-              <span className={styles.rateDisplay}>
-                1 USD = LKR <span className={styles.rateValue}>{Math.round(usdRate)}</span>
-              </span>
-              <span className={styles.rateUpdate}>Updating every second</span>
-            </div>
-          </div>
-
-          <div className={styles.packagesContainer}>
-            {packages.map((pkg, index) => (
-              <div key={index} className={`${styles.packageCard} ${pkg.recommended ? styles.recommended : ''}`}>
-                {pkg.recommended && (
-                  <div className={styles.recommendedBadge}>⭐ Most Popular</div>
-                )}
-                <div className={styles.packageHeader}>
-                  <h3>{pkg.name}</h3>
-                  <p className={styles.packageSubtitle}>{pkg.description}</p>
+          <div className={`${styles.plans} wp-rail`}>
+            {basePackages.map((pkg, i) => (
+              <TiltCard
+                key={pkg.name}
+                max={5}
+                className={`${styles.plan} ${pkg.recommended ? styles.planHot : ''}`}
+                data-reveal
+                style={{ '--delay': `${i * 0.1}s` }}
+              >
+                {pkg.recommended && <span className={styles.planBadge}>Most popular</span>}
+                <h3>{pkg.name}</h3>
+                <p className={styles.planDesc}>{pkg.description}</p>
+                <div className={styles.planPrice}>
+                  <strong>${pkg.usd}</strong>
+                  <span>one-time</span>
                 </div>
-                <div className={styles.packagePrice}>
-                  <span className={styles.priceAmount}>{pkg.price}</span>
-                  <span className={styles.pricePeriod}>one-time payment</span>
-                  <div className={styles.priceLKR}>{pkg.priceLKR}</div>
-                </div>
-                <ul className={styles.packageFeatures}>
-                  {pkg.features.map((feature, idx) => (
-                    <li key={idx}>✓ {feature}</li>
+                <p className={styles.planLkr}>≈ LKR {(pkg.usd * rate).toLocaleString()}</p>
+                <ul className="wp-ticks">
+                  {pkg.features.map((f) => (
+                    <li key={f}>
+                      <FiCheck /> {f}
+                    </li>
                   ))}
                 </ul>
-                <button className={`${styles.packageButton} ${pkg.recommended ? styles.recommendedButton : ''}`} onClick={() => navigate('/login')}>
-                  Get Started →
+                <button
+                  className={`wp-btn wp-btn--block ${pkg.recommended ? 'wp-btn--primary' : ''}`}
+                  onClick={() => navigate('/contact')}
+                >
+                  Get started <FiArrowRight />
                 </button>
-                <div className={styles.packageFooter}>
-                  <span>📞 24/7 Support Included</span>
-                </div>
-              </div>
+                <small className={styles.planFoot}>24/7 support included</small>
+              </TiltCard>
             ))}
           </div>
 
-          <div className={styles.packagesFooter}>
-            <div className={styles.guaranteeBadge}>
-              <span>✅ 30-Day Money-Back Guarantee</span>
-              <span className={styles.separator}>|</span>
-              <span>⚡ 48-Hour Website Delivery</span>
-              <span className={styles.separator}>|</span>
-              <span>🕐 24/7 Customer Support</span>
-            </div>
+          <div className={styles.guarantees} data-reveal>
+            <span className="wp-chip"><FiCheck /> 30-day money-back guarantee</span>
+            <span className="wp-chip"><FiZap /> 48-hour website delivery</span>
+            <span className="wp-chip"><FiClock /> 24/7 customer support</span>
           </div>
         </div>
       </section>
 
-      {/* About Section */}
-      <section className={styles.whyChooseUsSection} id="about">
-        <div className={styles.sectionContainer}>
-          <div className={styles.sectionHeader}>
-            <div className={styles.sectionBadge}>
-              <span>✦ Why Choose Us</span>
-            </div>
-            <h2 className={styles.sectionTitle}>Your Trusted Digital Partner</h2>
-            <p className={styles.sectionSubtitle}>We deliver excellence with speed, quality, and unwavering support</p>
-          </div>
-
-          <div className={styles.whyChooseGrid}>
-            {whyChooseUsFeatures.map((feature, index) => (
-              <div key={index} className={styles.whyChooseCard}>
-                <div className={styles.whyChooseIcon}>{feature.icon}</div>
-                <h3>{feature.title}</h3>
-                <p>{feature.description}</p>
-              </div>
-            ))}
+      {/* ═════════════ WHY US — bento ═════════════ */}
+      <section className="wp-section" id="about">
+        <div className="wp-container">
+          <SectionHead
+            eyebrow="Why choose us"
+            title={
+              <>
+                Your trusted <span className="wp-grad">digital partner</span>
+              </>
+            }
+            aside="We deliver excellence with speed, quality and unwavering support — from first call to long after launch."
+          />
+          <div className={`${styles.bento} wp-rail wp-rail--narrow`}>
+            {whyChooseUs.map((f, i) => {
+              const Icon = f.icon;
+              return (
+                <TiltCard
+                  key={f.title}
+                  max={6}
+                  className={`${styles.bentoItem} ${f.wide ? styles.bentoWide : ''}`}
+                  data-reveal
+                  style={{ '--delay': `${(i % 3) * 0.08}s` }}
+                >
+                  <span className={`wp-icon ${f.orange ? 'wp-icon--orange' : ''}`}>
+                    <Icon />
+                  </span>
+                  <div>
+                    <h3>{f.title}</h3>
+                    <p>{f.description}</p>
+                  </div>
+                  <span className={styles.bentoNum}>0{i + 1}</span>
+                </TiltCard>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className={styles.ctaSection}>
-        <div className={styles.ctaBackground3D} style={{
-          transform: `translate(${mousePos.x * 20}px, ${mousePos.y * 20}px)`
-        }}></div>
-        <div className={styles.sectionContainer}>
-          <div className={styles.ctaContent} style={{
-            transform: `translate(${mousePos.x * -10}px, ${mousePos.y * -10}px)`
-          }}>
-            <div className={styles.ctaBadge}>
-              <span>✦ Let's Build Something Together</span>
-            </div>
-            <h2 className={styles.ctaTitle}>
-              Ready to Transform Your <span>Business</span>?
+      {/* ═════════════ CTA ═════════════ */}
+      <section className="wp-section" style={{ paddingTop: 0 }}>
+        <div className="wp-container">
+          <div className="wp-cta wp-glass wp-glass--lg" data-reveal="zoom">
+            <span className="wp-eyebrow">
+              <i />
+              Let&apos;s build something together
+            </span>
+            <h2 className="wp-h2" style={{ maxWidth: 820 }}>
+              Ready to transform your <span className="wp-grad">business?</span>
             </h2>
-            <p className={styles.ctaDescription}>
+            <p className="wp-lead" style={{ maxWidth: 560 }}>
               Tell us about your project and get a free consultation. We respond within one business day.
             </p>
-            <div className={styles.ctaButtons}>
-              <button className={styles.ctaPrimaryButton} onClick={() => navigate('/login')}>
-                Start Your Project
+            <div className="wp-hero-actions" style={{ justifyContent: 'center', marginTop: 10 }}>
+              <button className="wp-btn wp-btn--primary" onClick={() => navigate('/contact')}>
+                Start your project <FiArrowRight />
               </button>
-              <button className={styles.ctaSecondaryButton} onClick={() => smoothScroll('#services')}>
-                Explore Services
+              <button className="wp-btn" onClick={() => scrollTo('#services')}>
+                Explore services
               </button>
             </div>
-            <div className={styles.ctaGuarantee}>
-              <span>⚡ 48-Hour Delivery</span>
-              <span>🕐 24/7 Support</span>
-              <span>⭐ 100% Satisfaction</span>
-              <span>💲 Best Value</span>
+            <div className="wp-cta-guarantees">
+              <span className="wp-chip"><FiZap /> 48-hour delivery</span>
+              <span className="wp-chip"><FiClock /> 24/7 support</span>
+              <span className="wp-chip"><FiStar /> 100% satisfaction</span>
+              <span className="wp-chip"><FiDollarSign /> Best value</span>
             </div>
           </div>
         </div>

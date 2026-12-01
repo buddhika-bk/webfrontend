@@ -1,0 +1,213 @@
+/* Creative studio & digital marketing (Home) */
+
+.wpc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(32px, 5vw, 80px);
+  align-items: center;
+}
+
+.wpc-copy { display: grid; gap: 20px; align-content: start; }
+
+.wpc-services {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.wpc-service {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 16px !important;
+}
+
+.wpc-service strong { display: block; font-family: var(--wp-font-display); font-size: 14.5px; font-weight: 600; line-height: 1.3; }
+.wpc-service small { font-size: 12px; color: var(--wp-faint); }
+
+.wpc-service-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: #fff;
+  font-size: 18px;
+  background: linear-gradient(140deg, #3b82f6, #1d4ed8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.wpc-service-icon.is-orange { background: linear-gradient(140deg, #ff9a4d, #ff6a00); }
+
+/* ── 3D poster stage ── */
+.wpc-stage {
+  position: relative;
+  height: clamp(460px, 44vw, 600px);
+  perspective: 1500px;
+}
+
+.wpc-ring {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 82%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: radial-gradient(circle, rgba(255, 122, 26, 0.22), rgba(37, 99, 235, 0.12) 45%, transparent 70%);
+  transform: translate(-50%, -50%) rotateX(72deg);
+  box-shadow: 0 0 80px rgba(255, 122, 26, 0.15) inset;
+}
+
+.wpc-posters {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateY(calc(var(--mx) * 10deg)) rotateX(calc(var(--my) * -6deg));
+  transition: transform 1s var(--wp-ease);
+}
+
+.wpc-poster {
+  --o: 0;
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 46%;
+  aspect-ratio: 4 / 5;
+  margin-left: -23%;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 22px;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.04));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+  cursor: pointer;
+  transform:
+    translateX(calc(var(--o) * 62%))
+    translateZ(calc(-160px + (1 - abs(var(--o))) * 160px))
+    rotateY(calc(var(--o) * -28deg))
+    scale(calc(1 - abs(var(--o)) * 0.12));
+  filter: brightness(calc(1 - abs(var(--o)) * 0.35)) saturate(calc(1 - abs(var(--o)) * 0.3));
+  transition: transform 0.9s var(--wp-ease), filter 0.9s var(--wp-ease), box-shadow 0.6s;
+  z-index: calc(2 - abs(var(--o)));
+}
+
+/* fallback for browsers without abs() */
+@supports not (width: abs(-1px)) {
+  .wpc-poster { transform: translateX(calc(var(--o) * 62%)) rotateY(calc(var(--o) * -28deg)) scale(0.92); }
+  .wpc-poster.is-front { transform: translateZ(0) scale(1); }
+}
+
+.wpc-poster.is-front {
+  border-color: rgba(255, 162, 76, 0.5);
+  box-shadow: 0 50px 110px -30px rgba(255, 122, 26, 0.55), 0 0 0 1px rgba(255, 162, 76, 0.2);
+}
+
+.wpc-poster img { width: 100%; height: 100%; object-fit: cover; border-radius: 15px; }
+
+.wpc-shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.28) 50%, transparent 65%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+.wpc-poster.is-front .wpc-shine { animation: wpc-shine 1.4s var(--wp-ease) 0.3s; }
+
+@keyframes wpc-shine { to { transform: translateX(120%); } }
+
+.wpc-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 5;
+  display: grid;
+  gap: 6px;
+  min-width: 300px;
+  padding: 16px 20px;
+  border-radius: 18px !important;
+  background: rgba(8, 14, 34, 0.6) !important;
+  transform: translateX(-50%);
+  animation: wpc-cap 0.6s var(--wp-ease);
+}
+
+.wpc-caption small { font-family: var(--wp-font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--wp-orange-2); }
+.wpc-caption strong { font-family: var(--wp-font-display); font-size: 19px; }
+.wpc-caption div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+
+.wpc-caption div span {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--wp-stroke);
+  font-size: 11.5px;
+  color: var(--wp-muted);
+}
+
+@keyframes wpc-cap {
+  from { opacity: 0; transform: translate(-50%, 12px); }
+  to { opacity: 1; transform: translateX(-50%); }
+}
+
+.wpc-dots {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  display: grid;
+  gap: 8px;
+  transform: translateY(-50%);
+}
+
+.wpc-dots button {
+  width: 8px;
+  height: 22px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+  transition: background 0.3s, height 0.4s var(--wp-ease);
+}
+
+.wpc-dots button.is-active { height: 40px; background: linear-gradient(var(--wp-orange), var(--wp-blue-2)); }
+
+/* ── project strip ── */
+.wpc-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: clamp(40px, 5vw, 64px);
+}
+
+.wpc-project {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px 10px 10px;
+  border-radius: 18px !important;
+  cursor: pointer;
+}
+
+.wpc-project:focus-visible { outline: 2px solid var(--wp-orange); outline-offset: 4px; }
+.wpc-project img { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; }
+.wpc-project small { display: block; font-size: 11.5px; color: var(--wp-orange-2); }
+.wpc-project strong { font-family: var(--wp-font-display); font-size: 15.5px; }
+.wpc-project-arrow { margin-left: auto; color: var(--wp-faint); transition: transform 0.3s, color 0.3s; }
+.wpc-project:hover .wpc-project-arrow { color: var(--wp-orange); transform: translate(3px, -3px); }
+
+@media (max-width: 960px) {
+  .wpc-grid { grid-template-columns: 1fr; }
+  .wpc-strip { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 560px) {
+  .wpc-services { grid-template-columns: 1fr; }
+  .wpc-stage { height: 440px; }
+  .wpc-poster { width: 62%; margin-left: -31%; }
+  .wpc-caption { min-width: 0; width: 92%; }
+  .wpc-dots { display: none; }
+}

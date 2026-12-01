@@ -1,39 +1,113 @@
 // components/Header.jsx
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  FiArrowUpRight,
+  FiCalendar,
+  FiGrid,
+  FiHome,
+  FiInfo,
+  FiLogOut,
+  FiMessageCircle,
+  FiMoreHorizontal,
+  FiPhone,
+  FiX,
+} from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 import './Header.css';
 
+const NAV = [
+  { label: 'Home', path: '/home', icon: FiHome },
+  { label: 'Services', path: '/service', icon: FiGrid },
+  { label: 'About', path: '/about', icon: FiInfo },
+  { label: 'Contact', path: '/contact', icon: FiMessageCircle },
+];
+
+// extra destinations shown in the mobile "More" sheet
+const MORE = [
+  { label: 'Business Systems', path: '/systems', hint: '17 industries' },
+  { label: 'Web Development', path: '/webservice', hint: 'Websites & demos' },
+  { label: 'Digital Marketing', path: '/digital-solution', hint: 'Creative & ads' },
+  { label: 'POS Systems', path: '/pos-system', hint: 'Offline & cloud' },
+  { label: 'Mint POS', path: '/mint-pos', hint: 'Retail product' },
+  { label: 'SalonFlow', path: '/salonflow', hint: 'Salon product' },
+];
+
 function Header() {
-  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
-  const navigate  = useNavigate();
+  const [sheet, setSheet] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [pill, setPill] = useState({ left: 0, width: 0, visible: false });
+  const navRef = useRef(null);
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { user, logout, isAuthenticated } = useAuth();
 
-  const toggleMobileNav  = () => setIsMobileNavOpen(prev => !prev);
-  const closeMobileNav   = () => setIsMobileNavOpen(false);
+  const activeIndex = NAV.findIndex((n) => pathname.startsWith(n.path));
 
-  const handleNavigation = (path) => { navigate(path); closeMobileNav(); };
-  const handleLogin      = () => { navigate('/login');    closeMobileNav(); };
-  const handleRegister   = () => { navigate('/contact'); closeMobileNav(); };
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => setSheet(false), [pathname]);
+
+  // lock page scroll while the sheet is open; Esc closes it
+  useEffect(() => {
+    if (!sheet) return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e) => e.key === 'Escape' && setSheet(false);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [sheet]);
+
+  // slide the glass indicator under the active desktop link
+  const movePill = (index) => {
+    const nav = navRef.current;
+    const link = nav?.querySelectorAll('a')[index];
+    if (!nav || !link) {
+      setPill((p) => ({ ...p, visible: false }));
+      return;
+    }
+    setPill({ left: link.offsetLeft, width: link.offsetWidth, visible: true });
+  };
+
+  useLayoutEffect(() => {
+    movePill(activeIndex);
+    const onResize = () => movePill(activeIndex);
+    window.addEventListener('resize', onResize);
+    document.fonts?.ready.then(onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [activeIndex]);
+
+  const go = (path) => (e) => {
+    e?.preventDefault();
+    navigate(path);
+    setSheet(false);
+  };
 
   const handleLogout = () => {
     logout();
     navigate('/home');
-    closeMobileNav();
+    setSheet(false);
   };
 
   const handleDashboard = () => {
     if (user?.userType === 'personal') navigate('/personal/dashboard');
     else if (user?.userType === 'business') navigate('/business/dashboard');
-    else if (user?.userType === 'admin')    navigate('/admin/dashboard');
-    closeMobileNav();
+    else if (user?.userType === 'admin') navigate('/admin/dashboard');
+    setSheet(false);
   };
 
-  // Helpers for the user chip
   const getDisplayName = () => {
     if (user?.userType === 'personal') {
       const first = user?.personalDetails?.firstName || '';
-      const last  = user?.personalDetails?.lastName  || '';
+      const last = user?.personalDetails?.lastName || '';
       return `${first} ${last}`.trim() || user?.email || 'User';
     }
     if (user?.userType === 'business') {
@@ -42,107 +116,166 @@ function Header() {
     return user?.email || 'Admin';
   };
 
-  const getAvatarLetter = () => getDisplayName().charAt(0).toUpperCase();
-
-  const getTypeBadgeStyle = () => {
-    if (user?.userType === 'business') return { background: 'rgba(245,158,11,.12)', color: '#d97706' };
-    if (user?.userType === 'admin')    return { background: 'rgba(139,92,246,.12)', color: '#7c3aed' };
-    return { background: 'rgba(14,165,233,.12)', color: '#0369a1' };
-  };
-
-  const typeLabel = user?.userType === 'personal' ? 'Personal'
-    : user?.userType === 'business' ? 'Business'
-    : 'Admin';
+  const typeLabel =
+    user?.userType === 'personal' ? 'Personal' : user?.userType === 'business' ? 'Business' : 'Admin';
+  const initial = getDisplayName().charAt(0).toUpperCase();
 
   return (
-    <header className="main-header">
-      <div className="header-content">
+    <>
+      <header className={`main-header wph ${scrolled ? 'is-scrolled' : ''}`}>
+        <div className="wph-bar">
+          <a href="/home" className="wph-logo" onClick={go('/home')} aria-label="WebPoint.lk home">
+            <span className="wph-word">
+              WebPoint<em>.lk</em>
+            </span>
+          </a>
 
-        {/* ── Logo ── */}
-        <div className="logo">
-          <h1 onClick={() => navigate('/home')} style={{ cursor: 'pointer' }}>
-            WebPoint<span>.lk</span>
-          </h1>
+          {/* desktop pill nav */}
+          <nav className="wph-nav" ref={navRef} aria-label="Main" onMouseLeave={() => movePill(activeIndex)}>
+            <span
+              className="wph-pill"
+              style={{ transform: `translateX(${pill.left}px)`, width: pill.width, opacity: pill.visible ? 1 : 0 }}
+              aria-hidden="true"
+            />
+            {NAV.map((item, i) => (
+              <a
+                key={item.path}
+                href={item.path}
+                onClick={go(item.path)}
+                onMouseEnter={() => movePill(i)}
+                className={i === activeIndex ? 'is-active' : ''}
+                aria-current={i === activeIndex ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          {/* desktop actions */}
+          <div className="wph-actions">
+            {!isAuthenticated ? (
+              <a href="/contact" className="wph-cta" onClick={go('/contact')}>
+                <i aria-hidden="true" />
+                Book a Demo
+                <FiArrowUpRight />
+              </a>
+            ) : (
+              <>
+                <button className="wph-user" onClick={handleDashboard} title="Go to dashboard">
+                  <span className="wph-avatar">{initial}</span>
+                  <span className="wph-user-info">
+                    <strong>{getDisplayName()}</strong>
+                    <small>{typeLabel}</small>
+                  </span>
+                </button>
+                <button className="wph-logout" onClick={handleLogout} aria-label="Log out" title="Log out">
+                  <FiLogOut />
+                </button>
+              </>
+            )}
+          </div>
+
+          {/* mobile actions: round icon buttons, iOS style */}
+          <div className="wph-m-actions">
+            <a href="tel:+94707312180" className="wph-round" aria-label="Call WebPoint">
+              <FiPhone />
+            </a>
+            {isAuthenticated ? (
+              <button className="wph-round wph-round--avatar" onClick={handleDashboard} aria-label="Go to dashboard">
+                {initial}
+              </button>
+            ) : (
+              <a href="/contact" className="wph-round wph-round--accent" onClick={go('/contact')} aria-label="Book a demo">
+                <FiCalendar />
+              </a>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* ── mobile floating tab bar ── */}
+      <nav className="wph-tabbar" aria-label="Mobile">
+        {NAV.map((item, i) => {
+          const Icon = item.icon;
+          const active = i === activeIndex && !sheet;
+          return (
+            <a
+              key={item.path}
+              href={item.path}
+              onClick={go(item.path)}
+              className={active ? 'is-active' : ''}
+              aria-label={item.label}
+              aria-current={active ? 'page' : undefined}
+            >
+              <span className="wph-tab-icon">
+                <Icon />
+              </span>
+              <span className="wph-tab-label">{item.label}</span>
+            </a>
+          );
+        })}
+        <button
+          type="button"
+          className={sheet ? 'is-active' : ''}
+          onClick={() => setSheet((v) => !v)}
+          aria-label={sheet ? 'Close menu' : 'More'}
+          aria-expanded={sheet}
+        >
+          <span className="wph-tab-icon">{sheet ? <FiX /> : <FiMoreHorizontal />}</span>
+          <span className="wph-tab-label">More</span>
+        </button>
+      </nav>
+
+      {/* ── mobile bottom sheet ── */}
+      <div className={`wph-sheet-backdrop ${sheet ? 'is-open' : ''}`} onClick={() => setSheet(false)} aria-hidden="true" />
+      <div className={`wph-sheet ${sheet ? 'is-open' : ''}`} role="dialog" aria-modal="true" aria-label="More pages" aria-hidden={!sheet}>
+        <span className="wph-grabber" aria-hidden="true" />
+        <div className="wph-sheet-head">
+          <span className="wph-word">
+            WebPoint<em>.lk</em>
+          </span>
+          <button className="wph-round" onClick={() => setSheet(false)} aria-label="Close">
+            <FiX />
+          </button>
         </div>
 
-        {/* ── Desktop Navigation ── */}
-        <nav className="main-nav">
-          <ul>
-            <li><a onClick={() => handleNavigation('/home')}>Home</a></li>
-            <li><a onClick={() => handleNavigation('/service')}>Services</a></li>
-            <li><a onClick={() => handleNavigation('/about')}>About</a></li>
-            <li><a onClick={() => handleNavigation('/contact')}>Contact</a></li>
-          </ul>
-        </nav>
+        {isAuthenticated && (
+          <button className="wph-sheet-user" onClick={handleDashboard}>
+            <span className="wph-avatar">{initial}</span>
+            <span>
+              <strong>{getDisplayName()}</strong>
+              <small>{typeLabel} · Open dashboard</small>
+            </span>
+            <FiArrowUpRight />
+          </button>
+        )}
 
-        {/* ── Desktop Buttons / User Section ── */}
-        <div className="header-buttons">
-          {!isAuthenticated ? (
-            <>
-              {/* <button className="login-btn" onClick={handleLogin}>Login</button> */}
-              <button className="primary-button" onClick={handleRegister}>Book a Demo Now! </button>
-            </>
+        <p className="wph-sheet-label">Explore</p>
+        <div className="wph-sheet-grid">
+          {MORE.map((m) => (
+            <a key={m.path} href={m.path} onClick={go(m.path)} className={pathname.startsWith(m.path) ? 'is-active' : ''}>
+              <strong>{m.label}</strong>
+              <small>{m.hint}</small>
+            </a>
+          ))}
+        </div>
+
+        <div className="wph-sheet-actions">
+          <a href="/contact" className="wph-sheet-cta" onClick={go('/contact')}>
+            Book a Demo <FiArrowUpRight />
+          </a>
+          {isAuthenticated ? (
+            <button className="wph-sheet-ghost" onClick={handleLogout}>
+              <FiLogOut /> Logout
+            </button>
           ) : (
-            /* ── Authenticated: user chip + logout (matches image) ── */
-            <div className="header-user-section">
-              <button className="header-user-chip" onClick={handleDashboard} title="Go to Dashboard">
-                <div className="header-avatar">{getAvatarLetter()}</div>
-                <div className="header-user-info">
-                  <span className="header-user-name">{getDisplayName()}</span>
-                  <span className="header-user-type" style={getTypeBadgeStyle()}>
-                    {typeLabel}
-                  </span>
-                </div>
-              </button>
-              <button className="header-logout-btn" onClick={handleLogout}>Logout</button>
-            </div>
+            <a href="https://wa.me/94721202070" target="_blank" rel="noopener noreferrer" className="wph-sheet-ghost">
+              <FiMessageCircle /> WhatsApp
+            </a>
           )}
         </div>
-
-        {/* ── Mobile Toggle ── */}
-        <button
-          className={`mobile-nav-toggle ${isMobileNavOpen ? 'active' : ''}`}
-          aria-label="Toggle navigation"
-          onClick={toggleMobileNav}
-        >
-          <span className="hamburger" />
-        </button>
       </div>
-
-      {/* ── Mobile Navigation ── */}
-      <nav className={`mobile-nav ${isMobileNavOpen ? 'active' : ''}`}>
-        <ul>
-          <li><a onClick={() => handleNavigation('/home')}>Home</a></li>
-          <li><a onClick={() => handleNavigation('/service')}>Services</a></li>
-          <li><a onClick={() => handleNavigation('/about')}>About</a></li>
-          <li><a onClick={() => handleNavigation('/contact')}>Contact</a></li>
-          <li className="mobile-nav-buttons">
-            {!isAuthenticated ? (
-              <>
-                {/* <button className="login-btn" onClick={handleLogin}>Login</button> */}
-                <button className="primary-button" onClick={handleRegister}>Book a Demo Now!</button>
-              </>
-            ) : (
-              <div className="mobile-user-section">
-                {/* User chip in mobile menu */}
-                <div className="header-user-chip mobile-chip" onClick={handleDashboard}>
-                  <div className="header-avatar">{getAvatarLetter()}</div>
-                  <div className="header-user-info">
-                    <span className="header-user-name">{getDisplayName()}</span>
-                    <span className="header-user-type" style={getTypeBadgeStyle()}>
-                      {typeLabel}
-                    </span>
-                  </div>
-                </div>
-                <button className="header-logout-btn full-width" onClick={handleLogout}>
-                  Logout
-                </button>
-              </div>
-            )}
-          </li>
-        </ul>
-      </nav>
-    </header>
+    </>
   );
 }
 

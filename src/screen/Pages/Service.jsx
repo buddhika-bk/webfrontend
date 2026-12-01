@@ -1,66 +1,45 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import {
+  FiArrowRight,
+  FiArrowUpRight,
+  FiCheck,
+  FiClock,
+  FiCode,
+  FiCpu,
+  FiLifeBuoy,
+  FiMonitor,
+  FiPenTool,
+  FiSearch,
+  FiSend,
+  FiShield,
+  FiShoppingCart,
+  FiSmartphone,
+  FiStar,
+  FiZap,
+} from 'react-icons/fi';
+import { GlassBackdrop, GlassOrbs, SectionHead, TiltCard } from '../../components/glass/Glass';
+import { useReveal } from '../../components/glass/motion';
 import styles from './Services.module.css';
 
 import websiteDevImg from '../../assets/webpost.jpeg';
 import FeaturedSystems from '../../components/FeaturedSystems';
 
+const SERVICE_ICONS = {
+  website: FiMonitor,
+  pos: FiShoppingCart,
+  design: FiPenTool,
+  software: FiCpu,
+  mobile: FiSmartphone,
+};
+
+const PROCESS_ICONS = [FiSearch, FiPenTool, FiCode, FiShield, FiSend, FiLifeBuoy];
+
 const Services = () => {
   const [activeService, setActiveService] = useState('website');
-  const [hoveredService, setHoveredService] = useState(null);
-  const [scrolled, setScrolled] = useState(false);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [isVisible, setIsVisible] = useState({});
   const navigate = useNavigate();
+  useReveal([activeService]);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-      
-      // Calculate scroll progress
-      const totalScroll = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = (window.scrollY / totalScroll) * 100;
-      setScrollProgress(progress);
-    };
-    
-    const handleMouseMove = (e) => {
-      const { clientX, clientY } = e;
-      const { innerWidth, innerHeight } = window;
-      const x = (clientX / innerWidth - 0.5) * 2;
-      const y = (clientY / innerHeight - 0.5) * 2;
-      setMousePos({ x, y });
-    };
-
-    // Intersection Observer for scroll reveal animations
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setIsVisible((prev) => ({
-              ...prev,
-              [entry.target.dataset.section]: true
-            }));
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-
-    // Observe all sections
-    document.querySelectorAll('[data-section]').forEach((el) => {
-      observer.observe(el);
-    });
-
-    window.addEventListener('scroll', handleScroll);
-    window.addEventListener('mousemove', handleMouseMove);
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('mousemove', handleMouseMove);
-      observer.disconnect();
-    };
-  }, []);
 
   // =========================================================
   // IMAGE URLS
@@ -468,825 +447,310 @@ const Services = () => {
     },
   ];
 
-  // =========================================================
-  // CURRENT SERVICE
-  // =========================================================
 
-  const currentService = services.find(
-    (service) => service.id === activeService
-  );
-
-  // =========================================================
-  // SERVICE SELECT
-  // =========================================================
+  const currentService = services.find((service) => service.id === activeService);
+  const CurrentIcon = SERVICE_ICONS[currentService?.id] || FiMonitor;
 
   const handleServiceSelect = (serviceId) => {
     setActiveService(serviceId);
-
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        const detailsElement =
-          document.getElementById('service-details');
-
-        if (detailsElement) {
-          detailsElement.scrollIntoView({
-            behavior: 'smooth',
-            block: 'start',
-          });
-        }
+        document.getElementById('service-details')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
   };
 
-  // =========================================================
-  // ANCHOR NAVIGATION
-  // =========================================================
-
-  const handleAnchorClick = (e, targetId) => {
-    e.preventDefault();
-
-    const targetElement = document.querySelector(targetId);
-
-    if (targetElement) {
-      targetElement.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start',
-      });
-    }
-  };
-
-  // Handle card tilt effect
-  const handleCardTilt = (e, index) => {
-    const card = document.querySelector(`[data-service-card="${index}"]`);
-    if (!card) return;
-
-    const rect = card.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
-    
-    const rotateX = ((y - centerY) / centerY) * -10;
-    const rotateY = ((x - centerX) / centerX) * 10;
-    
-    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
-  };
-
-  const resetCardTilt = (index) => {
-    const card = document.querySelector(`[data-service-card="${index}"]`);
-    if (!card) return;
-    card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)';
-  };
-
-  // =========================================================
-  // RETURN
-  // =========================================================
-
   return (
-    <div className={styles.servicesContainer}>
-      
-      {/* ===== 3D ANIMATED BACKGROUND ===== */}
-      <div className={styles.threeDBackground}>
-        <div className={styles.gridLines}></div>
-        <div className={styles.floatingOrb} style={{ 
-          left: `${50 + mousePos.x * 20}%`, 
-          top: `${50 + mousePos.y * 20}%` 
-        }}></div>
-        <div className={styles.floatingOrb2} style={{ 
-          left: `${30 + mousePos.x * -10}%`, 
-          top: `${30 + mousePos.y * -10}%` 
-        }}></div>
-        <div className={styles.floatingOrb3} style={{ 
-          left: `${70 + mousePos.x * -15}%`, 
-          top: `${40 + mousePos.y * 15}%` 
-        }}></div>
-        <div className={styles.particles}>
-          {[...Array(20)].map((_, i) => (
-            <div key={i} className={styles.particle} style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 5}s`,
-              animationDuration: `${3 + Math.random() * 5}s`
-            }}></div>
-          ))}
-        </div>
-      </div>
+    <div className="wp">
+      <GlassBackdrop />
 
-      {/* ===== SCROLL PROGRESS BAR ===== */}
-      <div className={styles.scrollProgressBar} style={{ width: `${scrollProgress}%` }}></div>
-
-      {/* =====================================================
-          HERO SECTION
-      ====================================================== */}
-
-      <div
-        id="hero"
-        className={styles.heroSection}
-        data-section="hero"
-      >
-        <div className={styles.heroBackground3D} style={{
-          transform: `translate(${mousePos.x * 30}px, ${mousePos.y * 30}px)`
-        }}>
-          <div className={styles.heroSphere}></div>
-        </div>
-
-        <div className={styles.heroContent} style={{
-          transform: `translate(${mousePos.x * -15}px, ${mousePos.y * -15}px)`
-        }}>
-
-          <div className={styles.heroText}>
-
-            <div className={styles.heroBadge}>
-              <span className={styles.pulseDot}></span>
-              <span>✦ Our Services</span>
-            </div>
-
-            <h1 className={styles.heroTitle}>
-              <span>Transform Your</span>
-
-              <span className={styles.highlightText}>
-                Digital Presence
+      {/* ═════════════ HERO ═════════════ */}
+      <section className="wp-hero">
+        <GlassOrbs
+          items={[
+            { size: 160, left: '2%', top: '30%', depth: 34 },
+            { size: 96, right: '5%', top: '16%', depth: -30, orange: true },
+          ]}
+        />
+        <div className="wp-frame wp-glass wp-glass--lg">
+          <div className="wp-frame-lines" aria-hidden="true" />
+          <div className="wp-hero-grid">
+            <div>
+              <span className="wp-eyebrow" data-reveal>
+                <i />
+                Our services
               </span>
-
-              <span>with Our Services</span>
-            </h1>
-
-            <p className={styles.heroDescription}>
-              We deliver exceptional digital solutions that drive
-              growth, enhance engagement, and transform businesses.
-              From concept to launch, we're with you every step of
-              the way.
-            </p>
-
-            {/* HERO STATS */}
-
-            <div className={styles.heroStats}>
-
-              <div className={styles.statItem}>
-                <span className={styles.statNumber}>
-                  100+
-                </span>
-
-                <span className={styles.statLabel}>
-                  Projects Delivered
-                </span>
+              <h1 className="wp-hero-title" data-reveal style={{ '--delay': '0.08s' }}>
+                <span>Transform your</span>
+                <span className="wp-grad">digital presence.</span>
+              </h1>
+              <p className="wp-lead" data-reveal style={{ '--delay': '0.16s', maxWidth: 560 }}>
+                We deliver digital solutions that drive growth, deepen engagement and transform businesses. From concept
+                to launch, we&apos;re with you every step of the way.
+              </p>
+              <div className="wp-hero-actions" data-reveal style={{ '--delay': '0.24s' }}>
+                <button className="wp-btn wp-btn--primary" onClick={() => navigate('/contact')}>
+                  Start your project <FiArrowRight />
+                </button>
+                <button
+                  className="wp-btn"
+                  onClick={() => document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' })}
+                >
+                  Explore services
+                </button>
               </div>
-
-              <div className={styles.statItem}>
-                <span className={styles.statNumber}>
-                  99.9%
-                </span>
-
-                <span className={styles.statLabel}>
-                  Satisfaction
-                </span>
+              <div className="wp-stats" data-reveal style={{ '--delay': '0.32s' }}>
+                {[
+                  ['100+', 'Projects delivered'],
+                  ['99.9%', 'Satisfaction'],
+                  ['24/7', 'Support available'],
+                ].map(([n, l]) => (
+                  <div key={l} className="wp-stat">
+                    <strong>{n}</strong>
+                    <span>{l}</span>
+                  </div>
+                ))}
               </div>
-
-              <div className={styles.statItem}>
-                <span className={styles.statNumber}>
-                  24/7
-                </span>
-
-                <span className={styles.statLabel}>
-                  Support Available
-                </span>
-              </div>
-
             </div>
 
-            {/* HERO BUTTONS */}
-
-            <div className={styles.heroButtons}>
-
-              <button
-                className={styles.primaryButton}
-                onClick={() => navigate('/contact')}
-              >
-                Start Your Project
-
-                <span className={styles.buttonArrow}>
-                  →
-                </span>
-              </button>
-
-              <button
-                className={styles.secondaryButton}
-                onClick={() =>
-                  document
-                    .querySelector(`.${styles.servicesGrid}`)
-                    ?.scrollIntoView({
-                      behavior: 'smooth',
-                      block: 'start',
-                    })
-                }
-              >
-                <span className={styles.playIcon}>
-                  ▶
-                </span>
-
-                Explore Services
-              </button>
-
+            <div className="wp-float-stack" data-reveal="right">
+              <div className="wp-float-card wp-list-card wp-glass">
+                <header>
+                  <i />
+                  <i />
+                  <i />
+                  What we build
+                </header>
+                {services.map((s, i) => {
+                  const Icon = SERVICE_ICONS[s.id];
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      className={`wp-list-row ${styles.heroRow}`}
+                      onClick={() => handleServiceSelect(s.id)}
+                    >
+                      <span className={`wp-icon ${i % 2 ? 'wp-icon--orange' : ''}`}>
+                        <Icon />
+                      </span>
+                      <span>
+                        <strong>{s.title}</strong>
+                        <small>{s.tagline}</small>
+                      </span>
+                      <FiArrowUpRight className={styles.heroRowArrow} />
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="wp-float-card wp-mini-card wp-mini-a wp-glass">
+                <b className="wp-accent">48h</b>
+                <span>Website delivery</span>
+              </div>
             </div>
-
           </div>
-
-          {/* HERO VISUAL */}
-
-          <div className={styles.heroVisual}>
-
-            <div className={styles.heroCard3D} style={{
-              transform: `perspective(1000px) rotateY(${mousePos.x * 10}deg) rotateX(${mousePos.y * -10}deg)`
-            }}>
-
-              <div className={styles.heroCardHeader}>
-
-                <div className={styles.cardDots}>
-                  <span></span>
-                  <span></span>
-                  <span></span>
-                </div>
-
-                <span className={styles.cardTitle}>
-                  Our Services
-                </span>
-
-              </div>
-
-              <div className={styles.heroCardContent}>
-
-                <div className={styles.cardMetrics}>
-
-                  {services.slice(0, 4).map(
-                    (service) => (
-                      <div
-                        key={service.id}
-                        className={styles.cardMetric}
-                      >
-                        <span className={styles.metricIcon}>
-                          {service.icon}
-                        </span>
-
-                        <div>
-                          <div
-                            className={styles.metricValue}
-                          >
-                            {service.title}
-                          </div>
-
-                          <div
-                            className={styles.metricLabel}
-                          >
-                            {service.tagline}
-                          </div>
-                        </div>
-                      </div>
-                    )
-                  )}
-
-                </div>
-
-              </div>
-
-            </div>
-
-          </div>
-
         </div>
-      </div>
+      </section>
 
       <FeaturedSystems />
 
-      {/* =====================================================
-          SERVICES GRID SECTION
-      ====================================================== */}
+      {/* ═════════════ SERVICES GRID ═════════════ */}
+      <section className="wp-section" id="services">
+        <div className="wp-container">
+          <SectionHead
+            eyebrow="What we offer"
+            title={
+              <>
+                Comprehensive <span className="wp-grad">digital solutions</span>
+              </>
+            }
+            aside="A complete suite of digital services designed to help your business thrive. Pick one to see features and pricing."
+          />
+          <div className={`${styles.grid} wp-rail`}>
+            {services.map((service, index) => {
+              const Icon = SERVICE_ICONS[service.id];
+              const active = activeService === service.id;
+              return (
+                <TiltCard
+                  key={service.id}
+                  className={`${styles.card} ${active ? styles.cardActive : ''}`}
+                  data-reveal
+                  style={{ '--delay': `${index * 0.07}s` }}
+                  onClick={() => handleServiceSelect(service.id)}
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={active}
+                  onKeyDown={(e) => e.key === 'Enter' && handleServiceSelect(service.id)}
+                >
+                  <div className={styles.cardTop}>
+                    <span className={`wp-icon ${index % 2 ? 'wp-icon--orange' : ''}`}>
+                      <Icon />
+                    </span>
+                    <span className={styles.cardNum}>0{index + 1}</span>
+                  </div>
+                  <h3>{service.title}</h3>
+                  <p className={styles.tagline}>{service.tagline}</p>
+                  <p className={styles.desc}>{service.description}</p>
+                  <ul className="wp-ticks">
+                    {service.features.slice(0, 4).map((f) => (
+                      <li key={f}>
+                        <FiCheck /> {f}
+                      </li>
+                    ))}
+                  </ul>
+                  <span className={styles.cardLink}>
+                    {active ? 'Viewing details' : 'See pricing'} <FiArrowRight />
+                  </span>
+                </TiltCard>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
-      <div
-        className={styles.servicesSection}
-        id="services"
-        data-section="services"
-      >
-
-        <div className={styles.sectionContainer}>
-
-          <div className={`${styles.sectionHeader} ${isVisible.services ? styles.visible : ''}`}>
-
-            <div className={styles.sectionBadge}>
-              <span>✦ What We Offer</span>
+      {/* ═════════════ DETAILS ═════════════ */}
+      {currentService && (
+        <section id="service-details" className="wp-section" style={{ paddingTop: 0, scrollMarginTop: 90 }}>
+          <div className="wp-container">
+            <div className={styles.tabs} role="tablist" aria-label="Services">
+              {services.map((s) => (
+                <button
+                  key={s.id}
+                  role="tab"
+                  aria-selected={s.id === activeService}
+                  className={s.id === activeService ? styles.tabActive : ''}
+                  onClick={() => setActiveService(s.id)}
+                >
+                  {s.title}
+                </button>
+              ))}
             </div>
 
-            <h2 className={styles.sectionTitle}>
-              Comprehensive{' '}
-              <span className={styles.textGradient}>
-                Digital Solutions
-              </span>
-            </h2>
-
-            <p className={styles.sectionSubtitle}>
-              We offer a complete suite of digital services
-              designed to help your business thrive
-            </p>
-
-          </div>
-
-          {/* SERVICES GRID */}
-
-          <div className={styles.servicesGrid}>
-
-            {services.map((service, index) => (
-
-              <div
-                key={service.id}
-                className={`${styles.serviceCard} ${
-                  activeService === service.id
-                    ? styles.active
-                    : ''
-                } ${isVisible.services ? styles.visible : ''}`}
-                data-service-card={index}
-                onMouseMove={(e) => handleCardTilt(e, index)}
-                onMouseLeave={() => resetCardTilt(index)}
-                onMouseEnter={() =>
-                  setHoveredService(service.id)
-                }
-                onMouseLeave={() =>
-                  setHoveredService(null)
-                }
-                onClick={() =>
-                  handleServiceSelect(service.id)
-                }
-                style={{
-                  '--service-color': service.color,
-                  transitionDelay: `${index * 0.1}s`,
-                  transform:
-                    hoveredService === service.id
-                      ? 'translateY(-8px)'
-                      : 'translateY(0)',
-                }}
-              >
-
-                {/* SERVICE ICON */}
-
-                <div className={styles.serviceIconWrapper}>
-                  <span className={styles.serviceIcon}>
-                    {service.icon}
-                  </span>
-                </div>
-
-                {/* SERVICE TITLE */}
-
-                <h3>
-                  {service.title}
-                </h3>
-
-                {/* TAGLINE */}
-
-                <p className={styles.serviceTagline}>
-                  {service.tagline}
-                </p>
-
-                {/* DESCRIPTION */}
-
-                <p className={styles.serviceDescription}>
-                  {service.description}
-                </p>
-
-                {/* FEATURES */}
-
-                <ul className={styles.serviceFeaturesList}>
-
-                  {service.features
-                    .slice(0, 4)
-                    .map((feature, idx) => (
-
-                      <li key={idx}>
-                        ✓ {feature}
-                      </li>
-
+            <div className={`wp-glass wp-glass--lg ${styles.details}`} key={currentService.id}>
+              <div className={styles.detailsTop}>
+                <div className={styles.detailsCopy}>
+                  <div className={styles.detailsHead}>
+                    <span className="wp-icon wp-icon--orange">
+                      <CurrentIcon />
+                    </span>
+                    <div>
+                      <h2>{currentService.title}</h2>
+                      <p>{currentService.tagline}</p>
+                    </div>
+                  </div>
+                  <p className="wp-lead">{currentService.description}</p>
+                  <div className={styles.featureGrid}>
+                    {currentService.features.map((f) => (
+                      <span key={f}>
+                        <FiCheck /> {f}
+                      </span>
                     ))}
-
-                </ul>
-
-                {/* LEARN MORE */}
-
-                <button
-                  type="button"
-                  className={styles.serviceButton}
-                  onClick={(e) => {
-                    e.stopPropagation();
-
-                    handleServiceSelect(
-                      service.id
-                    );
-                  }}
-                >
-                  Learn More{' '}
-                  <span>→</span>
-                </button>
-
-              </div>
-
-            ))}
-
-          </div>
-
-        </div>
-
-      </div>
-
-      {/* =====================================================
-          SERVICE DETAILS SECTION
-      ====================================================== */}
-
-      {currentService && (
-
-        <div
-          id="service-details"
-          className={styles.serviceDetails}
-          data-section="details"
-          style={{
-            scrollMarginTop: '80px',
-          }}
-        >
-
-          <div className={styles.sectionContainer}>
-
-            <div className={styles.detailsContainer}>
-
-              {/* DETAILS CONTENT */}
-
-              <div className={styles.detailsContent}>
-
-                <div className={styles.detailsHeader}>
-
-                  <div
-                    className={styles.detailsIcon}
-                    style={{
-                      background: `${currentService.color}20`,
-                      color: currentService.color,
-                    }}
-                  >
-                    {currentService.icon}
                   </div>
-
-                  <div>
-
-                    <h2>
-                      {currentService.title}
-                    </h2>
-
-                    <p
-                      className={
-                        styles.detailsTagline
-                      }
-                      style={{
-                        color: currentService.color,
-                      }}
-                    >
-                      {currentService.tagline}
-                    </p>
-
-                  </div>
-
                 </div>
-
-                {/* DESCRIPTION */}
-
-                <p
-                  className={
-                    styles.detailsDescription
-                  }
-                >
-                  {currentService.description}
-                </p>
-
-                {/* FEATURES */}
-
-                <div className={styles.featuresList}>
-
-                  {currentService.features.map(
-                    (feature, index) => (
-
-                      <div
-                        key={index}
-                        className={
-                          styles.featureListItem
-                        }
-                      >
-
-                        <div
-                          className={
-                            styles.featureBullet
-                          }
-                          style={{
-                            background:
-                              currentService.color,
-                          }}
-                        ></div>
-
-                        <span>
-                          {feature}
-                        </span>
-
-                      </div>
-
-                    )
-                  )}
-
-                </div>
-
-                {/* PRICING */}
-
-                <div
-                  className={styles.pricingSection}
-                >
-
-                  <h3>
-                    Flexible Pricing Plans
-                  </h3>
-
-                  <div
-                    className={styles.pricingCards}
-                  >
-
-                    {currentService.packages.map(
-                      (pkg, index) => (
-
-                        <div
-                          key={index}
-                          className={
-                            styles.pricingCard
-                          }
-                          style={{
-                            borderColor: `${currentService.color}30`,
-                          }}
-                        >
-
-                          <div
-                            className={
-                              styles.pricingHeader
-                            }
-                          >
-
-                            <h4>
-                              {pkg.name}
-                            </h4>
-
-                            <div
-                              className={
-                                styles.price
-                              }
-                              style={{
-                                color:
-                                  currentService.color,
-                              }}
-                            >
-                              {pkg.price}
-                            </div>
-                              <p style={{ color: '#838282' ,fontSize: '0.805rem' }}>Upwards</p>
-                          </div>
-
-                          <ul
-                            className={
-                              styles.pricingFeatures
-                            }
-                          >
-
-                            {pkg.features.map(
-                              (
-                                feature,
-                                idx
-                              ) => (
-
-                                <li key={idx}>
-                                  {feature}
-                                </li>
-
-                              )
-                            )}
-
-                          </ul>
-
-                          <button
-                            type="button"
-                            className={
-                              styles.pricingButton
-                            }
-                            onClick={() =>
-                              navigate('/contact')
-                            }
-                            style={{
-                              background: `${currentService.color}20`,
-                              borderColor: `${currentService.color}40`,
-                              color:
-                                currentService.color,
-                            }}
-                          >
-                            Choose Plan
-                          </button>
-
-                        </div>
-
-                      )
-                    )}
-
-                  </div>
-
-                </div>
-
-              </div>
-
-              {/* DETAILS IMAGE */}
-
-              <div className={styles.detailsVisual}>
-
-                <div className={styles.imageWrapper}>
-
+                <div className={styles.detailsImage}>
                   <img
                     src={currentService.image}
                     alt={currentService.title}
-                    className={styles.detailsImage}
                     onError={(e) => {
-                      e.target.onerror = null;
-
-                      e.target.src =
-                        `https://via.placeholder.com/500x300/1a1b3a/8b5cf6?text=${encodeURIComponent(
-                          currentService.title
-                        )}`;
+                      e.currentTarget.style.visibility = 'hidden';
                     }}
                   />
-
-                  <div
-                    className={styles.imageOverlay}
-                    style={{
-                      background: `linear-gradient(45deg, ${currentService.color}20, transparent)`,
-                    }}
-                  ></div>
-
                 </div>
-
               </div>
 
+              <h3 className={styles.pricingTitle}>Flexible pricing plans</h3>
+              <div className={`${styles.pricing} wp-rail`}>
+                {currentService.packages.map((pkg, i) => (
+                  <TiltCard key={pkg.name} max={5} className={`${styles.price} ${i === 1 ? styles.priceHot : ''}`}>
+                    {i === 1 && <span className={styles.priceBadge}>Popular</span>}
+                    <h4>{pkg.name}</h4>
+                    <div className={styles.priceValue}>
+                      <strong>{pkg.price}</strong>
+                      <span>upwards</span>
+                    </div>
+                    <ul className="wp-ticks">
+                      {pkg.features.map((f) => (
+                        <li key={f}>
+                          <FiCheck /> {f}
+                        </li>
+                      ))}
+                    </ul>
+                    <button
+                      type="button"
+                      className={`wp-btn wp-btn--block wp-btn--sm ${i === 1 ? 'wp-btn--primary' : ''}`}
+                      onClick={() => navigate('/contact')}
+                    >
+                      Choose plan <FiArrowRight />
+                    </button>
+                  </TiltCard>
+                ))}
+              </div>
             </div>
-
           </div>
-
-        </div>
-
+        </section>
       )}
 
-      {/* =====================================================
-          PROCESS SECTION
-      ====================================================== */}
-
-      <div className={styles.processSection} data-section="process">
-
-        <div className={styles.sectionContainer}>
-
-          <div className={`${styles.sectionHeader} ${isVisible.process ? styles.visible : ''}`}>
-
-            <div className={styles.sectionBadge}>
-              <span>✦ Our Process</span>
-            </div>
-
-            <h2 className={styles.sectionTitle}>
-              How We{' '}
-              <span className={styles.textGradient}>
-                Work
-              </span>
-            </h2>
-
-            <p className={styles.sectionSubtitle}>
-              A systematic approach to delivering
-              exceptional results
-            </p>
-
+      {/* ═════════════ PROCESS ═════════════ */}
+      <section className="wp-section" style={{ paddingTop: 0 }}>
+        <div className="wp-container">
+          <SectionHead
+            align="center"
+            eyebrow="Our process"
+            title={
+              <>
+                How we <span className="wp-grad">work</span>
+              </>
+            }
+            lead="A systematic approach to delivering exceptional results."
+          />
+          <div className={`${styles.process} wp-rail`}>
+            {processSteps.map((step, i) => {
+              const Icon = PROCESS_ICONS[i] || FiZap;
+              return (
+                <TiltCard key={step.number} className={styles.step} data-reveal style={{ '--delay': `${(i % 3) * 0.08}s` }}>
+                  <span className={styles.stepNum}>{step.number}</span>
+                  <span className={`wp-icon ${i % 2 ? 'wp-icon--orange' : ''}`}>
+                    <Icon />
+                  </span>
+                  <h3>{step.title}</h3>
+                  <p>{step.description}</p>
+                </TiltCard>
+              );
+            })}
           </div>
-
-          <div className={styles.processGrid}>
-
-            {processSteps.map(
-              (step, index) => (
-
-                <div
-                  key={index}
-                  className={`${styles.processStep} ${isVisible.process ? styles.visible : ''}`}
-                  data-service-card={`process-${index}`}
-                  onMouseMove={(e) => handleCardTilt(e, `process-${index}`)}
-                  onMouseLeave={() => resetCardTilt(`process-${index}`)}
-                  style={{ transitionDelay: `${index * 0.1}s` }}
-                >
-
-                  <div
-                    className={styles.stepNumber}
-                  >
-                    {step.number}
-                  </div>
-
-                  <div
-                    className={styles.stepIcon}
-                  >
-                    {step.icon}
-                  </div>
-
-                  <h3>
-                    {step.title}
-                  </h3>
-
-                  <p>
-                    {step.description}
-                  </p>
-
-                </div>
-
-              )
-            )}
-
-          </div>
-
         </div>
+      </section>
 
-      </div>
-
-      {/* =====================================================
-          CTA SECTION
-      ====================================================== */}
-
-      <div className={styles.ctaSection} data-section="cta">
-
-        <div className={styles.ctaBackground3D} style={{
-          transform: `translate(${mousePos.x * 20}px, ${mousePos.y * 20}px)`
-        }}></div>
-
-        <div className={styles.sectionContainer}>
-
-          <div className={`${styles.ctaContent} ${isVisible.cta ? styles.visible : ''}`} style={{
-            transform: `translate(${mousePos.x * -10}px, ${mousePos.y * -10}px)`
-          }}>
-
-            <div className={styles.ctaBadge}>
-              <span>
-                ✦ Let's Build Something Together
-              </span>
-            </div>
-
-            <h2 className={styles.ctaTitle}>
-              Ready to Start Your{' '}
-              <span>Project</span>?
+      {/* ═════════════ CTA ═════════════ */}
+      <section className="wp-section" style={{ paddingTop: 0 }}>
+        <div className="wp-container">
+          <div className="wp-cta wp-glass wp-glass--lg" data-reveal="zoom">
+            <span className="wp-eyebrow">
+              <i />
+              Let&apos;s build something together
+            </span>
+            <h2 className="wp-h2">
+              Ready to start your <span className="wp-grad">project?</span>
             </h2>
-
-            <p className={styles.ctaDescription}>
-              Let's discuss your ideas and create
-              something amazing together. Get a free
-              consultation and project estimate.
+            <p className="wp-lead" style={{ maxWidth: 560 }}>
+              Let&apos;s discuss your ideas and create something amazing together. Get a free consultation and project
+              estimate.
             </p>
-
-            <div className={styles.ctaButtons}>
-
-              <button
-                type="button"
-                className={styles.ctaPrimary}
-                onClick={() =>
-                  navigate('/contact')
-                }
-              >
-                Get Free Consultation
+            <div className="wp-hero-actions" style={{ justifyContent: 'center', marginTop: 10 }}>
+              <button className="wp-btn wp-btn--primary" onClick={() => navigate('/contact')}>
+                Get free consultation <FiArrowRight />
               </button>
-
-              <button
-                type="button"
-                className={styles.ctaSecondary}
-                onClick={() =>
-                  navigate('/portfolio')
-                }
-              >
-                View Our Work
+              <button className="wp-btn" onClick={() => navigate('/portfolio')}>
+                View our work
               </button>
-
             </div>
-
-            <div className={styles.ctaGuarantee}>
-
-              <span>
-                ⚡ 48-Hour Delivery
-              </span>
-
-              <span>
-                🕐 24/7 Support
-              </span>
-
-              <span>
-                ⭐ 100% Satisfaction
-              </span>
-
+            <div className="wp-cta-guarantees">
+              <span className="wp-chip"><FiZap /> 48-hour delivery</span>
+              <span className="wp-chip"><FiClock /> 24/7 support</span>
+              <span className="wp-chip"><FiStar /> 100% satisfaction</span>
             </div>
-
           </div>
-
         </div>
-
-      </div>
-
+      </section>
     </div>
   );
 };
