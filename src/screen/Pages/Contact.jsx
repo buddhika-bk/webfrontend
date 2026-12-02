@@ -22,7 +22,7 @@ import styles from './Contact.module.css';
 
 const contactMethods = [
   { icon: FiPhone, title: 'Phone', value: '070-7312180 / 071-6646377', href: 'tel:+94707312180' },
-  { icon: FiMessageCircle, title: 'WhatsApp', value: '072-1202070 / 070-6646255', href: 'https://wa.me/94716646255' },
+  { icon: FiMessageCircle, title: 'WhatsApp', value: '070-7312180 / 070-6646255', href: 'https://wa.me/94716646255' },
   { icon: FiMail, title: 'Email', value: 'info@webpoint.lk', href: 'mailto:info@webpoint.lk' },
   { icon: FiMapPin, title: 'Location', value: 'Suncity Tower, Malabe, Colombo.' },
 ];
