@@ -60,17 +60,21 @@
   flex-shrink: 0;
 }
 
+/* original WebPoint.lk logo colours: blue #2266D6 + orange #FF8730 */
 .wph-word {
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-weight: 800;
   font-size: 21px;
   letter-spacing: -0.035em;
-  color: #fff;
+  color: #2266d6;
+  /* soft lift so the brand blue stays crisp on the dark glass */
+  text-shadow: 0 0 1px rgba(255, 255, 255, 0.35), 0 0 18px rgba(34, 102, 214, 0.45);
 }
 
 .wph-word em {
   font-style: normal;
-  color: #ff7a1a;
+  color: #ff8730;
+  text-shadow: 0 0 16px rgba(255, 135, 48, 0.4);
 }
 
 /* ── Pill nav ─────────────────────────────────────────── */

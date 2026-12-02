@@ -49,11 +49,12 @@
   font-size: 24px;
   font-weight: 800;
   letter-spacing: -0.035em;
-  color: #fff;
+  color: #2266d6; /* original logo blue */
+  text-shadow: 0 0 1px rgba(255, 255, 255, 0.35), 0 0 18px rgba(34, 102, 214, 0.45);
   text-decoration: none;
 }
 
-.logo em { font-style: normal; color: #ff7a1a; }
+.logo em { font-style: normal; color: #ff8730; text-shadow: 0 0 16px rgba(255, 135, 48, 0.4); }
 
 .mark {
   display: grid;
