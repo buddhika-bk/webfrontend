@@ -24,17 +24,19 @@ const teamMembers = [
   {
     name: 'Buddhika Kaveeja',
     role: 'CEO & Lead Developer',
-    description: '6+ years in software development and business strategy',
+    description: 'Leads business strategy and hands-on software development, turning client needs into practical digital products.',
+    image: '/images/team/buddhika-kaveeja.png',
     linkedin: 'https://www.linkedin.com/in/buddhika-kaveeja-955166296/',
   },
-  { name: 'Ruchira Ransika', role: 'General Manager', description: 'Expert in marketing and digital branding' },
+  { name: 'Ruchira Ransika', role: 'Head of Operations', description: 'Oversees daily operations, coordinates team workflows and keeps project delivery and client support running smoothly.' },
   {
     name: 'Nelinka Adikari',
-    role: 'Project Manager',
-    description: 'Specialised in backend systems and cloud architecture',
+    role: 'General Manager',
+    description: 'Coordinates business priorities, team communication and client relationships to keep projects and company goals aligned.',
+    image: '/images/team/nelinka-adikari.png',
     linkedin: 'https://www.linkedin.com/in/nelinka-numaya-adikari-b59161296/',
   },
-  { name: 'Mihin Malavige', role: 'Digital Marketing Head', description: 'Digital marketing strategist with 2+ years experience' },
+  { name: 'Mihin Malavige', role: 'Digital Marketing Head', description: 'Leads digital marketing strategy, campaign planning and brand communication to help clients reach and engage their audiences.', image: '/images/team/mihin-malavige.png' },
 ];
 
 const services = [
@@ -266,7 +268,7 @@ const About = () => {
       </section>
 
       {/* ═════════════ TEAM ═════════════ */}
-      <section className="wp-section" style={{ paddingTop: 0 }}>
+      <section id="team" className="wp-section" style={{ paddingTop: 0 }} aria-label="Our team">
         <div className="wp-container">
           <SectionHead
             align="center"
@@ -281,7 +283,9 @@ const About = () => {
           <div className={`${styles.team} wp-rail wp-rail--narrow`}>
             {teamMembers.map((m, i) => (
               <TiltCard key={m.name} className={styles.member} data-reveal style={{ '--delay': `${i * 0.08}s` }}>
-                <div className={`${styles.avatar} ${i % 2 ? styles.avatarAlt : ''}`}>{initials(m.name)}</div>
+                <div className={`${styles.avatar} ${i % 2 ? styles.avatarAlt : ''}`}>
+                  {m.image ? <img src={m.image} alt={m.name} width="120" height="120" loading="lazy" /> : initials(m.name)}
+                </div>
                 <h3>{m.name}</h3>
                 <p className={styles.role}>{m.role}</p>
                 <p className={styles.memberDesc}>{m.description}</p>
