@@ -31,6 +31,7 @@ const MORE = [
   { label: 'POS Systems', path: '/pos-system', hint: 'Offline & cloud' },
   { label: 'Mint POS', path: '/mint-pos', hint: 'Retail product' },
   { label: 'SalonFlow', path: '/salonflow', hint: 'Salon product' },
+  { label: 'RestoMaster', path: '/restomaster', hint: 'Restaurant product' },
 ];
 
 function Header() {
@@ -43,7 +44,7 @@ function Header() {
   const { user, logout, isAuthenticated } = useAuth();
 
   // service sub-pages light up the Services tab
-  const SERVICE_PAGES = ['/pos-system', '/systems', '/webservice', '/digital-solution', '/mint-pos', '/salonflow'];
+  const SERVICE_PAGES = ['/pos-system', '/systems', '/webservice', '/digital-solution', '/mint-pos', '/salonflow', '/restomaster'];
   const navPath = SERVICE_PAGES.some((p) => pathname.startsWith(p)) ? '/service' : pathname;
   const activeIndex = NAV.findIndex((n) => navPath.startsWith(n.path));
   const isDemo = pathname.toLowerCase().startsWith("/demo");

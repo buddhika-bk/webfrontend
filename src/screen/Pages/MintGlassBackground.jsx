@@ -39,8 +39,8 @@ export default function MintGlassBackground({ enabled, variant = 'mint' }) {
         // Broad, open mint ribbons replace all spheres and circular rings.
         const objects = [];
         const ribbons = [
-          { color: variant === 'lms' ? 0xe7bd54 : variant === 'one' ? 0x8186ed : variant === 'warm' ? 0xe6a270 : 0x3acf92, radius: 1.32, points: [[-10,8,-3],[-9,3,-2],[-7,-1,-2],[-4,-3,-3],[-1,-1,-4],[-.4,4,-4],[-1,9,-4]] },
-          { color: variant === 'lms' ? 0x8caade : variant === 'one' ? 0x90c5f4 : variant === 'warm' ? 0xf3c6a0 : 0x62e4ae, radius: 1.65, points: [[3,10,-4],[2.6,5,-3],[4.9,2,-3],[4.5,-1,-2],[4,-5,-3],[7,-9,-3]] },
+          { color: variant === 'resto' ? 0x1f6b67 : variant === 'lms' ? 0xe7bd54 : variant === 'one' ? 0x8186ed : variant === 'warm' ? 0xe6a270 : 0x3acf92, radius: 1.32, points: [[-10,8,-3],[-9,3,-2],[-7,-1,-2],[-4,-3,-3],[-1,-1,-4],[-.4,4,-4],[-1,9,-4]] },
+          { color: variant === 'resto' ? 0xddb34a : variant === 'lms' ? 0x8caade : variant === 'one' ? 0x90c5f4 : variant === 'warm' ? 0xf3c6a0 : 0x62e4ae, radius: 1.65, points: [[3,10,-4],[2.6,5,-3],[4.9,2,-3],[4.5,-1,-2],[4,-5,-3],[7,-9,-3]] },
         ];
         ribbons.forEach(({ color, radius, points }, index) => {
           const path = new THREE.CatmullRomCurve3(points.map(point => new THREE.Vector3(...point)));

@@ -18,6 +18,11 @@
   transition: transform .6s cubic-bezier(.22,1,.36,1), box-shadow .5s, border-color .3s;
   transform-style: preserve-3d;
 }
+:global(#webpoint-systems) .card[data-theme=resto] { --accent: #e3bb55; --accent-2: #1f6b67; --glow: rgba(221,179,74,.42); }
+:global(#webpoint-systems) .card[data-theme=resto] .cardBottom > a { background: linear-gradient(135deg,#1f6b67,#123637); }
+:global(#webpoint-systems) .card[data-theme=resto] .icon { background: linear-gradient(140deg,#1f6b67,#123637); color:#e3bb55; }
+/* odd card count: last card spans the full row */
+:global(#webpoint-systems) .grid > .card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 :global(#webpoint-systems) .card[data-theme=erp] { --accent: #818cf8; --accent-2: #6366f1; --glow: rgba(99,102,241,.5); }
 :global(#webpoint-systems) .card[data-theme=lms] { --accent: #facc15; --accent-2: #eab308; --glow: rgba(234,179,8,.45); }
 :global(#webpoint-systems) .card[data-theme=salon] { --accent: #ffa24c; --accent-2: #ff7a1a; --glow: rgba(255,122,26,.45); }

@@ -27,6 +27,7 @@ const columns = [
     links: [
       ['Mint POS', '/mint-pos'],
       ['SalonFlow', '/salonflow'],
+      ['RestoMaster', '/restomaster'],
       ['ERP System', '/service#webpoint-systems'],
       ['LMS System', '/service#webpoint-systems'],
     ],
