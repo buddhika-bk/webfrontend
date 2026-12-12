@@ -1,0 +1,132 @@
+/* Admin → Users tab (navy glass, matches the analytics overview) */
+.au { --u-line: rgba(140,160,255,.16); --u-muted: rgba(205,214,255,.62); display: grid; gap: 16px; }
+.au-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+.au-head h2 { margin: 0; font: 700 24px var(--wp-font-display, sans-serif); color: #fff; letter-spacing: -.01em; }
+.au-head p { margin: 4px 0 0; color: var(--u-muted); font-size: 14px; }
+.au .ord-btn svg { font-size: 16px; vertical-align: -3px; margin-right: 4px; }
+.au-muted { color: var(--u-muted); font-size: 13.5px; }
+
+.au-tile { --tile: #0a84ff; width: 38px; height: 38px; border-radius: 11px; display: inline-grid; place-items: center; flex-shrink: 0; font-size: 19px; color: #fff;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tile) 78%, #fff 22%), var(--tile) 55%, color-mix(in srgb, var(--tile) 80%, #000 20%));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(0,0,0,.18), 0 8px 18px -8px var(--tile); }
+
+.au-kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.au-kpi { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; border: 1px solid var(--u-line);
+  background: radial-gradient(120% 90% at 0% 0%, rgba(70,100,255,.12), transparent 60%), linear-gradient(180deg, rgba(18,28,62,.82), rgba(8,13,32,.88));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05); animation: auUp .5s cubic-bezier(.22,1,.36,1) both; }
+.au-kpi span { display: block; font: 600 10.5px var(--wp-font-mono, monospace); letter-spacing: .1em; text-transform: uppercase; color: var(--u-muted); }
+.au-kpi b { font: 700 24px var(--wp-font-display, sans-serif); color: #fff; }
+
+.au-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.au-seg { display: inline-flex; padding: 4px; border-radius: 14px; background: rgba(4,8,24,.55); border: 1px solid var(--u-line); gap: 2px; }
+.au-seg button { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 13px; border: 0; border-radius: 10px; background: none; cursor: pointer;
+  font: 600 13.5px var(--wp-font, sans-serif); color: var(--u-muted); transition: background .25s, color .25s; }
+.au-seg button svg { font-size: 16px; }
+.au-seg button em { font-style: normal; font-size: 11.5px; padding: 1px 7px; border-radius: 999px; background: rgba(255,255,255,.08); }
+.au-seg button.is-on { color: #fff; background: linear-gradient(135deg, #5b4bff, #5aa9ff); box-shadow: 0 8px 18px -8px rgba(90,120,255,.9); }
+.au-seg button.is-on em { background: rgba(255,255,255,.22); }
+.au-filters { display: flex; gap: 8px; flex-wrap: wrap; }
+.au-search { position: relative; display: flex; align-items: center; }
+.au-search svg { position: absolute; left: 12px; color: var(--u-muted); font-size: 16px; pointer-events: none; }
+.wpd .au-search input, .au-search input, .wpd .au-select, .au-select {
+  height: 40px; border-radius: 12px; border: 1px solid rgba(140,160,255,.18) !important; background: rgba(4,8,24,.55) !important; color: #fff !important;
+  font: 13.5px var(--wp-font, sans-serif); outline: none; transition: border-color .2s, box-shadow .2s; }
+.au-search input { width: 250px; padding: 0 12px 0 36px !important; }
+.au-select { padding: 0 12px; cursor: pointer; }
+.au-select option { background: #0d1531; }
+.au-search input:focus, .au-select:focus { border-color: rgba(120,140,255,.7) !important; box-shadow: 0 0 0 4px rgba(90,90,255,.18); }
+
+.au-table-wrap { overflow-x: auto; border-radius: 20px; border: 1px solid var(--u-line);
+  background: linear-gradient(180deg, rgba(18,28,62,.82), rgba(8,13,32,.9)); box-shadow: 0 30px 70px -45px #000, inset 0 1px 0 rgba(255,255,255,.05); }
+.au-table { width: 100%; border-collapse: collapse; min-width: 820px; }
+.au-table th { text-align: left; padding: 14px 16px; font: 600 10.5px var(--wp-font-mono, monospace); letter-spacing: .1em; text-transform: uppercase;
+  color: var(--u-muted); border-bottom: 1px solid var(--u-line); background: rgba(255,255,255,.02); }
+.au-table td { padding: 12px 16px; border-bottom: 1px solid rgba(140,160,255,.08); color: #e8edff; font-size: 14px; vertical-align: middle; }
+.au-table tbody tr { cursor: pointer; transition: background .2s; }
+.au-table tbody tr:hover { background: rgba(90,120,255,.08); }
+.au-table tbody tr.is-sel { background: rgba(90,120,255,.14); box-shadow: inset 3px 0 0 #6c7bff; }
+.au-table tbody tr:last-child td { border-bottom: 0; }
+.au-user { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.au-user b { display: block; color: #fff; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+.au-user span { display: block; font-size: 12.5px; color: var(--u-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+.au-av { --hue: #5b4bff; border-radius: 50%; display: inline-grid; place-items: center; flex-shrink: 0; font-weight: 700; color: #fff;
+  background: linear-gradient(140deg, color-mix(in srgb, var(--hue) 70%, #fff 30%), var(--hue)); box-shadow: 0 0 0 2px rgba(255,255,255,.08), 0 6px 14px -6px var(--hue); }
+.au-type { display: inline-block; padding: 3px 10px; border-radius: 999px; font: 600 11.5px var(--wp-font, sans-serif); text-transform: capitalize; border: 1px solid; }
+.au-type--business { color: #ffc98f; background: rgba(255,159,10,.12); border-color: rgba(255,159,10,.32); }
+.au-type--personal { color: #dcb6ff; background: rgba(191,90,242,.12); border-color: rgba(191,90,242,.32); }
+.au-type--admin { color: #93c5fd; background: rgba(10,132,255,.14); border-color: rgba(10,132,255,.35); }
+.au-sys { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.au-sys > b { width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; font-size: 12px; background: rgba(255,255,255,.08); color: #fff; }
+.au-sys .ord-badge { font-size: 11.5px; }
+
+.au-switch { position: relative; width: 44px; height: 26px; border-radius: 999px; border: 0; cursor: pointer; background: rgba(255,255,255,.14); transition: background .25s; padding: 0; }
+.au-switch i { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); transition: transform .3s cubic-bezier(.34,1.56,.64,1); }
+.au-switch.is-on { background: linear-gradient(135deg, #30d158, #34c759); box-shadow: 0 0 14px rgba(48,209,88,.45); }
+.au-switch.is-on i { transform: translateX(18px); }
+.au-switch:disabled { opacity: .55; cursor: wait; }
+.au-icon-btn { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--u-line); background: rgba(255,255,255,.04); color: #dfe6ff;
+  display: inline-grid; place-items: center; font-size: 17px; cursor: pointer; transition: background .2s, transform .2s; }
+.au-icon-btn:hover:not(:disabled) { background: rgba(255,255,255,.1); transform: translateY(-1px); }
+.au-icon-btn:disabled { opacity: .35; cursor: not-allowed; }
+
+.au-skel td i { display: block; height: 38px; border-radius: 10px; background: linear-gradient(90deg, rgba(255,255,255,.04), rgba(255,255,255,.09), rgba(255,255,255,.04)); background-size: 200% 100%; animation: auShimmer 1.4s infinite; }
+.au-empty { text-align: center; padding: 46px 16px !important; color: var(--u-muted); }
+.au-empty svg { display: block; margin: 0 auto 8px; font-size: 36px; color: #9aa6ff; }
+.au-empty b { display: block; color: #fff; font-size: 16px; }
+
+.au-pager { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--u-muted); font-size: 13.5px; flex-wrap: wrap; }
+.au-pager > div { display: flex; align-items: center; gap: 10px; }
+.au-pager b { color: #fff; font-size: 13.5px; }
+
+.au-toast { position: fixed; right: 24px; bottom: 24px; z-index: 10070; padding: 12px 16px; border-radius: 14px; font-size: 14px; color: #bbf7d0;
+  background: rgba(12,26,30,.95); border: 1px solid rgba(48,209,88,.4); box-shadow: 0 20px 50px -20px #000; animation: auUp .35s cubic-bezier(.22,1,.36,1); }
+.au-toast.is-err { color: #fecaca; background: rgba(40,12,16,.95); border-color: rgba(255,69,58,.45); }
+
+/* drawer (portalled to body) */
+.au-portal { position: fixed; inset: 0; z-index: 10060; background: rgba(2,5,16,.55); backdrop-filter: blur(4px); animation: auFade .25s; font-family: var(--wp-font, 'Inter', sans-serif);
+  --u-line: rgba(140,160,255,.16); --u-muted: rgba(205,214,255,.62); --o-line: rgba(140,160,255,.16); }
+.au-drawer { position: absolute; top: 12px; right: 12px; bottom: 12px; width: min(460px, calc(100vw - 24px)); display: flex; flex-direction: column; gap: 16px; overflow-y: auto;
+  padding: 22px; border-radius: 22px; border: 1px solid rgba(140,160,255,.22); color: #eef2ff;
+  background: radial-gradient(120% 60% at 100% 0%, rgba(70,100,255,.18), transparent 55%), linear-gradient(180deg, #111a3d, #080d22);
+  box-shadow: -30px 0 80px -30px rgba(0,0,0,.9); animation: auSlide .45s cubic-bezier(.22,1,.36,1); }
+.au-drawer-head { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; }
+.au-drawer-head h3 { margin: 6px 0 2px; font: 700 20px var(--wp-font-display, sans-serif); color: #fff; }
+.au-drawer-head p { margin: 0; color: var(--u-muted); font-size: 13.5px; word-break: break-all; }
+.au-drawer-head .au-icon-btn { align-self: start; }
+.au-status-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--u-line); background: rgba(255,255,255,.03); }
+.au-status-row b { display: block; font-size: 14.5px; color: #fff; }
+.au-status-row span { font-size: 12.5px; color: var(--u-muted); }
+.au-block { display: grid; gap: 10px; }
+.au-block h4 { margin: 0; display: flex; align-items: center; gap: 8px; font: 600 11px var(--wp-font-mono, monospace); letter-spacing: .12em; text-transform: uppercase; color: var(--u-muted); }
+.au-block h4 em { font-style: normal; padding: 1px 7px; border-radius: 999px; background: rgba(255,255,255,.08); color: #fff; }
+.au-dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; margin: 0; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--u-line); background: rgba(255,255,255,.02); font-size: 13.5px; }
+.au-dl dt { display: flex; align-items: center; gap: 7px; color: var(--u-muted); }
+.au-dl dt svg { font-size: 15px; color: #9aa6ff; }
+.au-dl dd { margin: 0; text-align: right; color: #fff; word-break: break-word; }
+.au-orders { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.au-orders li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--u-line); background: rgba(255,255,255,.03); }
+.au-orders li .au-tile { width: 32px; height: 32px; font-size: 16px; border-radius: 9px; }
+.au-orders li > div { flex: 1; min-width: 0; }
+.au-orders li b { display: block; font-size: 13.5px; color: #fff; }
+.au-orders li span:not(.ord-badge):not(.au-tile) { font-size: 12px; color: var(--u-muted); }
+.au-drawer-foot { margin-top: auto; display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--u-line); }
+.au-drawer-foot .ord-btn { width: 100%; justify-content: center; }
+.au-drawer-foot svg { font-size: 16px; vertical-align: -3px; margin-right: 4px; }
+.au-del { color: #fca5a5 !important; border-color: rgba(255,69,58,.35) !important; }
+.au-confirm { display: grid; gap: 10px; padding: 12px; border-radius: 14px; background: rgba(255,69,58,.08); border: 1px solid rgba(255,69,58,.35); font-size: 13.5px; color: #fecaca; }
+.au-confirm > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+@keyframes auUp { from { opacity: 0; transform: translateY(10px); } }
+@keyframes auFade { from { opacity: 0; } }
+@keyframes auSlide { from { opacity: 0; transform: translateX(40px); } }
+@keyframes auShimmer { to { background-position: -200% 0; } }
+
+@media (max-width: 1200px) { .au-kpis { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 760px) {
+  .au-kpis { grid-template-columns: 1fr 1fr; }
+  .au-seg { width: 100%; overflow-x: auto; }
+  .au-filters, .au-search, .au-search input { width: 100%; }
+  .au-select { flex: 1; }
+}
+.nu-head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.au .ord-btn svg { vertical-align: -3px; margin-right: 4px; }

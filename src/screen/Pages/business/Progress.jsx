@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { packagesAPI } from '../../services/api';
+import { getFocusProject } from '../client/MyProjects';
+import ProjectReport from '../client/ProjectReport';
 import './Progress.css';
+import Ico from '../../../components/glass/AppIcon';
 
 export default function Progress() {
   const [packages, setPackages] = useState([]);
@@ -18,7 +21,9 @@ export default function Progress() {
       const relevant = (res.data.packages || []).filter(p =>
         ['active', 'in-progress', 'pending', 'completed'].includes(p.status)
       );
-      setPackages(relevant);
+      const all = relevant;
+      const focus = getFocusProject();
+      setPackages(focus && all.some((x) => x._id === focus) ? all.filter((x) => x._id === focus) : all);
     } catch {
       showToast('Failed to load projects', 'error');
     } finally {
@@ -26,7 +31,12 @@ export default function Progress() {
     }
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+    const onFocus = () => load();
+    window.addEventListener('wp:focus', onFocus);
+    return () => window.removeEventListener('wp:focus', onFocus);
+  }, []);
 
   const getStatusColor = (progress) => {
     if (progress >= 80) return '#10b981';
@@ -63,7 +73,7 @@ export default function Progress() {
     <div className="pr-root">
       {toast && (
         <div className={`pr-toast pr-toast--${toast.type}`}>
-          <span>{toast.type === 'success' ? '✓' : '✕'}</span>{toast.msg}
+          <span>{toast.type === 'success' ? <Ico g="✓" /> : <Ico g="✕" />}</span>{toast.msg}
         </div>
       )}
 
@@ -76,7 +86,7 @@ export default function Progress() {
       <div className="pr-stats">
         <div className="pr-stat pr-stat--main">
           <div className="pr-stat-left">
-            <span className="pr-stat-icon">📊</span>
+            <span className="pr-stat-icon"><Ico g="📊" /></span>
             <div>
               <p className="pr-stat-label">Overall Progress</p>
               <p className="pr-stat-val">{overallProgress}% Complete</p>
@@ -89,8 +99,8 @@ export default function Progress() {
           </div>
         </div>
         {[
-          { icon: '🚀', label: 'Active Projects',  val: packages.length },
-          { icon: '✅', label: 'Completed Tasks',   val: completedTasks },
+          { icon: <Ico g="🚀" />, label: 'Active Projects',  val: packages.length },
+          { icon: <Ico g="✅" />, label: 'Completed Tasks',   val: completedTasks },
         ].map((s, i) => (
           <div className="pr-stat" key={i}>
             <span className="pr-stat-icon">{s.icon}</span>
@@ -104,7 +114,7 @@ export default function Progress() {
 
       {packages.length === 0 ? (
         <div className="pr-empty">
-          <span>📈</span>
+          <span><Ico g="📈" /></span>
           <h3>No active projects</h3>
           <p>Your project progress will appear here once work begins.</p>
         </div>
@@ -175,7 +185,7 @@ export default function Progress() {
                     <h4>Recent Updates</h4>
                     <ul className="pr-updates-list">
                       {pkg.recentUpdates.slice(0, 4).map((u, i) => (
-                        <li key={i}><span className="pr-update-dot">✓</span>{u}</li>
+                        <li key={i}><span className="pr-update-dot"><Ico g="✓" /></span>{u}</li>
                       ))}
                     </ul>
                   </div>
@@ -187,7 +197,7 @@ export default function Progress() {
                     <h4>Admin Updates</h4>
                     {pkg.progressNotes.slice(-3).map((n, i) => (
                       <div className="pr-note" key={i}>
-                        <span className="pr-note-dot">✓</span>
+                        <span className="pr-note-dot"><Ico g="✓" /></span>
                         <div>
                           <p className="pr-note-text">{n.note}</p>
                           <span className="pr-note-date">{new Date(n.updatedAt).toLocaleDateString()}</span>
@@ -206,90 +216,8 @@ export default function Progress() {
         </div>
       )}
 
-      {/* Detail Modal */}
-      {selected && (
-        <div className="pr-overlay" onClick={() => setSelected(null)}>
-          <div className="pr-modal" onClick={e => e.stopPropagation()}>
-            <div className="pr-modal-head">
-              <h2>{selected.projectTitle || selected.title}</h2>
-              <button onClick={() => setSelected(null)}>✕</button>
-            </div>
-            <div className="pr-modal-body">
-              {/* Info */}
-              <div className="pr-ms">
-                <h3>Project Information</h3>
-                <div className="pr-info-grid">
-                  {[
-                    { label: 'Category',   val: selected.category },
-                    { label: 'Status',     val: selected.status },
-                    { label: 'Progress',   val: `${selected.progress}%` },
-                    selected.startDate && { label: 'Start Date', val: new Date(selected.startDate).toLocaleDateString() },
-                    (selected.deadline || selected.expiryDate) && { label: 'Deadline', val: new Date(selected.deadline || selected.expiryDate).toLocaleDateString() },
-                  ].filter(Boolean).map((r, i) => (
-                    <div key={i} className="pr-info-item">
-                      <span>{r.label}</span><strong>{r.val}</strong>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Timeline */}
-              <div className="pr-ms">
-                <h3>Progress Timeline</h3>
-                <div className="pr-modal-bar-track">
-                  <div style={{ width: `${selected.progress}%`, height: '100%', background: getStatusColor(selected.progress), borderRadius: 10, transition: 'width .6s' }} />
-                </div>
-                <p style={{ textAlign: 'center', marginTop: 10, fontWeight: 700, color: getStatusColor(selected.progress) }}>{selected.progress}% Complete</p>
-              </div>
-
-              {/* Tasks */}
-              {selected.tasks?.length > 0 && (
-                <div className="pr-ms">
-                  <h3>Task Details</h3>
-                  <table className="pr-tasks-table">
-                    <thead><tr><th>Task Name</th><th>Progress</th><th>Status</th></tr></thead>
-                    <tbody>
-                      {selected.tasks.map((t, i) => (
-                        <tr key={i}>
-                          <td>{t.name}</td>
-                          <td>
-                            <div className="pr-table-bar">
-                              <div style={{ width: `${t.completed}%`, height: '100%', background: 'linear-gradient(90deg,#0ea5e9,#0369a1)', borderRadius: 4 }} />
-                            </div>
-                          </td>
-                          <td><span className={`pr-task-status ${t.completed === 100 ? 'completed' : 'in-progress'}`}>{t.completed === 100 ? 'Completed' : `${t.completed}%`}</span></td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-
-              {/* All updates */}
-              {(selected.recentUpdates?.length > 0 || selected.progressNotes?.length > 0) && (
-                <div className="pr-ms">
-                  <h3>All Updates</h3>
-                  {selected.progressNotes?.map((n, i) => (
-                    <div className="pr-note" key={`note-${i}`}>
-                      <span className="pr-note-dot">✓</span>
-                      <div><p className="pr-note-text">{n.note}</p><span className="pr-note-date">{new Date(n.updatedAt).toLocaleDateString()}</span></div>
-                    </div>
-                  ))}
-                  {selected.recentUpdates?.map((u, i) => (
-                    <div className="pr-note" key={`update-${i}`}>
-                      <span className="pr-note-dot">•</span>
-                      <p className="pr-note-text">{u}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-            <div className="pr-modal-foot">
-              <button className="pr-close-btn" onClick={() => setSelected(null)}>Close</button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Detail report */}
+      {selected && <ProjectReport pkg={selected} onClose={() => setSelected(null)} />}
     </div>
   );
 }

@@ -19,10 +19,12 @@ import {
   FiZap,
 } from 'react-icons/fi';
 import { GlassBackdrop, GlassOrbs, SectionHead, TiltCard } from '../../components/glass/Glass';
+import useStartProject from '../../components/useStartProject';
 import { useReveal } from '../../components/glass/motion';
 import styles from './Services.module.css';
 
-import websiteDevImg from '../../assets/webpost.jpeg';
+import { SERVICES, rememberPlan } from '../../data/serviceCatalog';
+import { useUsdLkr, dual, rateLine } from '../../data/fx';
 import FeaturedSystems from '../../components/FeaturedSystems';
 
 const SERVICE_ICONS = {
@@ -38,360 +40,19 @@ const PROCESS_ICONS = [FiSearch, FiPenTool, FiCode, FiShield, FiSend, FiLifeBuoy
 const Services = () => {
   const [activeService, setActiveService] = useState('website');
   const navigate = useNavigate();
+  const start = useStartProject();
+  const fx = useUsdLkr(); // live USD ⇄ LKR for the price cards
+  // Choose plan → checkout (signed-in customers continue, new customers register there) → invoice
+  const choosePlan = (service, plan) => {
+    rememberPlan(service.id, plan.name);
+    navigate(`/service-checkout?service=${encodeURIComponent(service.id)}&plan=${encodeURIComponent(plan.name)}`);
+  };
   useReveal([activeService]);
 
 
-  // =========================================================
-  // IMAGE URLS
-  // =========================================================
-
-  const systemDevImg =
-    'https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=1170&q=80';
-
-  const mobileAppImg =
-    'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1170&q=80';
-
-  const ecommerceImg =
-    'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1170&q=80';
-
-  const digitalMarketingImg =
-    'https://images.unsplash.com/photo-1460925895917-afdab827c52f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1115&q=80';
-
-  const posSystemImg =
-    'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?ixlib=rb-4.0.3&auto=format&fit=crop&w=1174&q=80';
-
-  const lmsSystemImg =
-    'https://images.unsplash.com/photo-1501504905252-473c47e087f8?ixlib=rb-4.0.3&auto=format&fit=crop&w=1074&q=80';
-
-  const financeSystemImg =
-    'https://images.unsplash.com/photo-1554224155-6726b3ff858f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1011&q=80';
-
-  // =========================================================
-  // SERVICES
-  // =========================================================
-
-  const services = [
-    {
-      id: 'website',
-      title: 'Web Development',
-      tagline: 'Stunning Digital Experiences',
-      description:
-        'Create beautiful, responsive, and high-performing websites that convert visitors into customers. 48-hour delivery available.',
-      icon: '💻',
-      gradient: styles.gradientPurple,
-      features: [
-        'Custom Website Design',
-        'Responsive UI/UX Designs',
-        'E-commerce Integration',
-        'CMS Management',
-        'SEO & Ai Optimization',
-        'FREE .lk Domains',
-      ],
-      image: websiteDevImg,
-      color: '#8b5cf6',
-      packages: [
-        {
-          name: 'Starter',
-          price: '$150',
-          features: [
-            '5 Pages',
-            'Responsive Design',
-            'Basic SEO',
-            'Contact Form',
-            '1 Month Support',
-          ],
-        },
-        {
-          name: 'Professional',
-          price: '$250',
-          features: [
-            '10 Pages',
-            'E-commerce Ready',
-            'Advanced SEO',
-            'CMS Integration',
-            '3 Months Support',
-          ],
-        },
-        {
-          name: 'Enterprise',
-          price: '$350',
-          features: [
-            '20 Pages',
-            'Custom Features',
-            'Full SEO + Ai Optimization',
-            'API Integration',
-            '6 Months Support',
-          ],
-        },
-      ],
-    },
-
-    {
-      id: 'pos',
-      title: 'POS Systems',
-      tagline: 'Complete Retail Solutions',
-      description:
-        'Offline and cloud-based Point of Sale systems for supermarkets, restaurants, bookshops, pharmacies, and hardware stores.',
-      icon: '🛒',
-      gradient: styles.gradientBlue,
-      features: [
-        'Offline & Cloud Based',
-        'Inventory Management',
-        'Sales Tracking',
-        'Customer Management',
-        'Analytics & Reporting',
-        'Multi-Branch Support',
-      ],
-      image: posSystemImg,
-      color: '#3b82f6',
-      packages: [
-        {
-          name: 'Single-Store POS',
-          price: '$100',
-          features: [
-            'Single Location',
-            'Basic Inventory',
-            'Sales Tracking',
-            'Basic Reports',
-          ],
-        },
-        {
-          name: 'Multi-Store POS',
-          price: '$200',
-          features: [
-            'Additional Two-Branch',
-            'Advanced Inventory Management',
-            'Sales Tracking & Reporting',
-            'Stock Management',
-            'Customer Management',
-            'Analytics',
-            '24/7 Support'
-          ],
-        },
-        {
-          name: 'Enterprise-Store POS',
-          price: '$300',
-          features: [
-            'Full Customizations',
-            'Multi-Branch Capabilities',
-            'Cloud Sync',
-            'Advanced Enterprise Analytics',
-            'Automated Notifications',
-            'Mobile App',
-            'Ai Bot Integration',
-            'Automated Reports',
-            'Purchase Pattern Recommendations',
-            'Stock Alerts',
-            'Inbuilt Customer Loyalty Program',
-            '24/7 Support',
-          ],
-        },
-      ],
-    },
-
-    {
-      id: 'design',
-      title: 'Concept Flyers & 3D Design',
-      tagline: 'Creative Visual Solutions',
-      description:
-        'Professional design services including film posters, concert posters, and 3D designs for your marketing needs.',
-      icon: '🎨',
-      gradient: styles.gradientPink,
-      features: [
-        'Film Posters',
-        'Concert Posters',
-        '3D Design',
-        'Brand Identity',
-        'Creative Concepts',
-        'Print Ready Files',
-      ],
-      image: digitalMarketingImg,
-      color: '#ec4899',
-      packages: [
-        {
-          name: 'Basic Design',
-          price: '$20',
-          features: [
-            'Single Poster',
-            'Basic Design',
-            '2 Revisions',
-            'Digital Files',
-          ],
-        },
-        {
-          name: 'Professional',
-          price: '$50',
-          features: [
-            'Multiple Designs',
-            '3D Elements',
-            '5 Revisions',
-            'Print Ready',
-          ],
-        },
-        {
-          name: 'Enterprise',
-          price: '$150',
-          features: [
-            'Full Campaign',
-            '3D Design',
-            'Unlimited Revisions',
-            'Brand Guidelines',
-          ],
-        },
-      ],
-    },
-
-    {
-      id: 'software',
-      title: 'Custom Software',
-      tagline: 'Tailored Business Solutions',
-      description:
-        'Custom software solutions to streamline your business operations and solve complex challenges.',
-      icon: '⚙️',
-      gradient: styles.gradientOrange,
-      features: [
-        'Custom Solutions',
-        'System Integration',
-        'API Development',
-        'Cloud Solutions',
-        'Maintenance Support',
-        'Scalable Architecture',
-      ],
-      image: systemDevImg,
-      color: '#f59e0b',
-      packages: [
-        {
-          name: 'Starter',
-          price: '$450',
-          features: [
-            'Basic Features',
-            'Single Module',
-            '6 Months Support',
-            'Basic Reporting',
-          ],
-        },
-        {
-          name: 'Professional',
-          price: '$600',
-          features: [
-            'Multiple Modules',
-            'Custom Features',
-            '1 Year Support',
-            'Advanced Analytics',
-          ],
-        },
-        {
-          name: 'Enterprise',
-          price: '$750',
-          features: [
-            'Full Customization',
-            'All Modules',
-            'Lifetime Support',
-            'AI Integration',
-          ],
-        },
-      ],
-    },
-
-    {
-      id: 'mobile',
-      title: 'Mobile Apps',
-      tagline: 'Engage Your Mobile Audience',
-      description:
-        'Develop stunning native and cross-platform mobile apps that provide seamless user experiences.',
-      icon: '📱',
-      gradient: styles.gradientGreen,
-      features: [
-        'iOS & Android Development',
-        'Cross-platform Apps',
-        'UI/UX Design',
-        'App Store Optimization',
-        'Push Notifications',
-        'Backend Integration',
-      ],
-      image: mobileAppImg,
-      color: '#10b981',
-      packages: [
-        {
-          name: 'Basic App',
-          price: '$600',
-          features: [
-            'Single Platform',
-            'Basic Features',
-            '6 Months Updates',
-            'Simple Backend',
-          ],
-        },
-        {
-          name: 'Pro App',
-          price: '$900',
-          features: [
-            'Both Platforms',
-            'Advanced Features',
-            '1 Year Updates',
-            'Custom Backend',
-          ],
-        },
-        {
-          name: 'Enterprise App',
-          price: '$1,500',
-          features: [
-            'All Platforms',
-            'Complex Features',
-            'Lifetime Updates',
-            'Full Integration',
-          ],
-        },
-      ],
-    },
-  ];
-
-  // =========================================================
-  // SYSTEMS
-  // =========================================================
-
-  const systems = [
-    {
-      id: 'pos',
-      title: 'POS System',
-      description: 'Complete Point of Sale solution for retail businesses',
-      icon: '🛒',
-      color: '#3b82f6',
-      features: [
-        'Inventory Management',
-        'Sales Analytics',
-        'Customer Management',
-      ],
-    },
-
-    {
-      id: 'lms',
-      title: 'LMS System',
-      description:
-        'Learning Management System for educational institutions',
-      icon: '📚',
-      color: '#8b5cf6',
-      features: [
-        'Course Management',
-        'Student Tracking',
-        'Assessment Tools',
-      ],
-    },
-
-    {
-      id: 'finance',
-      title: 'Financial Tracker',
-      description:
-        'Comprehensive financial management and tracking system',
-      icon: '💰',
-      color: '#10b981',
-      features: [
-        'Expense Tracking',
-        'Budget Planning',
-        'Investment Management',
-      ],
-    },
-  ];
+  // Services and plans live in data/serviceCatalog.js (also used by the client dashboard)
+  const GRADIENT = { website: styles.gradientPurple, design: styles.gradientPink, software: styles.gradientOrange, mobile: styles.gradientGreen };
+  const services = SERVICES.map((sv) => ({ ...sv, gradient: GRADIENT[sv.id] }));
 
   // =========================================================
   // PROCESS
@@ -489,7 +150,7 @@ const Services = () => {
                 to launch, we&apos;re with you every step of the way.
               </p>
               <div className="wp-hero-actions" data-reveal style={{ '--delay': '0.24s' }}>
-                <button className="wp-btn wp-btn--primary" onClick={() => navigate('/contact')}>
+                <button className="wp-btn wp-btn--primary" onClick={start}>
                   Start your project <FiArrowRight />
                 </button>
                 <button
@@ -657,15 +318,16 @@ const Services = () => {
                 </div>
               </div>
 
-              <h3 className={styles.pricingTitle}>Flexible pricing plans</h3>
+              <h3 className={styles.pricingTitle}>Flexible pricing plans <span className={styles.pricingRate}>LKR & USD · {rateLine(fx)}</span></h3>
               <div className={`${styles.pricing} wp-rail`}>
                 {currentService.packages.map((pkg, i) => (
                   <TiltCard key={pkg.name} max={5} className={`${styles.price} ${i === 1 ? styles.priceHot : ''}`}>
                     {i === 1 && <span className={styles.priceBadge}>Popular</span>}
                     <h4>{pkg.name}</h4>
                     <div className={styles.priceValue}>
-                      <strong>{pkg.price}</strong>
+                      <strong>{dual(pkg.amount, pkg.currency, fx.rate).main}</strong>
                       <span>upwards</span>
+                      <em className={styles.priceAlt}>{dual(pkg.amount, pkg.currency, fx.rate).alt}</em>
                     </div>
                     <ul className="wp-ticks">
                       {pkg.features.map((f) => (
@@ -677,7 +339,7 @@ const Services = () => {
                     <button
                       type="button"
                       className={`wp-btn wp-btn--block wp-btn--sm ${i === 1 ? 'wp-btn--primary' : ''}`}
-                      onClick={() => navigate('/contact')}
+                      onClick={() => choosePlan(currentService, pkg)}
                     >
                       Choose plan <FiArrowRight />
                     </button>

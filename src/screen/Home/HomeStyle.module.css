@@ -489,14 +489,15 @@
 .plan h3 { font-size: 24px; font-weight: 700; }
 .planDesc { color: var(--wp-faint); font-size: 14px; }
 
-.planPrice { display: flex; align-items: baseline; gap: 10px; margin-top: 10px; }
+.planPrice { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: 10px; }
 
 .planPrice strong {
   font-family: var(--wp-font-display);
-  font-size: 58px;
+  font-size: clamp(32px, 3.4vw, 44px);
   font-weight: 800;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.04em;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .planPrice span { color: var(--wp-faint); font-size: 14px; }
@@ -584,7 +585,7 @@
   .industries { grid-template-columns: 1fr 1fr; }
   .bento { grid-template-columns: 1fr; }
   .bentoWide { grid-column: auto; }
-  .planPrice strong { font-size: 48px; }
+  .planPrice strong { font-size: 38px; }
 }
 
 @media (max-width: 760px) {

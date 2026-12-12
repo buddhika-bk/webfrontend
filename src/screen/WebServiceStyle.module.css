@@ -260,79 +260,12 @@
 .cardCta h3 { font-size: 24px; font-weight: 700; }
 .cardCta p { color: var(--wp-muted); line-height: 1.6; margin-bottom: 8px !important; }
 
-/* demos */
-.demos {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
-}
-
-.demo {
-  padding: 8px;
-  border-radius: 20px !important;
-  cursor: pointer;
-  overflow: hidden;
-}
-
-.demo:focus-visible { outline: 2px solid var(--wp-orange); outline-offset: 4px; }
-
-.demoImg {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  border-radius: 14px;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.04);
-}
-
-.demoImg img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-  transition: transform 0.8s var(--wp-ease);
-}
-
-.demo:hover .demoImg img { transform: scale(1.06); }
-
-.demoTag {
-  position: absolute;
-  left: 10px;
-  top: 10px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: rgba(5, 10, 24, 0.65);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  font-size: 11.5px;
-}
-
-.demoBody { display: grid; gap: 8px; padding: 14px 10px 10px; }
-.demoBody h3 { font-size: 16px; font-weight: 600; line-height: 1.3 !important; }
-
-.demoBody span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--wp-sky);
-}
-
-.demo:hover .demoBody span { color: var(--wp-orange-2); }
-
 @media (max-width: 1060px) {
   .grid { grid-template-columns: repeat(2, 1fr); }
-  .demos { grid-template-columns: repeat(3, 1fr); }
 }
 
 @media (max-width: 760px) {
   .grid { grid-template-columns: 1fr; }
-  .demos { grid-template-columns: 1fr 1fr; }
-}
-
-@media (max-width: 480px) {
-  .demos { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 760px) {

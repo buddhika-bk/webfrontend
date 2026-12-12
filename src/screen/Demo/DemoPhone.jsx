@@ -1,329 +1,146 @@
-// DemoPhone.jsx
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import styles from './DemoPhoneStyle.module.css';
+import { lazy, Suspense, useRef, useState } from 'react';
+import { FiAperture, FiBatteryCharging, FiCamera, FiCpu, FiMonitor, FiWifi, FiShield } from 'react-icons/fi';
+import ProductPage from './kit/ProductPage';
+import { Counter, Tilt, useScrollProgress } from './kit/demoKit';
+import './DemoPhone.css';
 
-const DemoPhone = () => {
-    const navigate = useNavigate();
-    const [selectedColor, setSelectedColor] = useState('deep-blue');
-    const [selectedStorage, setSelectedStorage] = useState('512GB');
+const Stage3D = lazy(() => import('./kit/Stage3D'));
 
-    // Phone data
-    const phoneData = {
-        name: "iPhone 17 Pro Max",
-        price: "Coming Soon",
-        status: "Out of Stock",
-        description: "Experience the next generation of smartphone technology with groundbreaking features that redefine what's possible.",
-        features: [
-            {
-                icon: "🚀",
-                title: "A19 Chip",
-                description: "Faster performance and efficiency for all models"
-            },
-            {
-                icon: "🔄",
-                title: "ProMotion Display",
-                description: "Up to 120Hz refresh rate for smoother scrolling and video"
-            },
-            {
-                icon: "📸",
-                title: "24MP Front Camera",
-                description: "Major upgrade for improved selfies and video calls"
-            },
-            {
-                icon: "🔩",
-                title: "Aluminium Design",
-                description: "Return to aluminium frames for all iPhone 17 models"
-            },
-            {
-                icon: "⚡",
-                title: "iOS 26",
-                description: "Latest version enhancing user experience"
-            },
-            {
-                icon: "🔍",
-                title: "Upgraded Cameras",
-                description: "Enhanced 48MP telephoto lenses with 3.5x optical zoom"
-            },
-            {
-                icon: "💾",
-                title: "More RAM",
-                description: "Increased memory for demanding professional tasks"
-            },
-            {
-                icon: "❄️",
-                title: "Advanced Cooling",
-                description: "Vapour chamber cooling to better manage heat"
-            }
-        ],
-        colors: [
-            {
-                id: 'deep-blue',
-                name: 'Deep Blue',
-                value: '#1e3a5f',
-                preview: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=150&h=150&fit=crop'
-            },
-            {
-                id: 'space-black',
-                name: 'Space Black',
-                value: '#2c2c2e',
-                preview: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=150&h=150&fit=crop'
-            },
-            {
-                id: 'silver',
-                name: 'Silver',
-                value: '#f0f0f0',
-                preview: 'https://images.unsplash.com/photo-1583394838336-ecd977736f90?w=150&h=150&fit=crop'
-            },
-            {
-                id: 'gold',
-                name: 'Gold',
-                value: '#ffd700',
-                preview: 'https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=150&h=150&fit=crop'
-            }
-        ],
-        storage: ['256GB', '512GB', '1TB'],
-        images: [
-            'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=600&h=600&fit=crop',
-            'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&h=600&fit=crop',
-            'https://images.unsplash.com/photo-1583394838336-ecd977736f90?w=600&h=600&fit=crop'
-        ]
-    };
-
-    // Related products
-    const relatedProducts = [
-        {
-            id: 2,
-            name: "Galaxy A06",
-            price: "Rs.39,129.00 – Rs.46,339.00",
-            image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=200&h=200&fit=crop",
-            status: "In Stock"
-        },
-        {
-            id: 3,
-            name: "iPad Pro (M4 Chip)",
-            price: "Rs.364,990.00 – Rs.308,989.00",
-            image: "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=200&h=200&fit=crop",
-            status: "In Stock"
-        },
-        {
-            id: 4,
-            name: "iPhone 16 Pro Max",
-            price: "Rs.530,439.00 – Rs.616,959.00",
-            image: "https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=200&h=200&fit=crop",
-            status: "In Stock"
-        }
-    ];
-
-    return (
-        <div className={styles.demoPhonePage}>
-            {/* Breadcrumb */}
-            <div className={styles.breadcrumb}>
-                <button onClick={() => navigate(-1)} className={styles.backBtn} style={{marginLeft: '20px'}}>
-                    ← Back to Products
-                </button>
-                <div className={styles.container}>
-                    <a href="/">Home</a>
-                    <span>/</span>
-                    <a href="/smartphones">Smartphones & Tablets</a>
-                    <span>/</span>
-                    <a href="/smartphones/apple">Smartphones</a>
-                    <span>/</span>
-                    <a href="/smartphones/apple">Apple iPhone</a>
-                    <span>/</span>
-                    <span className={styles.current}>iPhone 17 Pro Max</span>
-                </div>
-            </div>
-
-            {/* Main Product Section */}
-            <div className={styles.productSection}>
-                <div className={styles.container}>
-                    <div className={styles.productGrid}>
-                        {/* Product Images */}
-                        <div className={styles.productImages}>
-                            <div className={styles.mainImage}>
-                                <img
-                                    src={phoneData.images[0]}
-                                    alt={phoneData.name}
-                                    onError={(e) => {
-                                        e.target.src = `https://via.placeholder.com/600x600/1e3a5f/ffffff?text=iPhone+17+Pro+Max`;
-                                    }}
-                                />
-                            </div>
-                            <div className={styles.imageThumbnails}>
-                                {phoneData.images.map((image, index) => (
-                                    <div
-                                        key={index}
-                                        className={styles.thumbnail}
-                                    >
-                                        <img
-                                            src={image}
-                                            alt={`View ${index + 1}`}
-                                            onError={(e) => {
-                                                e.target.src = `https://via.placeholder.com/80x80/1e3a5f/ffffff?text=View+${index + 1}`;
-                                            }}
-                                        />
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-
-                        {/* Product Details */}
-                        <div className={styles.productDetails}>
-                            <div className={styles.statusBadge}>{phoneData.status}</div>
-                            <h1 className={styles.productTitle}>{phoneData.name}</h1>
-
-                            <div className={styles.priceSection}>
-                                <span className={styles.price}>{phoneData.price}</span>
-                            </div>
-
-                            <p className={styles.productDescription}>{phoneData.description}</p>
-
-                            {/* Color Selection */}
-                            <div className={styles.selectionGroup}>
-                                <div className={styles.sectionHeader}>
-                                    <h3>Choose Color</h3>
-                                    <span className={styles.selectedColor}>
-                                        {phoneData.colors.find(color => color.id === selectedColor)?.name}
-                                    </span>
-                                </div>
-                                <div className={styles.colorSelection}>
-                                    {phoneData.colors.map(color => (
-                                        <div
-                                            key={color.id}
-                                            className={`${styles.colorOption} ${selectedColor === color.id ? styles.active : ''}`}
-                                            onClick={() => setSelectedColor(color.id)}
-                                        >
-                                            <div className={styles.colorCard}>
-                                                <div
-                                                    className={styles.colorPreview}
-                                                    style={{ backgroundColor: color.value }}
-                                                ></div>
-                                                <div className={styles.colorInfo}>
-                                                    <div
-                                                        className={styles.colorDot}
-                                                        style={{ backgroundColor: color.value }}
-                                                    ></div>
-                                                    <span className={styles.colorName}>{color.name}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-
-                            {/* Storage Selection */}
-                            <div className={styles.selectionGroup}>
-                                <h3>Storage Capacity</h3>
-                                <div className={styles.storageSelection}>
-                                    {phoneData.storage.map(storage => (
-                                        <button
-                                            key={storage}
-                                            className={`${styles.storageOption} ${selectedStorage === storage ? styles.active : ''}`}
-                                            onClick={() => setSelectedStorage(storage)}
-                                        >
-                                            <span className={styles.storageSize}>{storage}</span>
-                                            <span className={styles.storageRecommended}>
-                                                {storage === '512GB' ? 'Most Popular' : ''}
-                                            </span>
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-
-                            {/* Action Buttons */}
-                            <div className={styles.actionButtons}>
-                                <button className={styles.btnPrimary} disabled>
-                                    <span className={styles.btnIcon}>📦</span>
-                                    Out of Stock
-                                </button>
-                                <button className={styles.btnSecondary}>
-                                    <span className={styles.btnIcon}>❤️</span>
-                                    Add to Wishlist
-                                </button>
-                            </div>
-
-                            {/* Quick Features */}
-                            <div className={styles.quickFeatures}>
-                                <div className={styles.featureHighlight}>
-                                    <span className={styles.featureIcon}>🚀</span>
-                                    <span>A19 Chip Performance</span>
-                                </div>
-                                <div className={styles.featureHighlight}>
-                                    <span className={styles.featureIcon}>📸</span>
-                                    <span>48MP Pro Camera</span>
-                                </div>
-                                <div className={styles.featureHighlight}>
-                                    <span className={styles.featureIcon}>🔋</span>
-                                    <span>All-Day Battery</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* Features Section */}
-            <div className={styles.featuresSection}>
-                <div className={styles.container}>
-                    <div className={styles.sectionHeaderCenter}>
-                        <h2 className={styles.sectionTitle}>Key Features</h2>
-                        <p className={styles.sectionSubtitle}>Discover what makes iPhone 17 Pro Max extraordinary</p>
-                    </div>
-                    <div className={styles.featuresGrid}>
-                        {phoneData.features.map((feature, index) => (
-                            <div key={index} className={styles.featureCard}>
-                                <div className={styles.featureHeader}>
-                                    <div className={styles.featureIconCircle}>
-                                        <span className={styles.featureEmoji}>{feature.icon}</span>
-                                    </div>
-                                    <div className={styles.featureNumber}>0{index + 1}</div>
-                                </div>
-                                <div className={styles.featureContent}>
-                                    <h3 className={styles.featureTitle}>{feature.title}</h3>
-                                    <p className={styles.featureDescription}>{feature.description}</p>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </div>
-
-            {/* Related Products */}
-            <div className={styles.relatedProducts}>
-                <div className={styles.container}>
-                    <div className={styles.sectionHeaderCenter}>
-                        <h2 className={styles.sectionTitle}>Related Products</h2>
-                        <p className={styles.sectionSubtitle}>Explore other amazing devices</p>
-                    </div>
-                    <div className={styles.productsGrid}>
-                        {relatedProducts.map(product => (
-                            <div key={product.id} className={styles.productCard}>
-                                <div className={styles.productStatus}>{product.status}</div>
-                                <div className={styles.productImage}>
-                                    <img
-                                        src={product.image}
-                                        alt={product.name}
-                                        onError={(e) => {
-                                            e.target.src = `https://via.placeholder.com/200x200/1e3a5f/ffffff?text=${product.name}`;
-                                        }}
-                                    />
-                                </div>
-                                <div className={styles.productInfo}>
-                                    <h2 style={{ fontSize: 30, fontWeight: 'normal' }}>{product.name}</h2>
-                                    <div className={styles.productPrice} style={{ textAlign: 'center' }}>{product.price}</div>
-                                    <button className={styles.btnView}>
-                                        <span className={styles.btnIcon}>👁️</span>
-                                        View Details
-                                    </button>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
+// Finishes, sizes and features follow Apple's published iPhone 18 Pro specifications; storage step prices are demo values.
+const pic = (n) => `/images/demo/iphone-${n}.webp`;
+const VARIANTS = [
+  { name: 'Burgundy', hex: '#663a43', img: pic('burgundy') },
+  { name: 'Glacier', hex: '#9db8e6', img: pic('glacier') },
+  { name: 'Silver', hex: '#d4d4d2', img: pic('silver') },
+  { name: 'Black', hex: '#2a2b2e', img: pic('black') },
+];
+const PRODUCT = {
+  id: 'iphone-18-pro',
+  name: 'iPhone 18 Pro',
+  price: 1199, rating: 4.9, reviews: 5210, sold: 'New in Burgundy',
+  img: VARIANTS[0].img,
+  badges: ['New', 'Burgundy'],
+  blurb: 'An aluminium unibody in deep Burgundy, a variable-aperture 48MP camera and the 2nm A20 Pro chip. Drag the phone to spin it, jump to a view, or pick a finish and watch it change in real time.',
+  variants: VARIANTS,
+  optionLabel: 'Storage', defaultOption: 0,
+  options: [{ name: '256 GB', add: 0 }, { name: '512 GB', add: 200 }, { name: '1 TB', add: 400 }, { name: '2 TB', add: 800 }],
+  stock: 'In stock — ships today from Colombo',
+  warranty: '1-year warranty',
+  details: [
+    ['Display', '6.3″ Super Retina XDR OLED, 2622 × 1206 at 460 ppi. ProMotion up to 120Hz, Always-On, up to 3000 nits outdoors. Smaller Dynamic Island.'],
+    ['Performance', 'A20 Pro on a 2nm process: 6-core CPU, 7-core GPU with Neural Accelerators and a 32-core dual Neural Engine.'],
+    ['Camera', '48MP Main with variable aperture (f/1.48 to f/4.0), 48MP Ultra Wide, 48MP Telephoto at 4× with 8× optical-quality zoom. 4K Dolby Vision up to 120 fps. 18MP Center Stage front camera.'],
+    ['Battery', 'Up to 36 hours of video playback on eSIM-only models. Up to 50% in about 15 minutes with a 60W-capable USB-C adapter. MagSafe and Qi2 up to 25W.'],
+    ['Size and build', '71.9 × 150.0 × 8.75 mm, 211 g. Aluminium unibody with Ceramic Shield front and back. IP68: 6 m for up to 30 minutes.'],
+    ['In the box', 'iPhone 18 Pro and a 1 m USB-C cable. Power adapter sold separately.'],
+  ],
+  reviewsList: [
+    ['Pasindu G.', 5, 'The Burgundy is even deeper in person. 8× zoom photos at Sigiriya were unbelievable.', 'Burgundy · 256 GB'],
+    ['Oshadi N.', 5, 'So smooth, and the smaller Dynamic Island really is nicer. Same-day delivery in Colombo.', 'Glacier · 512 GB'],
+    ['Ruwan T.', 4, 'Fantastic camera, and fast charging saves me every morning. Wish a charger came in the box.', 'Black · 256 GB'],
+  ],
 };
+const RELATED = [
+  { name: 'iPhone 18 Pro Max', price: 1299, img: pic('burgundy-front') },
+  { name: 'Wireless Headphones', price: 179, img: '1505740420928-5e560c06d30e' },
+  { name: 'Tablet 12″', price: 799, img: '1544244015-0df4b3ffc6b0' },
+  { name: 'Camera lens protector', price: 29, img: pic('camera') },
+];
+const POSES = [['duo', 'Both'], ['back', 'Back'], ['front', 'Front'], ['side', 'Side'], ['camera', 'Camera']];
 
-export default DemoPhone;
+function Viewer({ variant }) {
+  const [pose, setPose] = useState('duo');
+  return (
+    <div className="ph-gal">
+      <div className="ph-stage" style={{ '--v': variant?.hex }}>
+        <div className={`ph-word ${pose === 'camera' || pose === 'duo' ? 'is-off' : ''}`} aria-hidden="true">PRO</div>
+        <Suspense fallback={<div className="ph-loading">Loading 3D…</div>}>
+          <Stage3D variant="phone" color={variant?.hex || '#663a43'} accent="#e8c3ca" pose={pose} fallback={variant?.img.replace('.webp', '-cut.webp')} />
+        </Suspense>
+        <div className={`ph-chip ph-chip--a dk-glass ${pose === 'camera' || pose === 'duo' ? 'is-off' : ''}`}><FiCpu /> A20 Pro · 2nm</div>
+        <div className={`ph-chip ph-chip--b dk-glass ${pose === 'camera' || pose === 'duo' ? 'is-off' : ''}`}><FiAperture /> Variable aperture</div>
+        <div className={`ph-chip ph-chip--c dk-glass ${pose === 'camera' || pose === 'duo' ? 'is-off' : ''}`}><FiBatteryCharging /> 50% in 15 min</div>
+        <div className="ph-views" role="group" aria-label="Phone view">
+          {POSES.map(([id, label]) => <button key={id} type="button" className={pose === id ? 'is-on' : ''} aria-pressed={pose === id} onClick={() => setPose(id)}>{label}</button>)}
+        </div>
+        <div className="ph-hint">Drag to rotate · live 3D</div>
+      </div>
+    </div>
+  );
+}
+
+const SPECS = [
+  [FiMonitor, 'Display', '6.3″ ProMotion', 'Up to 120Hz and 3000 nits outdoors, with a smaller Dynamic Island. Easy to read under the Hambantota sun.', 'front'],
+  [FiCamera, 'Camera', 'Variable aperture', 'Six blades move the 48MP Main camera from f/1.48 for night portraits to f/4.0 for sharp landscapes.', 'camera'],
+  [FiCpu, 'Chip', 'A20 Pro', 'Built on a 2nm process with a vapor chamber, so long games and 4K edits stay fast.', 'side'],
+  [FiBatteryCharging, 'Battery', 'Up to 36 h video', 'And about 15 minutes to 50% with a 60W-capable USB-C adapter.', 'back'],
+];
+
+function Cinema() {
+  const ref = useRef(null);
+  const p = useScrollProgress(ref);
+  const step = Math.min(SPECS.length - 1, Math.floor(p * SPECS.length));
+  return (
+    <section className="ph-cinema" ref={ref}>
+      <div className="ph-cinema-sticky">
+        <div className="dk-wrap ph-cinema-grid">
+          <div>
+            <span className="dk-eyebrow">Inside iPhone 18 Pro</span>
+            <h2 className="dk-h2">Pro in every<br /><span className="dk-grad">dimension</span>.</h2>
+            <div className="ph-steps">
+              {SPECS.map(([I, t, v, d], i) => (
+                <div key={t} className={`ph-step ${i === step ? 'is-on' : ''} ${i < step ? 'is-done' : ''}`}>
+                  <span className="ph-step-ico"><I /></span>
+                  <div><small>{t}</small><b>{v}</b><p>{d}</p></div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="ph-cinema-art">
+            <Suspense fallback={null}><Stage3D variant="phone" color={VARIANTS[0].hex} accent="#e8c3ca" pose={SPECS[step][4]} fallback={pic('burgundy-cut')} /></Suspense>
+            <div className="ph-progress"><i style={{ transform: `scaleY(${p})` }} /></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const Extra = (
+  <>
+    <Cinema />
+    <section className="dk-section">
+      <div className="dk-wrap">
+        <div className="ph-bento">
+          <Tilt max={6} className="ph-tile ph-tile--big" data-rv="zoom"><span className="dk-eyebrow">Battery</span><b><Counter to={36} suffix="h" /></b><p>Up to 36 hours of video playback on eSIM-only models.</p><div className="ph-batt"><i /></div></Tilt>
+          <Tilt max={8} className="ph-tile" data-rv="zoom" style={{ '--d': '.08s' }}><FiWifi /><b>5G + Wi-Fi 7</b><p>With Bluetooth 6 and Thread for your home.</p></Tilt>
+          <Tilt max={8} className="ph-tile" data-rv="zoom" style={{ '--d': '.16s' }}><FiShield /><b>Ceramic Shield</b><p>Front and back, with IP68 water resistance.</p></Tilt>
+          <Tilt max={6} className="ph-tile ph-tile--wide" data-rv="zoom" style={{ '--d': '.24s' }}><span className="dk-eyebrow">Compare</span>
+            <table className="ph-compare"><thead><tr><th /><th>iPhone 18 Pro</th><th>iPhone 18 Pro Max</th></tr></thead><tbody>
+              <tr><td>Display</td><td>6.3″ ProMotion</td><td>6.9″ ProMotion</td></tr>
+              <tr><td>Chip</td><td>A20 Pro</td><td>A20 Pro</td></tr>
+              <tr><td>Storage</td><td>256 GB to 2 TB</td><td>256 GB to 2 TB</td></tr>
+              <tr><td>Price</td><td>from $1,199</td><td>from $1,299</td></tr>
+            </tbody></table>
+          </Tilt>
+        </div>
+      </div>
+    </section>
+  </>
+);
+
+export default function DemoPhone() {
+  return (
+    <ProductPage
+      theme="light"
+      className="ph"
+      label="Product page demo · Phone"
+      brand={{ name: 'NOVA', mark: 'N', home: '/demoshop', links: [['Phones', '/demophone'], ['Tablets', '/demophone'], ['Audio', '/demophone'], ['Support', '/demophone']] }}
+      crumbs={['Home', 'Phones', 'iPhone', 'iPhone 18 Pro']}
+      product={PRODUCT}
+      related={RELATED}
+      gallery={({ variant, option }) => <Viewer variant={variant} option={option} />}
+      extra={Extra}
+    />
+  );
+}

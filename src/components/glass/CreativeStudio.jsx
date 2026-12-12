@@ -10,6 +10,7 @@ import {
   FiStar,
   FiTarget,
 } from 'react-icons/fi';
+import useStartProject from '../useStartProject';
 import { TiltCard } from './Glass';
 import septemberImg from '../../assets/creative/september.webp';
 import kpopImg from '../../assets/creative/kpop.webp';
@@ -49,6 +50,7 @@ const services = [
 /** Home section: creative design + digital marketing services with a 3D poster stage. */
 export default function CreativeStudio() {
   const navigate = useNavigate();
+  const start = useStartProject();
   const [active, setActive] = useState(1);
   const [paused, setPaused] = useState(false);
 
@@ -96,7 +98,7 @@ export default function CreativeStudio() {
               <button className="wp-btn wp-btn--primary" onClick={() => navigate('/digital-solution')}>
                 Explore digital marketing <FiArrowRight />
               </button>
-              <button className="wp-btn" onClick={() => navigate('/contact')}>
+              <button className="wp-btn" onClick={start}>
                 Start a campaign
               </button>
             </div>

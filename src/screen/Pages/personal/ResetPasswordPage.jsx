@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import './ResetPasswordPage.css';
+import Ico from '../../../components/glass/AppIcon';
 
 const ResetPasswordPage = () => {
   const { updatePassword } = useAuth();
@@ -59,7 +60,7 @@ const ResetPasswordPage = () => {
           placeholder="••••••••"
         />
         <button type="button" className="rp-eye" onClick={() => toggle(pwKey)}>
-          {showPw[pwKey] ? '🙈' : '👁'}
+          {showPw[pwKey] ? <Ico g="🙈" /> : <Ico g="👁" />}
         </button>
       </div>
     </div>
@@ -69,7 +70,7 @@ const ResetPasswordPage = () => {
     <div className="rp-root">
       <div className="rp-card">
         <div className="rp-card-head">
-          <div className="rp-head-icon">⚿</div>
+          <div className="rp-head-icon"><Ico g="⚿" /></div>
           <div>
             <h2 className="rp-head-title">Change Password</h2>
             <p className="rp-head-sub">Keep your account secure with a strong password</p>
@@ -78,7 +79,7 @@ const ResetPasswordPage = () => {
 
         {message && (
           <div className={`rp-alert rp-alert--${message.type}`}>
-            <span>{message.type === 'success' ? '✓' : '✕'}</span>
+            <span>{message.type === 'success' ? <Ico g="✓" /> : <Ico g="✕" />}</span>
             {message.text}
           </div>
         )}

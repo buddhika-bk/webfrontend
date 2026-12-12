@@ -1,91 +1,59 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
+import { IoMailOutline, IoShieldCheckmarkOutline } from 'react-icons/io5';
 import { useAuth } from '../../../context/AuthContext';
-import './AdminLogin.css';
+import AuthShell, { Field, PasswordField, SubmitButton, AuthAlert } from '../auth/AuthShell';
 
 const AdminLogin = () => {
   const navigate = useNavigate();
-  const { login, error } = useAuth();
-  const [formData, setFormData] = useState({
-    email: '',
-    password: ''
-  });
+  const { login, logout, error } = useAuth();
+  const [formData, setFormData] = useState({ email: '', password: '' });
   const [loading, setLoading] = useState(false);
+  const [localError, setLocalError] = useState('');
 
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
-  };
+  const handleChange = (e) => { setLocalError(''); setFormData({ ...formData, [e.target.name]: e.target.value }); };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    
-    const result = await login(formData.email, formData.password);
-    
-    if (result.success && result.user.userType === 'admin') {
-      navigate('/admin/dashboard');
-    } else if (result.success && result.user.userType !== 'admin') {
-      alert('This login is for administrators only');
-      // You might want to logout the user here
-    }
+    setLocalError('');
+    const result = await login(formData.email, formData.password, 'admin');
     setLoading(false);
+    if (!result.success) return;
+    if (result.user.userType === 'admin') return navigate('/admin/dashboard');
+    logout(); // the server already refuses non-admins; this is a safety net
+    setLocalError('This sign-in is for administrators only.');
   };
 
   return (
-    <div className="admin-login-container">
-      <div className="admin-login-card">
-        <div className="admin-login-header">
-          <div className="admin-logo">👑</div>
-          <h1>Admin Portal</h1>
-          <p>Secure access for administrators only</p>
-        </div>
+    <AuthShell
+      brand={{
+        eyebrow: 'Admin console',
+        title: <>Run WebPoint from <em>one control room</em></>,
+        text: 'Orders, free trials, renewals, customers, projects and messages — everything your team needs in one place.',
+        points: ['Start trials and activate subscriptions', 'Approve plan changes and track renewals', 'Manage users, projects and conversations'],
+      }}
+      badge={<><IoShieldCheckmarkOutline style={{ verticalAlign: '-2px', marginRight: 6 }} />Administrators only</>}
+      title="Admin sign in"
+      subtitle="Use your WebPoint administrator account to continue."
+    >
+      <form onSubmit={handleSubmit} className="wpa-form">
+        <Field label="Admin email" icon={<IoMailOutline />}>
+          <input type="email" name="email" value={formData.email} onChange={handleChange} required placeholder="admin@webpoint.lk" autoComplete="username" />
+        </Field>
 
-        <form onSubmit={handleSubmit} className="admin-login-form">
-          <div className="form-group">
-            <label>Admin Email</label>
-            <div className="input-icon">
-              <span className="icon">📧</span>
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                required
-                placeholder="admin@webpoint.lk"
-              />
-            </div>
-          </div>
+        <PasswordField
+          label="Password" name="password" value={formData.password} onChange={handleChange}
+          placeholder="Enter your password" autoComplete="current-password"
+          aside={<Link to="/forgot-password">Forgot password?</Link>}
+        />
 
-          <div className="form-group">
-            <label>Password</label>
-            <div className="input-icon">
-              <span className="icon">🔒</span>
-              <input
-                type="password"
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                required
-                placeholder="••••••••"
-              />
-            </div>
-          </div>
+        <AuthAlert>{localError || error}</AuthAlert>
 
-          {error && <div className="error-message">{error}</div>}
-
-          <button type="submit" className="admin-login-btn" disabled={loading}>
-            {loading ? 'Authenticating...' : 'Login as Admin'}
-          </button>
-        </form>
-
-        <div className="admin-login-footer">
-          <p>© 2026 WebPoint  Admin Panel</p>
-        </div>
-      </div>
-    </div>
+        <SubmitButton loading={loading}>Sign in to admin</SubmitButton>
+        <p className="wpa-switch">WebPoint staff? <Link to="/staff/login">Staff sign in</Link> · <Link to="/login">Customer sign in</Link></p>
+      </form>
+    </AuthShell>
   );
 };
 

@@ -1,0 +1,141 @@
+/* L'ESSENCE: perfume scroll film · black, champagne cream, amber */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap');
+
+.pf { --bg: #050404; --bg2: #0d0b0a; --ink: #f3e7d3; --muted: #b3a692; --faint: #6f6557; --line: rgba(233,211,170,.16); --cream: #e8d3ae; --acc: #e8d3ae; --acc2: #c98a3c; --acc-ink: #17110a; --dusk-top: #1c1a1b; --amber-top: #7c4827; --display: 'Cormorant Garamond', 'Bodoni MT', Georgia, serif; }
+.pf .dk-grain { opacity: .035; }
+.pf .dk-badge { background: rgba(12,9,7,.82); border-color: var(--line); }
+.pf [id] { scroll-margin-top: 110px; }
+.pf-h, .pf-slide h2, .pf-slide h3 { font-family: var(--display); font-weight: 500; text-transform: uppercase; line-height: 1; letter-spacing: -.012em; background: linear-gradient(178deg, #fbf0da 12%, #dcc08f 88%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pf-h { font-size: clamp(42px, 5.4vw, 84px); }
+.pf-link { display: inline-flex; align-items: center; gap: 9px; padding-bottom: 7px; border-bottom: 1px solid currentColor; font-size: 13px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink) !important; transition: gap .3s var(--ease), color .3s; }
+.pf-link:hover { gap: 16px; color: #fff !important; }
+.pf .pf-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 26px; border: 1px solid var(--cream); border-radius: 2px; background: linear-gradient(100deg, #f0dfc0, #dcc196); color: var(--acc-ink); font-size: 13px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; transition: filter .3s, background .3s, color .3s; }
+.pf .pf-btn:hover { filter: brightness(1.1); }
+.pf .pf-btn--line { background: none; color: var(--cream); border-color: rgba(232,211,174,.45); }
+.pf .pf-btn--line:hover { background: var(--cream); color: var(--acc-ink); }
+.pf :is(a, button):focus-visible { outline: 2px solid var(--cream); outline-offset: 4px; }
+.pf-kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--cream); }
+
+/* announcement bar and menu */
+.pf-top { position: fixed; inset: 0 0 auto; z-index: 120; }
+.pf-bar { display: flex; justify-content: center; gap: 8px; padding: 9px 20px; font-size: 13px; font-weight: 500; color: #2a2013; background: linear-gradient(90deg, #e3cba2, #f1e2c6 50%, #e3cba2); }
+.pf-bar a { text-decoration: underline; text-underline-offset: 3px; }
+.pf-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 14px max(24px, calc((100vw - 1360px) / 2)); }
+.pf-top.is-stuck .pf-nav { background: linear-gradient(rgba(5,4,4,.72), rgba(5,4,4,0)); }
+.pf-logo { font-family: var(--display); font-size: 27px; font-weight: 600; line-height: .9; letter-spacing: .02em; color: var(--cream) !important; justify-self: start; text-align: center; }
+.pf-logo small { display: block; margin-top: 5px; font: 500 9.5px/1 var(--font); letter-spacing: .28em; text-indent: .28em; }
+.pf-links { display: flex; gap: 34px; font-size: 12.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+.pf-links a { transition: color .25s; }
+.pf-links a:hover { color: var(--cream); }
+.pf-bag { justify-self: end; position: relative; width: 44px; height: 44px; display: grid; place-items: center; font-size: 19px; }
+.pf-bag b { position: absolute; top: 3px; right: 1px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; display: grid; place-items: center; background: var(--cream); color: var(--acc-ink); font-size: 11px; animation: dk-pop .4s var(--ease); }
+
+/* the film: positions come from PerfumeFilm.jsx (--ph plate height, --top its offset) */
+.pf-story { height: 780vh; position: relative; }
+.pf-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; background: #020202; }
+.pfv, .pfv-fx { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pfv-fx { pointer-events: none; }
+.pfv-halo { position: absolute; inset: 0; background: radial-gradient(38vh 9vh at 50% 83.5%, rgba(190,96,36,.42), transparent 70%), radial-gradient(60vh 46vh at 50% 56%, rgba(168,82,26,.26), transparent 70%), linear-gradient(transparent 70%, rgba(40,28,20,.42) 84%, rgba(10,8,7,.2)); }
+.pfv-set { position: absolute; inset: 0; opacity: 0; overflow: hidden; will-change: opacity; }
+.pfv-dusk { background: var(--dusk-top); }
+.pfv-amber { background: var(--amber-top); }
+.pfv-in { position: absolute; top: var(--top, 0); left: 50%; height: var(--ph, 100vh); aspect-ratio: 2.1; transform: translateX(-50%); -webkit-mask-image: linear-gradient(transparent, #000 9%); mask-image: linear-gradient(transparent, #000 9%); }
+.pfv-in img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.pfv-wood { transform-origin: 50% 79%; will-change: transform; }
+.pfv-bottle { position: absolute; }
+.pfv-bottle canvas, .pfv-poster { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pfv.is-live .pfv-poster { visibility: hidden; }
+.pfv-bottle .pfv-mirror { top: 92.4%; transform: scaleY(-1); -webkit-mask-image: linear-gradient(transparent 62%, #000); mask-image: linear-gradient(transparent 62%, #000); opacity: .34; }
+
+.pf-slide { position: absolute; inset: 0; width: min(1360px, 100% - 150px); margin-inline: auto; display: grid; grid-template-columns: 1fr 1fr; align-items: center; column-gap: min(54vh, 34vw); pointer-events: none; visibility: hidden; transition: visibility 0s .6s; }
+.pf-slide > * { opacity: 0; transform: translateY(34px); filter: blur(8px); transition: opacity .55s var(--ease), transform .8s var(--ease), filter .55s var(--ease); }
+.pf-slide.is-past > * { transform: translateY(-34px); }
+.pf-slide.is-on { visibility: visible; transition-delay: 0s; }
+.pf-slide.is-on > * { opacity: 1; transform: none; filter: none; pointer-events: auto; transition-delay: .12s; }
+.pf-slide.is-on > .pf-r { transition-delay: .22s; }
+.pf-l { justify-self: end; }
+.pf-r { max-width: 330px; }
+.pf-slide h2 { font-size: clamp(40px, 4.7vw, 74px); margin-bottom: 30px; }
+.pf-slide h3 { font-size: clamp(32px, 3.5vw, 54px); margin: 12px 0 16px; }
+.pf-slide p { font-size: 15.5px; line-height: 1.6; color: #d8cdbb; margin-bottom: 24px; text-wrap: pretty; }
+.pf-sticky--amber :is(p, .pf-kicker) { color: #fff3df; text-shadow: 0 1px 14px rgba(60,24,4,.5); }
+.pf-sticky--amber :is(h2, h3) { background-image: linear-gradient(178deg, #fffaf0, #f7e4c2); }
+.pf .pf-arrow { position: absolute; top: 50%; width: 48px; height: 48px; margin-top: -24px; display: grid; place-items: center; font-size: 28px; border: 0; background: none; color: var(--ink); opacity: .75; transition: opacity .2s, transform .3s var(--ease); }
+.pf-arrow--l { left: 14px; }
+.pf-arrow--r { right: 14px; }
+.pf .pf-arrow--l:hover { opacity: 1; transform: translateX(-4px); }
+.pf .pf-arrow--r:hover { opacity: 1; transform: translateX(4px); }
+.pf-dashes { position: absolute; left: 50%; bottom: 5.5vh; transform: translateX(-50%); display: flex; gap: 4px; }
+.pf .pf-dashes button { width: 34px; height: 24px; padding: 0; border: 0; background: linear-gradient(currentColor, currentColor) 50% / 28px 2px no-repeat; color: rgba(255,255,255,.34); transition: color .4s; }
+.pf .pf-dashes button.is-on { color: #fff; }
+.pf-hint { position: absolute; left: 50%; bottom: 2.4vh; transform: translateX(-50%); font-size: 12.5px; color: var(--muted); transition: opacity .4s; white-space: nowrap; }
+.pf-hint.is-hidden { opacity: 0; }
+
+/* collection */
+.pf-collection { padding: clamp(90px, 11vw, 160px) 0 clamp(70px, 9vw, 130px); }
+.pf-duo { display: grid; grid-template-columns: 1.25fr .8fr .8fr; gap: clamp(20px, 4vw, 64px); align-items: center; }
+.pf-duo p { color: var(--muted); max-width: 400px; margin: 22px 0 30px; line-height: 1.65; }
+.pf-stand { text-align: center; }
+.pf-stand-img { position: relative; width: min(230px, 78%); margin: 0 auto; transform: translateZ(50px); }
+.pf-stand-img img { width: 100%; height: auto; }
+.pf .pf-stand-mirror { position: absolute; left: 0; top: 92.4%; transform: scaleY(-1); -webkit-mask-image: linear-gradient(transparent 74%, rgba(0,0,0,.3)); mask-image: linear-gradient(transparent 74%, rgba(0,0,0,.3)); }
+.pf-stand-info { position: relative; padding-top: 44px; }
+.pf-stand-info p { margin: 6px auto 18px; font-size: 14px; }
+.pf :is(.pf-stand, .pf-card) h3 { font-family: var(--display); font-size: 27px; font-weight: 600; color: var(--cream); }
+.pf-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: clamp(60px, 8vw, 110px); }
+.pf-card { border-radius: 4px; background: radial-gradient(70% 46% at 50% 36%, color-mix(in srgb, var(--c) 20%, transparent), transparent), linear-gradient(#171412, #0d0b0a); }
+.pf-card-img { display: grid; place-items: center; padding: 34px 0 20px; transform: translateZ(44px); }
+.pf-card-img img { height: 380px; width: auto; transition: transform .8s var(--ease); }
+.pf-card:hover .pf-card-img img { transform: translateY(-8px) scale(1.03); }
+.pf-card-body { padding: 6px 26px 26px; }
+.pf-card-body > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.pf-card-body p { color: var(--muted); font-size: 14px; margin: 6px 0 20px; }
+.pf-card-body b { font-size: 18px; font-weight: 600; }
+
+/* gift, back in the amber set */
+.pf-gift { position: relative; overflow: hidden; min-height: 640px; display: grid; align-items: center; }
+.pf-gift-set, .pf-gift-set img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pf-gift-set img { object-fit: cover; object-position: 72% 60%; }
+.pf-gift::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(30,12,3,.7), rgba(30,12,3,0) 60%), linear-gradient(var(--bg), transparent 20%, transparent 82%, var(--bg)); }
+.pf-gift-in { position: relative; z-index: 2; padding: 130px 0; }
+.pf-gift-in .pf-h { margin: 14px 0 20px; }
+.pf-gift-in p { max-width: 400px; line-height: 1.65; margin-bottom: 28px; color: #f5e6cd; }
+
+.pf-facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; padding: clamp(70px, 9vw, 120px) 0; }
+.pf-facts b { display: block; font-family: var(--display); font-size: clamp(44px, 5vw, 70px); font-weight: 500; line-height: 1; color: var(--cream); }
+.pf-facts span { color: var(--muted); font-size: 14.5px; }
+.pf-foot { border-top: 1px solid var(--line); padding: 28px 0 84px; color: var(--muted); font-size: 13px; }
+.pf-foot > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+
+@media (max-width: 900px) {
+  .pf-links { display: none; }
+  .pf-nav { grid-template-columns: 1fr auto; padding: 12px 20px; }
+  .pf-logo { font-size: 23px; }
+  .pf-bar { font-size: 12px; padding: 8px 12px; }
+  /* bottle above, copy below */
+  .pf-story { height: 620vh; }
+  .pf-sticky { height: 100svh; }
+  .pfv-halo { background: radial-gradient(26vh 6vh at 50% 59%, rgba(190,96,36,.42), transparent 70%), radial-gradient(36vh 30vh at 50% 42%, rgba(168,82,26,.26), transparent 70%); }
+  .pfv-set::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 52%, rgba(5,4,4,.78) 67%, #050404 84%); }
+  .pf-slide { width: auto; inset: auto 24px 78px; display: block; }
+  .pf-l { display: none; }
+  .pf-r { max-width: none; }
+  .pf-slide h3 { font-size: clamp(30px, 9vw, 40px); margin: 6px 0 10px; }
+  .pf-slide h3 br { display: none; }
+  .pf-slide p { font-size: 15px; line-height: 1.5; margin-bottom: 16px; }
+  .pf .pf-arrow { top: 40%; font-size: 24px; }
+  .pf-arrow--l { left: 2px; }
+  .pf-arrow--r { right: 2px; }
+  .pf-dashes { bottom: 24px; left: auto; right: 16px; transform: none; gap: 0; }
+  .pf .pf-dashes button { width: 26px; background-size: 20px 2px; }
+  .pf-hint { display: none; }
+  .pf-duo { grid-template-columns: 1fr 1fr; }
+  .pf-duo > :first-child { grid-column: 1 / -1; }
+  .pf-cards { grid-template-columns: 1fr; }
+  .pf-card-img img { height: 340px; }
+  .pf-gift { min-height: 780px; align-items: end; }
+  .pf-gift-set { bottom: auto; height: 62%; }
+  .pf-gift::after { background: linear-gradient(var(--bg), transparent 18%, transparent 40%, var(--bg) 62%); }
+  .pf-gift-in { padding: 0 0 70px; }
+  .pf-facts { grid-template-columns: 1fr 1fr; }
+}

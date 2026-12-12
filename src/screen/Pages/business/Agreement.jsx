@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { packagesAPI, getServerUrl } from '../../services/api';
+import { getFocusProject } from '../client/MyProjects';
 import './Agreement.css';
+import Ico from '../../../components/glass/AppIcon';
 
 export default function Agreement() {
   const [packages,   setPackages]   = useState([]);
@@ -26,7 +28,9 @@ export default function Agreement() {
     try {
       setLoading(true);
       const res = await packagesAPI.getMyPackages();
-      setPackages(res.data.packages || []);
+      const all = (res.data.packages || []);
+      const focus = getFocusProject();
+      setPackages(focus && all.some((x) => x._id === focus) ? all.filter((x) => x._id === focus) : all);
     } catch {
       showToast('Failed to load agreements', 'error');
     } finally {
@@ -34,7 +38,12 @@ export default function Agreement() {
     }
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+    const onFocus = () => load();
+    window.addEventListener('wp:focus', onFocus);
+    return () => window.removeEventListener('wp:focus', onFocus);
+  }, []);
 
   // Collect all agreements across packages
   const allAgreements = packages.flatMap(pkg =>
@@ -157,7 +166,7 @@ export default function Agreement() {
     <div className="ag-root">
       {toast && (
         <div className={`ag-toast ag-toast--${toast.type}`}>
-          <span>{toast.type === 'success' ? '✓' : '✕'}</span>{toast.msg}
+          <span>{toast.type === 'success' ? <Ico g="✓" /> : <Ico g="✕" />}</span>{toast.msg}
         </div>
       )}
 
@@ -171,10 +180,10 @@ export default function Agreement() {
       {/* Stats */}
       <div className="ag-stats">
         {[
-          { label: 'Total',     val: counts.total,     icon: '📋', color: '#0ea5e9', bg: '#f0f9ff' },
-          { label: 'Pending',   val: counts.pending,   icon: '⏳', color: '#f59e0b', bg: '#fffbeb' },
-          { label: 'Confirmed', val: counts.confirmed, icon: '✓',  color: '#10b981', bg: '#ecfdf5' },
-          { label: 'Rejected',  val: counts.rejected,  icon: '✕',  color: '#ef4444', bg: '#fef2f2' },
+          { label: 'Total',     val: counts.total,     icon: <Ico g="📋" />, color: '#0ea5e9', bg: '#f0f9ff' },
+          { label: 'Pending',   val: counts.pending,   icon: <Ico g="⏳" />, color: '#f59e0b', bg: '#fffbeb' },
+          { label: 'Confirmed', val: counts.confirmed, icon: <Ico g="✓" />,  color: '#10b981', bg: '#ecfdf5' },
+          { label: 'Rejected',  val: counts.rejected,  icon: <Ico g="✕" />,  color: '#ef4444', bg: '#fef2f2' },
         ].map((s, i) => (
           <div className="ag-stat" key={i} style={{ '--acc': s.color, '--sbg': s.bg }}>
             <div className="ag-stat-icon">{s.icon}</div>
@@ -188,7 +197,7 @@ export default function Agreement() {
 
       {allAgreements.length === 0 ? (
         <div className="ag-empty">
-          <span>📋</span>
+          <span><Ico g="📋" /></span>
           <h3>No agreements yet</h3>
           <p>Agreements assigned to you by WebPoint will appear here.</p>
         </div>
@@ -200,7 +209,7 @@ export default function Agreement() {
               <div className="ag-card" key={ag._id} style={{ animationDelay: `${i * 0.07}s` }}>
                 <div className="ag-card-top">
                   <div className="ag-card-left">
-                    <div className="ag-doc-icon">📋</div>
+                    <div className="ag-doc-icon"><Ico g="📋" /></div>
                     <div>
                       <h3 className="ag-card-title">{ag.title}</h3>
                       <p className="ag-card-pkg">Package: {pkg.title}</p>
@@ -267,10 +276,10 @@ export default function Agreement() {
           <div className="ag-modal" onClick={e => e.stopPropagation()}>
             <div className="ag-modal-head">
               <div className="ag-modal-title-wrap">
-                <span>📋</span>
+                <span><Ico g="📋" /></span>
                 <h2 className="ag-modal-title">{selected.ag.title}</h2>
               </div>
-              <button className="ag-modal-close" onClick={() => setModal(null)}>✕</button>
+              <button className="ag-modal-close" onClick={() => setModal(null)}><Ico g="✕" /></button>
             </div>
             <div className="ag-modal-body">
               <div className="ag-modal-section">
@@ -303,7 +312,7 @@ export default function Agreement() {
                   <div className="ag-terms">
                     {selected.ag.terms.map((t, i) => (
                       <div className="ag-term-item" key={i}>
-                        <span className="ag-term-check">✓</span><span>{t}</span>
+                        <span className="ag-term-check"><Ico g="✓" /></span><span>{t}</span>
                       </div>
                     ))}
                   </div>
@@ -340,7 +349,7 @@ export default function Agreement() {
           <div className="ag-modal ag-modal--lg" onClick={e => e.stopPropagation()}>
             <div className="ag-modal-head">
               <h2 className="ag-modal-title">Respond to: {selected.ag.title}</h2>
-              <button className="ag-modal-close" onClick={() => setModal(null)}>✕</button>
+              <button className="ag-modal-close" onClick={() => setModal(null)}><Ico g="✕" /></button>
             </div>
             <div className="ag-modal-body">
               {/* Terms summary */}
@@ -349,7 +358,7 @@ export default function Agreement() {
                   <h3 className="ag-modal-section-title">Terms Summary</h3>
                   <div className="ag-terms">
                     {selected.ag.terms.map((t, i) => (
-                      <div className="ag-term-item" key={i}><span className="ag-term-check">✓</span><span>{t}</span></div>
+                      <div className="ag-term-item" key={i}><span className="ag-term-check"><Ico g="✓" /></span><span>{t}</span></div>
                     ))}
                   </div>
                 </div>
@@ -360,10 +369,10 @@ export default function Agreement() {
                 <h3 className="ag-modal-section-title">Your Response</h3>
                 <div className="ag-action-tabs">
                   <button className={`ag-action-tab ${agAction === 'confirm' ? 'active' : ''}`} onClick={() => setAgAction('confirm')}>
-                    ✓ Confirm & Sign
+                    <Ico g="✓" /> Confirm & Sign
                   </button>
                   <button className={`ag-action-tab ag-action-tab--reject ${agAction === 'reject' ? 'active' : ''}`} onClick={() => setAgAction('reject')}>
-                    ✕ Reject
+                    <Ico g="✕" /> Reject
                   </button>
                 </div>
               </div>

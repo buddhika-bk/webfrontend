@@ -17,9 +17,8 @@ const columns = [
     title: 'Services',
     links: [
       ['Website Development', '/webservice'],
-      ['POS System', '/pos-system'],
       ['Software Solutions', '/systems'],
-      ['Digital Marketing', '/digital-solution'],
+      ['Creative Design', '/digital-solution'],
     ],
   },
   {

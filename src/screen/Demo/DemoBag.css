@@ -1,0 +1,42 @@
+/* MAISON — luxury bag product page */
+.bg { --acc: #a0643c; --acc2: #d6a35c; --bg: #f5f0ea; --bg2: #fffdfa; --display: 'Playfair Display', 'Georgia', serif; }
+.bg .dk-h2, .bg .pp-title { font-weight: 600; letter-spacing: -.02em; }
+.bg .dk-logo { letter-spacing: .18em; font-family: var(--font); font-weight: 700; font-size: 18px; }
+.bg .dk-logo i { background: linear-gradient(135deg, #2a1b12, #a0643c); }
+
+.bg-gal { display: grid; gap: 18px; }
+.bg-stage { position: relative; height: clamp(420px, 46vw, 620px); perspective: 1600px; transform-style: preserve-3d; display: grid; place-items: center; touch-action: pan-y; user-select: none; border-radius: 36px; background: radial-gradient(120% 90% at 50% 10%, #fffaf3, #ece2d6); border: 1px solid var(--line); overflow: hidden; }
+.bg-halo { position: absolute; width: 80%; aspect-ratio: 1; border-radius: 50%; filter: blur(30px); transition: background .8s; }
+.bg-card { position: absolute; width: 62%; aspect-ratio: 1; border-radius: 30px; overflow: hidden; cursor: pointer; transition: transform .9s var(--ease), opacity .6s; box-shadow: 0 50px 80px -30px rgba(60,35,20,.45); background: #fff; }
+.bg-card.is-active { cursor: zoom-in; }
+.bg-card img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s var(--ease); pointer-events: none; }
+.bg-hint { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); padding: 7px 14px; border-radius: 99px; font-size: 12px; font-weight: 600; background: rgba(255,255,255,.85); color: #3a2a20; backdrop-filter: blur(8px); white-space: nowrap; }
+.bg-floor { position: absolute; bottom: 6%; width: 50%; height: 40px; border-radius: 50%; background: radial-gradient(ellipse, rgba(60,35,20,.28), transparent 70%); filter: blur(10px); }
+.bg-thumbs { display: flex; gap: 12px; align-items: center; }
+.bg-thumb { flex: 0 1 82px; min-width: 0; aspect-ratio: 1; padding: 0; border-radius: 20px; overflow: hidden; border: 2px solid transparent; background: #fff; transition: border-color .3s; }
+.bg-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.bg-thumb.is-on { border-color: var(--acc); }
+.bg-counter { margin-left: auto; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bg-counter b { font-size: 26px; color: var(--ink); font-family: var(--display); }
+
+.bg-craft { background: #1b130e; color: #f6efe7; --ink: #f6efe7; --muted: #bba99a; --line: rgba(255,255,255,.12); --glass: rgba(255,255,255,.08); }
+.bg-craft-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+.bg-steps { margin-top: 36px; display: grid; gap: 4px; }
+.bg-step { display: flex; gap: 22px; padding: 20px 0; border-top: 1px solid var(--line); }
+.bg-step b { font-family: var(--display); font-size: 22px; color: var(--acc2); }
+.bg-step h4 { font-size: 17px; margin-bottom: 4px; }
+.bg-step p { color: var(--muted); font-size: 14.5px; }
+.bg-craft-art { position: relative; height: 600px; perspective: 1200px; }
+.bg-craft-main { position: absolute; right: 0; top: 0; width: 76%; height: 88%; border-radius: 30px; overflow: hidden; }
+.bg-craft-main img, .bg-craft-sub img { width: 100%; height: 100%; object-fit: cover; }
+.bg-craft-sub { position: absolute; left: 0; bottom: 0; width: 42%; aspect-ratio: 1; border-radius: 26px; overflow: hidden; border: 6px solid #1b130e; }
+.bg-craft-badge { position: absolute; left: 6%; top: 12%; padding: 18px 22px; text-align: center; animation: sh-bob 6s ease-in-out infinite; }
+.bg-craft-badge b { display: block; font-family: var(--display); font-size: 40px; color: var(--acc2); }
+.bg-craft-badge span { font-size: 12px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+@keyframes sh-bob { 50% { translate: 0 -14px; } }
+
+@media (max-width: 900px) {
+  .bg-craft-grid { grid-template-columns: 1fr; }
+  .bg-craft-art { height: 460px; }
+  .bg-card { width: 70%; }
+}

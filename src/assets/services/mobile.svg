@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" font-family="Inter, Segoe UI, Arial, sans-serif">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a1233"/><stop offset=".55" stop-color="#121f5c"/><stop offset="1" stop-color="#1c1450"/></linearGradient>
+  <radialGradient id="glowB" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3d6bff" stop-opacity=".55"/><stop offset="1" stop-color="#3d6bff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="glowO" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff7a1a" stop-opacity=".5"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="glowV" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8b5cf6" stop-opacity=".5"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></radialGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".14"/><stop offset="1" stop-color="#ffffff" stop-opacity=".04"/></linearGradient>
+  <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16225a"/><stop offset="1" stop-color="#0b1236"/></linearGradient>
+  <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffa24a"/><stop offset="1" stop-color="#f26b0f"/></linearGradient>
+  <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b8cff"/><stop offset="1" stop-color="#3a4fe0"/></linearGradient>
+  <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b18cff"/><stop offset="1" stop-color="#6d3fe6"/></linearGradient>
+  <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ce0c0"/><stop offset="1" stop-color="#119a8a"/></linearGradient>
+  <linearGradient id="pink" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7ac0"/><stop offset="1" stop-color="#d9367f"/></linearGradient>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#000" flood-opacity=".45"/></filter>
+  <filter id="soft"><feGaussianBlur stdDeviation="2"/></filter>
+  <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#8ca0ff" stroke-opacity=".07"/></pattern>
+</defs>
+<rect width="800" height="600" fill="url(#bg)"/>
+<rect width="800" height="600" fill="url(#grid)"/>
+<circle cx="400" cy="300" r="290" fill="url(#glowB)"/><circle cx="150" cy="480" r="200" fill="url(#glowO)"/><circle cx="660" cy="130" r="200" fill="url(#glowV)"/>
+<g filter="url(#shadow)" transform="rotate(-8 270 320)">
+  <rect x="180" y="110" width="190" height="390" rx="34" fill="#070c26" stroke="#8ca0ff" stroke-opacity=".5" stroke-width="2"/>
+  <rect x="192" y="122" width="166" height="366" rx="26" fill="url(#panel)"/>
+  <rect x="246" y="130" width="58" height="14" rx="7" fill="#070c26"/>
+  <text x="206" y="172" font-size="11" fill="#a9b8ff">Good morning</text><text x="206" y="192" font-size="16" font-weight="800" fill="#fff">Your rewards</text>
+  <rect x="206" y="206" width="138" height="82" rx="16" fill="url(#orange)"/>
+  <text x="218" y="230" font-size="11" fill="#fff" fill-opacity=".85">Points</text><text x="218" y="258" font-size="24" font-weight="900" fill="#fff">2,450</text>
+  <circle cx="320" cy="226" r="12" fill="#fff" fill-opacity=".3"/>
+  <g fill="url(#glass)" stroke="#8ca0ff" stroke-opacity=".25"><rect x="206" y="300" width="64" height="64" rx="14"/><rect x="280" y="300" width="64" height="64" rx="14"/></g>
+  <circle cx="238" cy="324" r="12" fill="url(#teal)"/><circle cx="312" cy="324" r="12" fill="url(#violet)"/>
+  <rect x="222" y="344" width="32" height="5" rx="2.5" fill="#fff" fill-opacity=".4"/><rect x="296" y="344" width="32" height="5" rx="2.5" fill="#fff" fill-opacity=".4"/>
+  <rect x="206" y="376" width="138" height="40" rx="12" fill="#fff" fill-opacity=".06"/><circle cx="224" cy="396" r="9" fill="url(#pink)"/><rect x="240" y="390" width="70" height="5" rx="2.5" fill="#fff" fill-opacity=".45"/><rect x="240" y="400" width="44" height="5" rx="2.5" fill="#fff" fill-opacity=".2"/>
+  <rect x="206" y="424" width="138" height="40" rx="12" fill="#fff" fill-opacity=".06"/><circle cx="224" cy="444" r="9" fill="url(#blue)"/><rect x="240" y="438" width="70" height="5" rx="2.5" fill="#fff" fill-opacity=".45"/><rect x="240" y="448" width="44" height="5" rx="2.5" fill="#fff" fill-opacity=".2"/>
+</g>
+<g filter="url(#shadow)" transform="rotate(7 520 300)">
+  <rect x="420" y="90" width="190" height="390" rx="34" fill="#070c26" stroke="#8ca0ff" stroke-opacity=".5" stroke-width="2"/>
+  <rect x="432" y="102" width="166" height="366" rx="26" fill="url(#panel)"/>
+  <rect x="486" y="110" width="58" height="14" rx="7" fill="#070c26"/>
+  <rect x="432" y="138" width="166" height="120" fill="url(#violet)"/>
+  <circle cx="515" cy="198" r="30" fill="#fff" fill-opacity=".22"/><path d="M432 258l50-46 36 30 28-20 52 36z" fill="#fff" fill-opacity=".2"/>
+  <text x="446" y="284" font-size="15" font-weight="800" fill="#fff">Smart Watch</text>
+  <text x="446" y="304" font-size="13" font-weight="800" fill="#ffa24a">LKR 24,900</text>
+  <g fill="#ffcb47"><text x="446" y="326" font-size="13">★★★★★</text></g><text x="522" y="326" font-size="10.5" fill="#a9b8ff">4.9</text>
+  <rect x="446" y="338" width="138" height="5" rx="2.5" fill="#fff" fill-opacity=".3"/><rect x="446" y="350" width="104" height="5" rx="2.5" fill="#fff" fill-opacity=".18"/>
+  <rect x="446" y="404" width="138" height="40" rx="14" fill="url(#orange)"/><text x="482" y="429" font-size="13" font-weight="800" fill="#fff">Add to cart</text>
+</g>
+<g filter="url(#shadow)" transform="translate(10 66)">
+  <rect x="520" y="430" width="230" height="70" rx="18" fill="#0f1a4d" fill-opacity=".95" stroke="#8ca0ff" stroke-opacity=".4"/>
+  <rect x="536" y="446" width="38" height="38" rx="11" fill="url(#orange)"/><path d="M548 470a7 7 0 0 0 14 0M546 468h18l-2-10a7 7 0 0 0-14 0z" fill="#fff"/>
+  <text x="586" y="462" font-size="12.5" font-weight="800" fill="#fff">Order shipped</text><text x="586" y="481" font-size="11" fill="#a9b8ff">Arriving tomorrow · now</text>
+</g>
+<g filter="url(#shadow)">
+  <rect x="40" y="96" width="170" height="64" rx="18" fill="#0f1a4d" fill-opacity=".95" stroke="#8ca0ff" stroke-opacity=".4"/>
+  <rect x="56" y="110" width="20" height="34" rx="5" fill="url(#teal)"/><rect x="82" y="114" width="16" height="28" rx="4" fill="url(#orange)"/>
+  <text x="102" y="122" font-size="12" font-weight="700" fill="#fff">iOS + Android</text><text x="102" y="142" font-size="11" fill="#a9b8ff">One codebase</text>
+</g>
+<g filter="url(#shadow)">
+  <rect x="44" y="430" width="160" height="70" rx="18" fill="#0f1a4d" fill-opacity=".95" stroke="#8ca0ff" stroke-opacity=".4"/>
+  <text x="60" y="456" font-size="12" font-weight="700" fill="#fff">Downloads</text><text x="60" y="482" font-size="20" font-weight="900" fill="#4ce0c0">50k+</text>
+  <path d="M140 484l14-14 10 8 18-22" stroke="url(#teal)" stroke-width="3" fill="none" stroke-linecap="round"/>
+</g>
+</svg>

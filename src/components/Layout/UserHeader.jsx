@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import UserAvatar from '../glass/UserAvatar';
 import './UserHeader.css';
 
 const UserHeader = () => {
@@ -70,7 +71,7 @@ const UserHeader = () => {
         {/* ── User Section ── */}
         <div className="uh-user-section">
           <div className="uh-user-chip">
-            <div className="uh-avatar">{getAvatarLetter()}</div>
+            <UserAvatar as="div" user={user} className="uh-avatar" fallback={getAvatarLetter()} />
             <div className="uh-user-details">
               <span className="uh-user-name">{getDisplayName()}</span>
               <span className="uh-user-type" style={getTypeBadgeStyle()}>
@@ -109,7 +110,7 @@ const UserHeader = () => {
         </nav>
         <div className="uh-mobile-user">
           <div className="uh-user-chip">
-            <div className="uh-avatar">{getAvatarLetter()}</div>
+            <UserAvatar as="div" user={user} className="uh-avatar" fallback={getAvatarLetter()} />
             <div className="uh-user-details">
               <span className="uh-user-name">{getDisplayName()}</span>
               <span className="uh-user-type" style={getTypeBadgeStyle()}>

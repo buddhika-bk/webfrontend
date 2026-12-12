@@ -23,11 +23,15 @@ import {
   FiZap,
 } from 'react-icons/fi';
 import { GlassBackdrop, SectionHead, TiltCard } from '../../components/glass/Glass';
+import useStartProject from '../../components/useStartProject';
 import { useReveal } from '../../components/glass/motion';
 import FeaturedSystems from '../../components/FeaturedSystems';
+import DemoShowcase from '../../components/DemoShowcase';
 import CreativeStudio from '../../components/glass/CreativeStudio';
 import HeroScene from '../../components/glass/HeroScene';
 import styles from './HomeStyle.module.css';
+import { SERVICES } from '../../data/serviceCatalog';
+import { useUsdLkr, dual } from '../../data/fx';
 
 const services = [
   {
@@ -99,27 +103,12 @@ const whyChooseUs = [
   { title: 'Affordable Pricing', description: 'Competitive pricing without compromising on quality.', icon: FiDollarSign, wide: true, orange: true },
 ];
 
-const basePackages = [
-  {
-    name: 'Starter',
-    usd: 150,
-    description: 'Perfect for small businesses',
-    features: ['5 pages website', 'Responsive design', 'Contact form', 'Basic SEO', '1 month support'],
-  },
-  {
-    name: 'Professional',
-    usd: 250,
-    description: 'Ideal for growing businesses',
-    features: ['10 pages website', 'CMS integration', 'Basic SEO', '3 months support', 'Mobile friendly'],
-    recommended: true,
-  },
-  {
-    name: 'Enterprise',
-    usd: 350,
-    description: 'For large organisations',
-    features: ['20 pages website', 'Advanced SEO', 'E-commerce ready', '5 months support', 'Custom design'],
-  },
-];
+// Web Development plans — same list and LKR prices as the Services page (data/serviceCatalog.js)
+const WEB_BLURB = { Starter: 'Perfect for small businesses', Professional: 'Ideal for growing businesses', Enterprise: 'For large organisations' };
+const basePackages = SERVICES.find((x) => x.id === 'website').packages.map((p, i) => ({
+  name: p.name, amount: p.amount, currency: p.currency, features: p.features,
+  description: WEB_BLURB[p.name] || '', recommended: i === 1,
+}));
 
 const heroWords = [
   { text: 'Websites', grad: 'linear-gradient(100deg, #9cc4ff, #3b82f6)' },
@@ -185,7 +174,8 @@ function CountUp({ to, suffix = '', decimals = 0 }) {
 
 const Home = () => {
   const navigate = useNavigate();
-  const [usdRate, setUsdRate] = useState(336);
+  const start = useStartProject();
+  const fx = useUsdLkr(); // live USD ⇄ LKR (daily rate from our backend)
   const [front, setFront] = useState(0);
   const [wordIdx, setWordIdx] = useState(0);
   useReveal();
@@ -197,16 +187,9 @@ const Home = () => {
     return () => clearInterval(id);
   }, []);
 
-  // indicative LKR rate shown beside the USD prices
-  useEffect(() => {
-    const id = setInterval(() => {
-      setUsdRate((prev) => Math.max(300, Math.min(370, prev + (Math.random() - 0.5) * 2)));
-    }, 1000);
-    return () => clearInterval(id);
-  }, []);
 
   const scrollTo = (id) => document.querySelector(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  const rate = Math.round(usdRate);
+  const rate = fx.rate.toFixed(2);
 
   return (
     <div className={`wp ${styles.home}`}>
@@ -373,6 +356,14 @@ const Home = () => {
       {/* ═════════════ PRODUCTS ═════════════ */}
       <FeaturedSystems />
 
+      {/* ═════════════ WEBSITE DEMOS ═════════════ */}
+      <DemoShowcase
+        eyebrow="Website demos"
+        title={<>Try a website <span className="wp-grad">before you order one.</span></>}
+        lead="Eight working demo sites, from a 3D perfume launch to a full checkout. Open one and click around."
+        portfolioLink
+      />
+
       {/* ═════════════ CREATIVE & DIGITAL MARKETING ═════════════ */}
       <CreativeStudio />
 
@@ -458,7 +449,7 @@ const Home = () => {
                 Choose your <span className="wp-grad">perfect plan</span>
               </>
             }
-            lead="Priced in USD — billed in LKR at the daily bank rate."
+            lead="Priced in LKR — US dollar value shown at today's exchange rate."
           />
 
           <div className={styles.rate} data-reveal>
@@ -483,10 +474,10 @@ const Home = () => {
                 <h3>{pkg.name}</h3>
                 <p className={styles.planDesc}>{pkg.description}</p>
                 <div className={styles.planPrice}>
-                  <strong>${pkg.usd}</strong>
+                  <strong>{dual(pkg.amount, pkg.currency, fx.rate).main}</strong>
                   <span>one-time</span>
                 </div>
-                <p className={styles.planLkr}>≈ LKR {(pkg.usd * rate).toLocaleString()}</p>
+                <p className={styles.planLkr}>{dual(pkg.amount, pkg.currency, fx.rate).alt}</p>
                 <ul className="wp-ticks">
                   {pkg.features.map((f) => (
                     <li key={f}>
@@ -496,7 +487,7 @@ const Home = () => {
                 </ul>
                 <button
                   className={`wp-btn wp-btn--block ${pkg.recommended ? 'wp-btn--primary' : ''}`}
-                  onClick={() => navigate('/contact')}
+                  onClick={start}
                 >
                   Get started <FiArrowRight />
                 </button>
@@ -566,7 +557,7 @@ const Home = () => {
               Tell us about your project and get a free consultation. We respond within one business day.
             </p>
             <div className="wp-hero-actions" style={{ justifyContent: 'center', marginTop: 10 }}>
-              <button className="wp-btn wp-btn--primary" onClick={() => navigate('/contact')}>
+              <button className="wp-btn wp-btn--primary" onClick={start}>
                 Start your project <FiArrowRight />
               </button>
               <button className="wp-btn" onClick={() => scrollTo('#services')}>

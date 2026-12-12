@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { packagesAPI } from '../../services/api';
 import './MyPackages.css';
+import Ico from '../../../components/glass/AppIcon';
 
 const STATUS_MAP = {
   active:       { label: 'Active',       color: '#10b981', bg: '#ecfdf5' },
@@ -12,8 +13,8 @@ const STATUS_MAP = {
 };
 
 const CAT_ICONS = {
-  pos:'🛒', website:'🌐', software:'💻', marketing:'📱',
-  financial:'💰', design:'🎨', cloud:'☁️', consulting:'🎯', other:'📦'
+  pos:<Ico g="🛒" />, website:<Ico g="🌐" />, software:<Ico g="💻" />, marketing:<Ico g="📱" />,
+  financial:<Ico g="💰" />, design:<Ico g="🎨" />, cloud:<Ico g="☁️" />, consulting:<Ico g="🎯" />, other:<Ico g="📦" />
 };
 
 export default function MyPackages() {
@@ -148,7 +149,7 @@ export default function MyPackages() {
       {/* Toast */}
       {toast && (
         <div className={`mp-toast mp-toast--${toast.type}`}>
-          <span>{toast.type === 'success' ? '✓' : '✕'}</span>
+          <span>{toast.type === 'success' ? <Ico g="✓" /> : <Ico g="✕" />}</span>
           {toast.msg}
         </div>
       )}
@@ -163,7 +164,7 @@ export default function MyPackages() {
 
       {packages.length === 0 ? (
         <div className="mp-empty">
-          <span className="mp-empty-icon">📦</span>
+          <span className="mp-empty-icon"><Ico g="📦" /></span>
           <h3>No packages yet</h3>
           <p>Contact WebPoint Support to subscribe to a service package.</p>
         </div>
@@ -177,7 +178,7 @@ export default function MyPackages() {
               <div className="mp-card" key={pkg._id} style={{ animationDelay:`${i*.07}s` }}>
                 {/* Header */}
                 <div className="mp-card-top">
-                  <div className="mp-cat-icon">{CAT_ICONS[pkg.category]||'📦'}</div>
+                  <div className="mp-cat-icon">{CAT_ICONS[pkg.category]||<Ico g="📦" />}</div>
                   <div className="mp-card-info">
                     <h3 className="mp-card-name">{pkg.title}</h3>
                     {pkg.description && <p className="mp-card-desc">{pkg.description}</p>}
@@ -231,7 +232,7 @@ export default function MyPackages() {
                 {/* Features */}
                 {pkg.features?.length > 0 && (
                   <div className="mp-features-wrap">
-                    {pkg.features.slice(0,3).map((f,j)=><span key={j} className="mp-feat-tag">✓ {f}</span>)}
+                    {pkg.features.slice(0,3).map((f,j)=><span key={j} className="mp-feat-tag"><Ico g="✓" /> {f}</span>)}
                     {pkg.features.length>3 && <span className="mp-feat-more">+{pkg.features.length-3}</span>}
                   </div>
                 )}
@@ -260,7 +261,7 @@ export default function MyPackages() {
           <div className="mp-modal" onClick={e=>e.stopPropagation()}>
             <div className="mp-modal-head">
               <h2>{selected.title}</h2>
-              <button className="mp-modal-close" onClick={()=>setSelected(null)}>✕</button>
+              <button className="mp-modal-close" onClick={()=>setSelected(null)}><Ico g="✕" /></button>
             </div>
             <div className="mp-modal-body">
               {/* Progress */}
@@ -271,7 +272,7 @@ export default function MyPackages() {
                 </div>
                 {selected.progressNotes?.slice(-3).map((n,i)=>(
                   <div key={i} className="mp-update-item">
-                    <span className="mp-update-dot">✓</span>
+                    <span className="mp-update-dot"><Ico g="✓" /></span>
                     <div><p className="mp-update-text">{n.note}</p><span className="mp-update-time">{new Date(n.updatedAt).toLocaleDateString()}</span></div>
                   </div>
                 ))}
@@ -329,7 +330,7 @@ export default function MyPackages() {
               {/* Recent Updates */}
               {selected.recentUpdates?.length>0 && (
                 <div className="mp-ms"><h3>Recent Updates</h3>
-                  {selected.recentUpdates.map((u,i)=><div key={i} className="mp-update-item"><span className="mp-update-dot">✓</span><p className="mp-update-text">{u}</p></div>)}
+                  {selected.recentUpdates.map((u,i)=><div key={i} className="mp-update-item"><span className="mp-update-dot"><Ico g="✓" /></span><p className="mp-update-text">{u}</p></div>)}
                 </div>
               )}
             </div>
@@ -343,21 +344,21 @@ export default function MyPackages() {
           <div className="mp-modal mp-modal--lg" onClick={e=>e.stopPropagation()}>
             <div className="mp-modal-head">
               <h2>Agreement: {agModal.ag.title}</h2>
-              <button className="mp-modal-close" onClick={()=>setAgModal({open:false,pkg:null,ag:null})}>✕</button>
+              <button className="mp-modal-close" onClick={()=>setAgModal({open:false,pkg:null,ag:null})}><Ico g="✕" /></button>
             </div>
             <div className="mp-modal-body">
               {agModal.ag.description && <p className="mp-ag-desc">{agModal.ag.description}</p>}
 
               {agModal.ag.terms?.length>0 && (
                 <div className="mp-ms"><h3>Terms & Conditions</h3>
-                  {agModal.ag.terms.map((t,i)=><div key={i} className="mp-term-item"><span className="mp-update-dot">✓</span><span>{t}</span></div>)}
+                  {agModal.ag.terms.map((t,i)=><div key={i} className="mp-term-item"><span className="mp-update-dot"><Ico g="✓" /></span><span>{t}</span></div>)}
                 </div>
               )}
 
               {agModal.ag.fileUrl && (
                 <div className="mp-ms">
                   <a href={`${import.meta.env.VITE_API_URL?.replace('/api','')||'http://localhost:3000'}${agModal.ag.fileUrl}`} target="_blank" rel="noreferrer" className="mp-btn mp-btn--outline" style={{display:'inline-block',marginBottom:0}}>
-                    📄 View Agreement Document
+                    <Ico g="📄" /> View Agreement Document
                   </a>
                 </div>
               )}
@@ -366,8 +367,8 @@ export default function MyPackages() {
               <div className="mp-ms">
                 <h3>Your Response</h3>
                 <div className="mp-action-tabs">
-                  <button className={`mp-action-tab ${agAction==='confirm'?'active':''}`} onClick={()=>setAgAction('confirm')}>✓ Confirm & Sign</button>
-                  <button className={`mp-action-tab mp-action-tab--reject ${agAction==='reject'?'active':''}`} onClick={()=>setAgAction('reject')}>✕ Reject</button>
+                  <button className={`mp-action-tab ${agAction==='confirm'?'active':''}`} onClick={()=>setAgAction('confirm')}><Ico g="✓" /> Confirm & Sign</button>
+                  <button className={`mp-action-tab mp-action-tab--reject ${agAction==='reject'?'active':''}`} onClick={()=>setAgAction('reject')}><Ico g="✕" /> Reject</button>
                 </div>
               </div>
 
@@ -430,7 +431,7 @@ export default function MyPackages() {
           <div className="mp-modal mp-modal--sm" onClick={e=>e.stopPropagation()}>
             <div className="mp-modal-head">
               <h2>Make Payment</h2>
-              <button className="mp-modal-close" onClick={()=>setPayModal({open:false,pkg:null,inv:null})}>✕</button>
+              <button className="mp-modal-close" onClick={()=>setPayModal({open:false,pkg:null,inv:null})}><Ico g="✕" /></button>
             </div>
             <div className="mp-modal-body">
               <div className="mp-pay-summary">
@@ -441,7 +442,7 @@ export default function MyPackages() {
               </div>
 
               <div className="mp-bank-box">
-                <p className="mp-bank-title">🏦 Bank Transfer Details</p>
+                <p className="mp-bank-title"><Ico g="🏦" /> Bank Transfer Details</p>
                 <div className="mp-bank-row"><span>Bank</span><strong>Commercial Bank of Ceylon</strong></div>
                 <div className="mp-bank-row"><span>Account Name</span><strong>WebPoint Solutions (Pvt) Ltd</strong></div>
                 <div className="mp-bank-row"><span>Account No.</span><strong>1234567890</strong></div>

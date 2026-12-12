@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import './BusinessEditProfile.css';
+import Ico from '../../../components/glass/AppIcon';
 
 const BusinessEditProfile = () => {
   const { user, updateProfile } = useAuth();
@@ -57,7 +58,7 @@ const BusinessEditProfile = () => {
     <div className="bep-root">
       {message && (
         <div className={`bep-alert bep-alert--${message.type}`}>
-          <span>{message.type === 'success' ? '✓' : '✕'}</span>
+          <span>{message.type === 'success' ? <Ico g="✓" /> : <Ico g="✕" />}</span>
           {message.text}
         </div>
       )}
@@ -67,7 +68,7 @@ const BusinessEditProfile = () => {
         {/* Company Info */}
         <div className="bep-section">
           <div className="bep-section-head">
-            <span className="bep-section-icon">🏢</span>
+            <span className="bep-section-icon"><Ico g="🏢" /></span>
             <div>
               <h3 className="bep-section-title">Company Information</h3>
               <p className="bep-section-sub">Your business identity and contact details</p>
@@ -77,7 +78,7 @@ const BusinessEditProfile = () => {
             <div className="bep-field">
               <label>Company Name</label>
               <div className="bep-input-wrap">
-                <span className="bep-input-icon">🏢</span>
+                <span className="bep-input-icon"><Ico g="🏢" /></span>
                 <input type="text" name="companyName"
                   value={formData.businessDetails.companyName}
                   onChange={handleChange} required placeholder="Your Company Ltd." />
@@ -86,7 +87,7 @@ const BusinessEditProfile = () => {
             <div className="bep-field">
               <label>Contact Person</label>
               <div className="bep-input-wrap">
-                <span className="bep-input-icon">👤</span>
+                <span className="bep-input-icon"><Ico g="👤" /></span>
                 <input type="text" name="contactPerson"
                   value={formData.businessDetails.contactPerson}
                   onChange={handleChange} required placeholder="Full Name" />
@@ -96,7 +97,7 @@ const BusinessEditProfile = () => {
               <div className="bep-field">
                 <label>Business Phone</label>
                 <div className="bep-input-wrap">
-                  <span className="bep-input-icon">📞</span>
+                  <span className="bep-input-icon"><Ico g="📞" /></span>
                   <input type="tel" name="businessPhone"
                     value={formData.businessDetails.businessPhone}
                     onChange={handleChange} placeholder="+94 XX XXX XXXX" />
@@ -105,7 +106,7 @@ const BusinessEditProfile = () => {
               <div className="bep-field">
                 <label>Industry</label>
                 <div className="bep-input-wrap">
-                  <span className="bep-input-icon">🏭</span>
+                  <span className="bep-input-icon"><Ico g="🏭" /></span>
                   <select name="industry"
                     value={formData.businessDetails.industry}
                     onChange={handleChange} className="bep-select">
@@ -123,7 +124,7 @@ const BusinessEditProfile = () => {
             <div className="bep-field">
               <label>Website</label>
               <div className="bep-input-wrap">
-                <span className="bep-input-icon">🌐</span>
+                <span className="bep-input-icon"><Ico g="🌐" /></span>
                 <input type="url" name="website"
                   value={formData.businessDetails.website}
                   onChange={handleChange} placeholder="https://yourcompany.com" />
@@ -135,7 +136,7 @@ const BusinessEditProfile = () => {
         {/* Business Address */}
         <div className="bep-section">
           <div className="bep-section-head">
-            <span className="bep-section-icon">📍</span>
+            <span className="bep-section-icon"><Ico g="📍" /></span>
             <div>
               <h3 className="bep-section-title">Business Address</h3>
               <p className="bep-section-sub">Your company's physical location</p>
@@ -145,7 +146,7 @@ const BusinessEditProfile = () => {
             <div className="bep-field">
               <label>Street Address</label>
               <div className="bep-input-wrap">
-                <span className="bep-input-icon">📍</span>
+                <span className="bep-input-icon"><Ico g="📍" /></span>
                 <input type="text" name="address.street"
                   value={formData.businessDetails.businessAddress.street}
                   onChange={handleChange} placeholder="123 Business Park" />
@@ -155,7 +156,7 @@ const BusinessEditProfile = () => {
               <div className="bep-field">
                 <label>City</label>
                 <div className="bep-input-wrap">
-                  <span className="bep-input-icon">🏙</span>
+                  <span className="bep-input-icon"><Ico g="🏙" /></span>
                   <input type="text" name="address.city"
                     value={formData.businessDetails.businessAddress.city}
                     onChange={handleChange} placeholder="Colombo" />
@@ -164,7 +165,7 @@ const BusinessEditProfile = () => {
               <div className="bep-field">
                 <label>ZIP Code</label>
                 <div className="bep-input-wrap">
-                  <span className="bep-input-icon">📮</span>
+                  <span className="bep-input-icon"><Ico g="📮" /></span>
                   <input type="text" name="address.zipCode"
                     value={formData.businessDetails.businessAddress.zipCode}
                     onChange={handleChange} placeholder="00100" />
@@ -174,7 +175,7 @@ const BusinessEditProfile = () => {
             <div className="bep-field">
               <label>Country</label>
               <div className="bep-input-wrap">
-                <span className="bep-input-icon">🌍</span>
+                <span className="bep-input-icon"><Ico g="🌍" /></span>
                 <input type="text" name="address.country"
                   value={formData.businessDetails.businessAddress.country}
                   onChange={handleChange} placeholder="Sri Lanka" />
@@ -187,7 +188,7 @@ const BusinessEditProfile = () => {
           <button type="submit" className="bep-save-btn" disabled={loading}>
             {loading
               ? <><span className="bep-spinner" /> Saving…</>
-              : <><span>✓</span> Save Changes</>}
+              : <><span><Ico g="✓" /></span> Save Changes</>}
           </button>
         </div>
       </form>

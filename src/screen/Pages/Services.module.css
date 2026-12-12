@@ -207,9 +207,11 @@
 }
 
 .price h4 { font-size: 18px; font-weight: 700; padding-right: 70px; }
-.priceValue { display: flex; align-items: baseline; gap: 8px; }
-.priceValue strong { font-family: var(--wp-font-display); font-size: 44px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; }
+.priceValue { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.priceValue strong { font-family: var(--wp-font-display); font-size: clamp(28px, 3.1vw, 40px); white-space: nowrap; font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; }
 .priceValue span { color: var(--wp-faint); font-size: 13px; }
+.priceAlt { flex-basis: 100%; font-style: normal; font-size: 13.5px; font-weight: 600; color: #ffb27a; }
+.pricingRate { margin-left: 10px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--wp-stroke); font-size: 11px; letter-spacing: .04em; text-transform: none; color: var(--wp-muted); white-space: nowrap; }
 
 /* process */
 .process {

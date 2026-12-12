@@ -1,0 +1,48 @@
+/* Admin → Orders & Trials → Service orders (navy glass) */
+.aso { --l: rgba(140,160,255,.16); --m: rgba(205,214,255,.62); display: grid; gap: 14px; margin-bottom: 26px; color: #eef2ff; }
+.aso button { font: inherit; }
+.aso-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+.aso-head h2 { margin: 0; font: 700 22px var(--wp-font-display, sans-serif); color: #fff; }
+.aso-head p, .aso-muted { margin: 4px 0 0; color: var(--m); font-size: 13.5px; }
+.aso-seg { display: inline-flex; gap: 2px; padding: 4px; border-radius: 14px; border: 1px solid var(--l); background: rgba(4,8,24,.55); }
+.aso-seg button { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px; border: 0; border-radius: 10px; background: none; color: var(--m); font-weight: 600; font-size: 13px; cursor: pointer; }
+.aso-seg em { font-style: normal; font-size: 11.5px; padding: 1px 7px; border-radius: 999px; background: rgba(255,255,255,.08); }
+.aso-seg button.is-on { color: #fff; background: linear-gradient(135deg, #ff9a3c, #f26b0f); }
+.aso-list { display: grid; gap: 10px; }
+.aso-card { border-radius: 18px; border: 1px solid var(--l); background: linear-gradient(180deg, rgba(17,26,61,.82), rgba(8,13,34,.86)); box-shadow: inset 3px 0 0 var(--sc); overflow: hidden; }
+.aso-card.is-open { border-color: color-mix(in srgb, var(--sc) 45%, transparent); }
+.aso-top { width: 100%; display: grid; grid-template-columns: auto minmax(0,1fr) auto auto auto; gap: 14px; align-items: center; padding: 14px 16px; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.aso-ic { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; font-size: 18px; color: #fff; background: linear-gradient(135deg, #ff9a3c, #f26b0f); }
+.aso-title { display: grid; gap: 3px; min-width: 0; }
+.aso-title b { color: #fff; font-size: 14.5px; }
+.aso-title small { color: var(--m); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aso-amt { display: grid; justify-items: end; font-weight: 800; color: #fff; }
+.aso-amt small { font-size: 11px; font-weight: 600; color: var(--m); text-transform: capitalize; }
+.aso-status { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: color-mix(in srgb, var(--sc) 65%, #fff); white-space: nowrap; }
+.aso-status i { width: 7px; height: 7px; border-radius: 50%; background: var(--sc); box-shadow: 0 0 8px var(--sc); }
+.aso-chev { color: var(--m); transition: transform .25s; }
+.aso-card.is-open .aso-chev { transform: rotate(180deg); }
+.aso-body { display: grid; gap: 12px; padding: 4px 18px 18px; }
+.aso-body h4 { margin: 0; font: 600 11px var(--wp-font-mono, monospace); letter-spacing: .12em; text-transform: uppercase; color: var(--m); }
+.aso-body p { margin: 6px 0 0; font-size: 13.5px; color: #dbe3ff; }
+.aso-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.aso-tag { padding: 1px 8px; border-radius: 999px; background: rgba(255,255,255,.08); font-size: 11px; text-transform: capitalize; color: var(--m); }
+.aso-links { display: flex; flex-wrap: wrap; gap: 12px; }
+.aso-links a { display: inline-flex; align-items: center; gap: 5px; color: #9ec5ff; text-decoration: none; font-weight: 600; }
+.aso-notes { padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.04); font-style: italic; }
+.aso-feats { margin: 8px 0 0; padding-left: 18px; color: var(--m); font-size: 12.5px; line-height: 1.6; }
+.aso-hist { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.aso-hist li { display: flex; gap: 6px; flex-wrap: wrap; font-size: 13px; color: #dbe3ff; }
+.aso-hist small { margin-left: auto; color: var(--m); }
+.aso-manage { display: grid; gap: 10px; padding-top: 12px; border-top: 1px solid var(--l); }
+.aso-manage input { height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--l); background: rgba(4,8,24,.55); color: #fff; font-size: 13px; outline: none; }
+.aso-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.aso-btns button { padding: 8px 13px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--sc, #8ca0ff) 45%, transparent); background: color-mix(in srgb, var(--sc, #8ca0ff) 16%, transparent); color: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.aso-btns .aso-paid { --sc: #30d158; }
+.aso-err { color: #ff8a80 !important; }
+@media (max-width: 860px) {
+  .aso-top { grid-template-columns: auto 1fr auto; }
+  .aso-status { grid-column: 2; }
+  .aso-chev { display: none; }
+  .aso-grid { grid-template-columns: 1fr; }
+}

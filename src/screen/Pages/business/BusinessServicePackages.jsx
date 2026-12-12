@@ -1,33 +1,13 @@
 import React, { useState } from 'react';
 import './BusinessServicePackages.css';
+import Ico from '../../../components/glass/AppIcon';
 
 const BusinessServicePackages = () => {
   const [packages] = useState([
     {
-      id: 1,
-      title: 'Enterprise POS System',
-      icon: '🛒',
-      category: 'POS Systems',
-      description: 'Complete Point of Sale system for multi-branch businesses',
-      features: [
-        'Multi-branch Management',
-        'Advanced Inventory Tracking',
-        'Real-time Analytics Dashboard',
-        'Employee Performance Tracking',
-        'Customer Loyalty Program',
-        '24/7 Priority Support',
-        'Automatic Backups',
-        'Mobile App Access'
-      ],
-      price: 'LKR 75,000',
-      duration: 'Annual',
-      popular: true,
-      target: 'Medium to Large Businesses'
-    },
-    {
       id: 2,
       title: 'Custom Software Development',
-      icon: '💻',
+      icon: <Ico g="💻" />,
       category: 'Development',
       description: 'Tailored software solutions for your specific business needs',
       features: [
@@ -48,7 +28,7 @@ const BusinessServicePackages = () => {
     {
       id: 3,
       title: 'Business Website Package',
-      icon: '🌐',
+      icon: <Ico g="🌐" />,
       category: 'Web Development',
       description: 'Professional business website with CMS and SEO optimization',
       features: [
@@ -69,7 +49,7 @@ const BusinessServicePackages = () => {
     {
       id: 4,
       title: 'Digital Marketing Package',
-      icon: '📱',
+      icon: <Ico g="📱" />,
       category: 'Marketing',
       description: 'Complete digital marketing solution for brand growth',
       features: [
@@ -90,7 +70,7 @@ const BusinessServicePackages = () => {
     {
       id: 5,
       title: 'Cloud Solutions',
-      icon: '☁️',
+      icon: <Ico g="☁️" />,
       category: 'Infrastructure',
       description: 'Scalable cloud infrastructure for your business',
       features: [
@@ -111,7 +91,7 @@ const BusinessServicePackages = () => {
     {
       id: 6,
       title: 'IT Consulting',
-      icon: '🎯',
+      icon: <Ico g="🎯" />,
       category: 'Consulting',
       description: 'Expert IT consulting to optimize your business processes',
       features: [
@@ -179,7 +159,7 @@ const BusinessServicePackages = () => {
           <div key={pkg.id} className={`package-card ${pkg.popular ? 'popular' : ''}`}>
             {pkg.popular && (
               <div className="popular-badge">
-                <span>⭐ Most Popular</span>
+                <span><Ico g="⭐" /> Most Popular</span>
               </div>
             )}
             <div className="package-icon">{pkg.icon}</div>
@@ -192,7 +172,7 @@ const BusinessServicePackages = () => {
               <ul>
                 {pkg.features.slice(0, 4).map((feature, index) => (
                   <li key={index}>
-                    <span className="feature-check">✓</span>
+                    <span className="feature-check"><Ico g="✓" /></span>
                     {feature}
                   </li>
                 ))}
@@ -210,7 +190,7 @@ const BusinessServicePackages = () => {
             </div>
 
             <div className="package-target">
-              <span className="target-icon">🎯</span>
+              <span className="target-icon"><Ico g="🎯" /></span>
               <span>{pkg.target}</span>
             </div>
 
@@ -244,7 +224,7 @@ const BusinessServicePackages = () => {
                   <p className="modal-category">{selectedPackage.category}</p>
                 </div>
               </div>
-              <button className="modal-close" onClick={() => setShowModal(false)}>✕</button>
+              <button className="modal-close" onClick={() => setShowModal(false)}><Ico g="✕" /></button>
             </div>
             <div className="modal-body">
               <div className="detail-section">
@@ -265,7 +245,7 @@ const BusinessServicePackages = () => {
                 <ul className="features-list full">
                   {selectedPackage.features.map((feature, index) => (
                     <li key={index}>
-                      <span className="feature-check">✓</span>
+                      <span className="feature-check"><Ico g="✓" /></span>
                       {feature}
                     </li>
                   ))}
@@ -276,21 +256,21 @@ const BusinessServicePackages = () => {
                 <h3>Why Choose This Package?</h3>
                 <div className="benefits">
                   <div className="benefit-item">
-                    <span className="benefit-icon">🚀</span>
+                    <span className="benefit-icon"><Ico g="🚀" /></span>
                     <div>
                       <h4>Fast Implementation</h4>
                       <p>Quick setup and deployment for minimal business disruption</p>
                     </div>
                   </div>
                   <div className="benefit-item">
-                    <span className="benefit-icon">💪</span>
+                    <span className="benefit-icon"><Ico g="💪" /></span>
                     <div>
                       <h4>Dedicated Support</h4>
                       <p>24/7 customer support with dedicated account manager</p>
                     </div>
                   </div>
                   <div className="benefit-item">
-                    <span className="benefit-icon">🔒</span>
+                    <span className="benefit-icon"><Ico g="🔒" /></span>
                     <div>
                       <h4>Secure & Reliable</h4>
                       <p>Enterprise-grade security with 99.9% uptime guarantee</p>
@@ -302,12 +282,12 @@ const BusinessServicePackages = () => {
               <div className="detail-section">
                 <h3>What's Included?</h3>
                 <div className="included-items">
-                  <div className="included-item">✓ Free consultation call</div>
-                  <div className="included-item">✓ Onboarding session</div>
-                  <div className="included-item">✓ Training materials</div>
-                  <div className="included-item">✓ Regular updates</div>
-                  <div className="included-item">✓ Performance reports</div>
-                  <div className="included-item">✓ Priority support</div>
+                  <div className="included-item"><Ico g="✓" /> Free consultation call</div>
+                  <div className="included-item"><Ico g="✓" /> Onboarding session</div>
+                  <div className="included-item"><Ico g="✓" /> Training materials</div>
+                  <div className="included-item"><Ico g="✓" /> Regular updates</div>
+                  <div className="included-item"><Ico g="✓" /> Performance reports</div>
+                  <div className="included-item"><Ico g="✓" /> Priority support</div>
                 </div>
               </div>
             </div>

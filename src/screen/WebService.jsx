@@ -2,7 +2,6 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   FiArrowRight,
-  FiArrowUpRight,
   FiCheck,
   FiChevronLeft,
   FiHeart,
@@ -20,16 +19,11 @@ import {
   FiZap,
 } from 'react-icons/fi';
 import { GlassBackdrop, GlassOrbs, SectionHead, TiltCard } from '../components/glass/Glass';
+import useStartProject from '../components/useStartProject';
 import { useReveal } from '../components/glass/motion';
+import DemoShowcase from '../components/DemoShowcase';
 import styles from './WebServiceStyle.module.css';
 
-import demoshopImg from '../assets/demoshop.png';
-import bagImg from '../assets/demobag.png';
-import shoeImg from '../assets/demoshoe.png';
-import cartImg from '../assets/democard.png';
-import dressImg from '../assets/demodress.png';
-import phoneImg from '../assets/demophone.png';
-import saloonImg from '../assets/demosaloon.png';
 import shoeShot from '../assets/mobile-shop/shoe.webp';
 import bagShot from '../assets/mobile-shop/bag.webp';
 import dressShot from '../assets/mobile-shop/dress.webp';
@@ -74,24 +68,9 @@ const services = [
   },
 ];
 
-const demos = [
-  { path: '/demoshop', label: 'Demo Shop Home Page', tag: 'Retail', image: demoshopImg },
-  { path: '/demosaloon', label: 'Demo Salon Web Page', tag: 'Salon', image: saloonImg },
-  { path: '/demoBag', label: 'Item View Page (Bag)', tag: 'Product', image: bagImg },
-  { path: '/demoshoe', label: 'Item View Page (Shoes)', tag: 'Product', image: shoeImg },
-  { path: '/demoCard', label: 'Add to Cart Page', tag: 'Checkout', image: cartImg },
-  { path: '/demodress', label: 'DressPoint Dress View Page', tag: 'Fashion', image: dressImg },
-  { path: '/demophone', label: 'Phone Item View Page', tag: 'Electronics', image: phoneImg },
-  {
-    path: '/demoperfume',
-    label: 'Perfume Shop 3D Scroll Demo',
-    tag: '3D scroll',
-    image: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=600&h=360&fit=crop',
-  },
-];
-
 const WebService = () => {
   const navigate = useNavigate();
+  const start = useStartProject();
   useReveal();
 
   return (
@@ -124,7 +103,7 @@ const WebService = () => {
                 looked after by our in-house team.
               </p>
               <div className="wp-hero-actions" data-reveal style={{ '--delay': '0.24s' }}>
-                <button className="wp-btn wp-btn--primary" onClick={() => navigate('/contact')}>
+                <button className="wp-btn wp-btn--primary" onClick={start}>
                   Start your project <FiArrowRight />
                 </button>
                 <button
@@ -156,7 +135,7 @@ const WebService = () => {
                   <i />
                   <span>yourbusiness.lk</span>
                 </div>
-                <img src={demoshopImg} alt="Demo shop website built by WebPoint" />
+                <img src="/images/portfolio/demo-shop.webp" alt="Demo shop website built by WebPoint" />
               </div>
               <div className={`wp-glass ${styles.phone}`} aria-label="Example mobile shop website built by WebPoint" role="img">
                 <div className={styles.screen}>
@@ -273,53 +252,7 @@ const WebService = () => {
       </section>
 
       {/* ═════════════ DEMOS ═════════════ */}
-      <section className="wp-section" id="demos" style={{ paddingTop: 0 }}>
-        <div className="wp-container">
-          <SectionHead
-            align="center"
-            eyebrow="Explore our demos"
-            title={
-              <>
-                Experience our <span className="wp-grad">work</span>
-              </>
-            }
-            lead="Interactive demo pages showcasing real projects. Click any one to try it."
-          />
-          <div className={`${styles.demos} wp-rail wp-rail--narrow`}>
-            {demos.map((d, i) => (
-              <TiltCard
-                key={d.path}
-                max={8}
-                className={styles.demo}
-                data-reveal
-                style={{ '--delay': `${(i % 4) * 0.06}s` }}
-                onClick={() => navigate(d.path)}
-                role="link"
-                tabIndex={0}
-                onKeyDown={(e) => e.key === 'Enter' && navigate(d.path)}
-              >
-                <div className={styles.demoImg}>
-                  <img
-                    src={d.image}
-                    alt={d.label}
-                    loading="lazy"
-                    onError={(e) => {
-                      e.currentTarget.style.visibility = 'hidden';
-                    }}
-                  />
-                  <span className={styles.demoTag}>{d.tag}</span>
-                </div>
-                <div className={styles.demoBody}>
-                  <h3>{d.label}</h3>
-                  <span>
-                    View demo <FiArrowUpRight />
-                  </span>
-                </div>
-              </TiltCard>
-            ))}
-          </div>
-        </div>
-      </section>
+      <DemoShowcase style={{ paddingTop: 0 }} />
 
       {/* ═════════════ CTA ═════════════ */}
       <section className="wp-section" style={{ paddingTop: 0 }}>
@@ -337,7 +270,7 @@ const WebService = () => {
               vision to life.
             </p>
             <div className="wp-hero-actions" style={{ justifyContent: 'center', marginTop: 10 }}>
-              <button className="wp-btn wp-btn--primary" onClick={() => navigate('/contact')}>
+              <button className="wp-btn wp-btn--primary" onClick={start}>
                 Get started today <FiArrowRight />
               </button>
               <button className="wp-btn" onClick={() => navigate('/portfolio')}>

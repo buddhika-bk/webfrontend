@@ -35,10 +35,10 @@ export const AuthProvider = ({ children }) => {
     setLoading(false);
   };
 
-  const login = async (email, password) => {
+  const login = async (email, password, portal) => {
     setError(null);
     try {
-      const response = await userAPI.login(email, password);
+      const response = await userAPI.login(email, password, portal);
       const { token, user } = response.data;
       setUserAuth(token, user);
       setUser(user);
@@ -83,6 +83,9 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  // Replace the signed-in user (e.g. after a photo upload)
+  const applyUser = (u) => { setUser(u); setUserAuth(null, u); };
+
   const updatePassword = async (currentPassword, newPassword) => {
     setError(null);
     try {
@@ -103,6 +106,7 @@ export const AuthProvider = ({ children }) => {
     register,
     logout,
     updateProfile,
+    applyUser,
     updatePassword,
     isAuthenticated: !!user,
     isAdmin: user?.userType === 'admin',

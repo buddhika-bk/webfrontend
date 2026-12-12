@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { packagesAPI } from '../../services/api';
 import './HoldWorking.css';
+import Ico from '../../../components/glass/AppIcon';
 
 export default function HoldWorking() {
   const [packages, setPackages] = useState([]);
@@ -65,7 +66,7 @@ export default function HoldWorking() {
     <div className="hw-root">
       {toast && (
         <div className={`hw-toast hw-toast--${toast.type}`}>
-          <span>{toast.type === 'success' ? '✓' : '✕'}</span>{toast.msg}
+          <span>{toast.type === 'success' ? <Ico g="✓" /> : <Ico g="✕" />}</span>{toast.msg}
         </div>
       )}
 
@@ -91,9 +92,9 @@ export default function HoldWorking() {
       {/* Stats */}
       <div className="hw-stats">
         {[
-          { label: 'On Hold',          val: counts['on-hold'],          icon: '⏸', color: '#475569', bg: '#f1f5f9' },
-          { label: 'Pending Approval', val: counts['pending-approval'], icon: '⏳', color: '#d97706', bg: '#fffbeb' },
-          { label: 'Client Review',    val: counts['client-review'],    icon: '👀', color: '#0369a1', bg: '#e0f2fe' },
+          { label: 'On Hold',          val: counts['on-hold'],          icon: <Ico g="⏸" />, color: '#475569', bg: '#f1f5f9' },
+          { label: 'Pending Approval', val: counts['pending-approval'], icon: <Ico g="⏳" />, color: '#d97706', bg: '#fffbeb' },
+          { label: 'Client Review',    val: counts['client-review'],    icon: <Ico g="👀" />, color: '#0369a1', bg: '#e0f2fe' },
         ].map((s, i) => (
           <div className="hw-stat" key={i} style={{ '--acc': s.color, '--sbg': s.bg }}>
             <div className="hw-stat-icon">{s.icon}</div>
@@ -107,7 +108,7 @@ export default function HoldWorking() {
 
       {filtered.length === 0 ? (
         <div className="hw-empty">
-          <span>⏸</span>
+          <span><Ico g="⏸" /></span>
           <h3>{filter === 'all' ? 'No on-hold projects' : `No ${filter.replace('-', ' ')} projects`}</h3>
           <p>Projects placed on hold by WebPoint will appear here.</p>
         </div>
@@ -120,7 +121,7 @@ export default function HoldWorking() {
               <div className="hw-card" key={pkg._id} style={{ animationDelay: `${i * 0.07}s` }}>
                 <div className="hw-card-head">
                   <div className="hw-card-left">
-                    <div className="hw-doc-icon">📋</div>
+                    <div className="hw-doc-icon"><Ico g="📋" /></div>
                     <div>
                       <h3 className="hw-card-title">{pkg.title}</h3>
                       {pkg.description && <p className="hw-card-desc">{pkg.description}</p>}
@@ -172,7 +173,7 @@ export default function HoldWorking() {
                       {pkg.tasks.map((t, j) => (
                         <li key={j}>
                           <span className="hw-task-dot" style={{ color: t.completed === 100 ? '#10b981' : '#0ea5e9' }}>
-                            {t.completed === 100 ? '✓' : '•'}
+                            {t.completed === 100 ? <Ico g="✓" /> : '•'}
                           </span>
                           <span className="hw-task-name">{t.name}</span>
                           <span className="hw-task-pct">{t.completed}%</span>
@@ -185,7 +186,7 @@ export default function HoldWorking() {
                 {/* Admin notes */}
                 {pkg.holdInfo?.adminNotes && (
                   <div className="hw-admin-note">
-                    <span>📌 Admin Note:</span> {pkg.holdInfo.adminNotes}
+                    <span><Ico g="📌" /> Admin Note:</span> {pkg.holdInfo.adminNotes}
                   </div>
                 )}
 
@@ -204,7 +205,7 @@ export default function HoldWorking() {
           <div className="hw-modal" onClick={e => e.stopPropagation()}>
             <div className="hw-modal-head">
               <h2>{selected.title}</h2>
-              <button onClick={() => setSelected(null)}>✕</button>
+              <button onClick={() => setSelected(null)}><Ico g="✕" /></button>
             </div>
             <div className="hw-modal-body">
               <div className="hw-ms">

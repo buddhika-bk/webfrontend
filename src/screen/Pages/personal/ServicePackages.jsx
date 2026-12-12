@@ -1,33 +1,28 @@
 import React, { useState } from 'react';
 import './ServicePackages.css';
+import Ico from '../../../components/glass/AppIcon';
 
 const packages = [
   {
-    id: 1, title: 'POS System',           icon: '🛒',
-    desc: 'Complete Point of Sale for retail & restaurants',
-    features: ['Inventory Management','Sales Tracking','Customer Management','Reports & Analytics','Multi-branch Support'],
-    price: 'LKR 25,000', duration: 'One-time setup', popular: false,
-  },
-  {
-    id: 2, title: 'Financial Tracker',    icon: '💰',
+    id: 2, title: 'Financial Tracker',    icon: <Ico g="💰" />,
     desc: 'Track your personal finances and expenses with ease',
     features: ['Expense Tracking','Budget Planning','Bill Reminders','Financial Reports','Investment Tracking'],
     price: 'LKR 5,000', duration: 'Annual', popular: false,
   },
   {
-    id: 3, title: 'Post Design',          icon: '🎨',
+    id: 3, title: 'Post Design',          icon: <Ico g="🎨" />,
     desc: 'Professional social media content design service',
     features: ['Custom Graphics','Brand Identity','Social Media Templates','20 Posts/Month','Quick Revisions'],
     price: 'LKR 15,000', duration: 'Monthly', popular: true,
   },
   {
-    id: 4, title: 'Website Development',  icon: '🌐',
+    id: 4, title: 'Website Development',  icon: <Ico g="🌐" />,
     desc: 'Modern, fully responsive website built for you',
     features: ['Custom Design','Mobile Responsive','SEO Optimized','CMS Integration','1 Year Support'],
     price: 'LKR 50,000', duration: 'One-time', popular: false,
   },
   {
-    id: 5, title: 'Software Development', icon: '💻',
+    id: 5, title: 'Software Development', icon: <Ico g="💻" />,
     desc: 'Custom software solutions tailored to your business',
     features: ['Requirement Analysis','Custom Development','Testing & QA','Deployment','6 Months Support'],
     price: 'Custom Quote', duration: 'Project based', popular: false,
@@ -65,7 +60,7 @@ const ServicePackages = () => {
 
             <ul className="sp-features">
               {pkg.features.map((f, j) => (
-                <li key={j}><span className="sp-check">✓</span>{f}</li>
+                <li key={j}><span className="sp-check"><Ico g="✓" /></span>{f}</li>
               ))}
             </ul>
 

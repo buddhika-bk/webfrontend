@@ -1,542 +1,148 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
-import styles from './PerfumeShop.module.css';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { FiArrowRight, FiChevronLeft, FiChevronRight, FiGift, FiShoppingBag } from 'react-icons/fi';
+import { DemoShell, Magnetic, Stars, Tilt, money, reduced, useDemoCart, useReveal, useScrollProgress, useToast } from './kit/demoKit';
+import PerfumeFilm from './kit/PerfumeFilm';
+import './PerfumeShop.css';
 
-// ─── Import all frame images dynamically via Vite ─────────────────────────
-// Matches every file in src/assets/frames/, e.g. ezgif-frame-001.png ...
-// ezgif-frame-051.png. Sorted numerically so frame order always matches
-// filename order regardless of how many digits are in the number.
-const frameModules = import.meta.glob('../../assets/frames/*.png', { eager: true, import: 'default' });
-const frameUrls = Object.entries(frameModules)
-  .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
-  .map(([, url]) => url);
+const DIR = '/images/demo/perfume';
+const HERO = { id: 'pf-lumiere', name: 'Lumière No. 7', price: 210, k: 'lumiere' };
+// the scroll film: `to` is where a slide ends, `at` is where the arrows and dashes land
+const SLIDES = [
+  { to: 0.17, at: 0, tone: 'black', l: ['Find your', 'signature.'], k: 'Eau de parfum · 100 ml', r: ['Saffron', 'Palissandre'], d: 'Lift the stopper. The first breath is warm saffron and rosewood, rising like smoke in a dark room.' },
+  { to: 0.4, at: 0.27, tone: 'black', l: ['Poured', 'in gold.'], k: 'Top notes', r: ['Golden', 'Saffron'], d: 'Saffron threads, bergamot and a trace of Ceylon lime, turning slowly until the whole bottle lights up.' },
+  { to: 0.6, at: 0.51, tone: 'dusk', l: ['Oud', 'saffron'], k: 'Heart', r: ['Smoked', 'Oud'], d: 'Aged oud wood and incense. Dry, deep and quiet, with cinnamon bark from the south coast.' },
+  { to: 0.8, at: 0.7, tone: 'amber', l: ['Warm', 'resin.'], k: 'Base notes', r: ['Amber', 'Dunes'], d: 'Amber, tonka and sandalwood hold the light for twelve hours, long after the day has cooled.' },
+  { to: 1, at: 0.97, tone: 'black', l: ['Made for', 'your skin.'], k: 'The full bottle', r: ['Lumière', 'No. 7'], d: 'Hand-poured in small batches, with free engraving on every full-size bottle.', buy: true },
+];
+const PAIR = [
+  { id: 'pf-soleil', name: 'Soleil d’Or', notes: 'Neroli · saffron · musk', price: 165, k: 'soleil' },
+  { id: 'pf-blanc', name: 'Blanc Royale', notes: 'White rose · lychee · cedar', price: 175, k: 'blanc' },
+];
+const CARDS = [
+  { id: 'pf-noir', name: 'Noir Absolu', notes: 'Leather · amber · tonka', price: 189, rating: 4.9, k: 'noir', c: '#8d8478' },
+  { id: 'pf-rose', name: 'Rose Nacrée', notes: 'Damask rose · pink pepper · musk', price: 179, rating: 4.8, k: 'rose', c: '#e7a58f' },
+  { id: 'pf-vert', name: 'Vert Vétiver', notes: 'Vetiver · green fig · tea leaf', price: 169, rating: 4.7, k: 'vert', c: '#bfcf94' },
+];
+const FACTS = [['48', 'rare ingredients'], ['12 h', 'on skin'], ['100%', 'vegan, cruelty-free'], ['Free', 'engraving and gift wrap']];
 
-const PerfumeShop = () => {
-  const navigate = useNavigate();
-  const heroRef = useRef(null);
-  const canvasRef = useRef(null);
-  const imagesRef = useRef([]);
-
-  const [cartCount, setCartCount] = useState(0);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [currentFrame, setCurrentFrame] = useState(0);
-  const [imagesLoaded, setImagesLoaded] = useState(false);
-  const [loadPercentage, setLoadPercentage] = useState(0);
-  const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
-  const [activeNav, setActiveNav] = useState('Home');
-  const [notification, setNotification] = useState('');
-
-  const totalFrames = frameUrls.length;
-
-  // ─── Draw a specific frame to canvas with aspect-ratio preservation ─────
-  const renderFrame = useCallback((frameIdx) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const img = imagesRef.current[frameIdx];
-    if (!img || !img.complete || img.naturalWidth === 0) return;
-
-    const dpr = window.devicePixelRatio || 1;
-    const rect = canvas.getBoundingClientRect();
-
-    if (rect.width === 0 || rect.height === 0) return;
-
-    const displayW = Math.round(rect.width * dpr);
-    const displayH = Math.round(rect.height * dpr);
-
-    if (canvas.width !== displayW || canvas.height !== displayH) {
-      canvas.width = displayW;
-      canvas.height = displayH;
-    }
-
-    // Clear fully before drawing the next frame — prevents ghosting/stuck
-    // frames showing through transparent regions of the new PNG.
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = '#0c0a08';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // Compute cover / center fit manually (object-fit does not apply to
-    // <canvas> elements, so this math is what actually does the fitting).
-    const imgRatio = img.naturalWidth / img.naturalHeight;
-    const canvasRatio = canvas.width / canvas.height;
-
-    let drawW, drawH, dx, dy;
-    if (imgRatio > canvasRatio) {
-      drawH = canvas.height;
-      drawW = canvas.height * imgRatio;
-      dx = (canvas.width - drawW) / 2;
-      dy = 0;
-    } else {
-      drawW = canvas.width;
-      drawH = canvas.width / imgRatio;
-      dx = 0;
-      dy = (canvas.height - drawH) / 2;
-    }
-
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(img, dx, dy, drawW, drawH);
-  }, []);
-
-  // ─── Preload all frame images ────────────────────────────────────────────
-  useEffect(() => {
-    let loadedCount = 0;
-    const total = frameUrls.length;
-
-    if (total === 0) {
-      // eslint-disable-next-line no-console
-      console.error(
-        'No frames found. Check that PNGs exist in src/assets/frames/ and that the glob path in PerfumeShop.jsx matches this file\'s location relative to that folder.'
-      );
-      setImagesLoaded(true);
-      return;
-    }
-
-    const loadedImages = new Array(total);
-
-    frameUrls.forEach((url, idx) => {
-      const img = new Image();
-      img.src = url;
-
-      img.onload = () => {
-        loadedCount += 1;
-        loadedImages[idx] = img;
-        const pct = Math.round((loadedCount / total) * 100);
-        setLoadPercentage(pct);
-
-        // Render frame 0 as soon as it's available so there's no blank
-        // canvas flash while the remaining frames stream in.
-        if (idx === 0) {
-          imagesRef.current[0] = img;
-          renderFrame(0);
-        }
-
-        if (loadedCount === total) {
-          imagesRef.current = loadedImages;
-          setImagesLoaded(true);
-          renderFrame(currentFrame);
-        }
-      };
-
-      img.onerror = () => {
-        loadedCount += 1;
-        // eslint-disable-next-line no-console
-        console.error(`Frame failed to load: ${url}`);
-        if (loadedCount === total) {
-          imagesRef.current = loadedImages;
-          setImagesLoaded(true);
-        }
-      };
-    });
-
-    return () => {
-      imagesRef.current = [];
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [renderFrame]);
-
-  // ─── Scroll handler for 3D scroll frame sequence ─────────────────────────
-  // `.hero` is a very tall block (500vh). Inside it, `.canvasStickyStage` is
-  // `position: sticky; top: 0; height: 100vh`, so it stays pinned to the
-  // viewport for the entire height of `.hero`. That entire scroll distance
-  // maps to the frame sequence:
-  //   1) While the hero scrolls through, the canvas stays fixed in place
-  //      and only the frame image changes (the "3D animation").
-  //   2) Once scrolled past the full height of `.hero` (all frames played),
-  //      the sticky stage releases and the page scrolls normally onward.
-  useEffect(() => {
-    let ticking = false;
-
-    const handleScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          const hero = heroRef.current;
-          if (hero && totalFrames > 0) {
-            const rect = hero.getBoundingClientRect();
-            const totalScroll = hero.scrollHeight - window.innerHeight;
-            const currentScroll = -rect.top;
-
-            let progress = 0;
-            if (totalScroll > 0) {
-              progress = currentScroll / totalScroll;
-            }
-            progress = Math.min(1, Math.max(0, progress));
-
-            setScrollProgress(progress);
-
-            // round (not floor) so progress === 1 actually reaches the
-            // last frame, and intermediate frames map evenly across the
-            // whole scroll distance instead of skewing early.
-            const frameIdx = Math.min(
-              totalFrames - 1,
-              Math.max(0, Math.round(progress * (totalFrames - 1)))
-            );
-
-            setCurrentFrame((prev) => {
-              if (prev !== frameIdx) {
-                renderFrame(frameIdx);
-              }
-              return frameIdx;
-            });
-          }
-          ticking = false;
-        });
-        ticking = true;
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleScroll, { passive: true });
-    handleScroll();
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleScroll);
-    };
-  }, [totalFrames, renderFrame]);
-
-  // ─── Re-render current frame if canvas resizes independent of scroll ────
-  useEffect(() => {
-    if (imagesLoaded) {
-      renderFrame(currentFrame);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [imagesLoaded]);
-
-  // ─── Mouse move parallax handler ──────────────────────────────────────────
-  const handleMouseMove = (e) => {
-    const { clientX, clientY } = e;
-    const cx = window.innerWidth / 2;
-    const cy = window.innerHeight / 2;
-    setMouseOffset({
-      x: (clientX - cx) / cx,
-      y: (clientY - cy) / cy
-    });
+function Story({ onAdd }) {
+  const ref = useRef(null);
+  const p = useScrollProgress(ref);
+  const pRef = useRef(0);
+  pRef.current = p;
+  const idx = SLIDES.findIndex((s) => p <= s.to + 1e-6);
+  const go = (i) => {
+    const el = ref.current; const top = el.getBoundingClientRect().top + window.scrollY;
+    const at = SLIDES[(i + SLIDES.length) % SLIDES.length].at;
+    window.scrollTo({ top: top + at * (el.offsetHeight - window.innerHeight), behavior: reduced() ? 'auto' : 'smooth' });
   };
-
-  // ─── Dynamic 3D Transform for Fullscreen Background Canvas ──────────────
-  const bgRotY = mouseOffset.x * 5;
-  const bgRotX = mouseOffset.y * -4;
-  const bgScale = 1.03 + Math.sin(scrollProgress * Math.PI) * 0.03;
-
-  const bgTransformStyle = {
-    transform: `scale(${bgScale}) rotateY(${bgRotY.toFixed(2)}deg) rotateX(${bgRotX.toFixed(2)}deg)`,
-    transformOrigin: 'center center'
-  };
-
-  // ─── Interactive actions ──────────────────────────────────────────────────
-  const handleAddToCart = (name = 'Élixir Royal Signature') => {
-    setCartCount((prev) => prev + 1);
-    setNotification(`Added "${name}" to your luxury shopping bag.`);
-    setTimeout(() => setNotification(''), 3500);
-  };
-
-  const scrollToCollections = () => {
-    const element = document.getElementById('collectionsSection');
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  // ─── Collections Data ──────────────────────────────────────────────────────
-  const collections = [
-    {
-      id: 1,
-      name: 'Noir Absolu',
-      subtitle: 'Eau De Parfum — 100ml',
-      price: '$240.00',
-      image: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=600&h=600&fit=crop'
-    },
-    {
-      id: 2,
-      name: "Soleil d'Or",
-      subtitle: 'Extrait De Parfum — 100ml',
-      price: '$280.00',
-      image: 'https://images.unsplash.com/photo-1547887537-6158d64c35b3?w=600&h=600&fit=crop'
-    },
-    {
-      id: 3,
-      name: 'Rose Royale',
-      subtitle: 'Pure Essence — 75ml',
-      price: '$210.00',
-      image: 'https://images.unsplash.com/photo-1588405748480-1cf41488c70f?w=600&h=600&fit=crop'
-    },
-    {
-      id: 4,
-      name: 'Oud Impérial',
-      subtitle: 'Private Reserve — 100ml',
-      price: '$320.00',
-      image: 'https://images.unsplash.com/photo-1523293182086-7651a899d37f?w=600&h=600&fit=crop'
-    }
-  ];
-
-  // ─── Features Data ───────────────────────────────────────────────────────
-  const features = [
-    {
-      icon: '✨',
-      title: '100% AUTHENTIC',
-      desc: 'Directly sourced from Master Grasse perfumers'
-    },
-    {
-      icon: '💎',
-      title: 'ARTISANAL BLENDS',
-      desc: 'Rare organic botanicals & natural absolutes'
-    },
-    {
-      icon: '✈️',
-      title: 'WORLDWIDE DELIVERY',
-      desc: 'Complimentary express priority courier'
-    },
-    {
-      icon: '🎁',
-      title: 'LUXURY PACKAGING',
-      desc: 'Signature embossed box with silk pouch'
-    }
-  ];
 
   return (
-    <div className={styles.container} onMouseMove={handleMouseMove}>
-      {/* ═══ Ambient Glow & Grid ═══ */}
-      <div
-        className={styles.ambientGlow}
-        style={{
-          transform: `translate(${mouseOffset.x * 25}px, ${mouseOffset.y * 25}px)`
-        }}
-      />
-      <div className={styles.ambientGrid} />
-
-      {/* ═══ Toast Notification ═══ */}
-      {notification && (
-        <div className={styles.toast}>
-          <span className={styles.toastCheck}>✓</span>
-          {notification}
-        </div>
-      )}
-
-      {/* ═══ Sticky Luxury Navigation ═══ */}
-      <header className={styles.nav}>
-        <div className={styles.brand} onClick={() => navigate('/home')}>
-          <span className={styles.brandIcon}>⚜</span>
-          <div className={styles.brandText}>
-            <span className={styles.brandName}>ÉLIXIR ROYAL</span>
-            <span className={styles.brandBy}>HAUTE PARFUMERIE PARIS</span>
+    <section className="pf-story" ref={ref} aria-label="Lumière No. 7, the film">
+      <div className={`pf-sticky pf-sticky--${SLIDES[idx].tone}`}>
+        <PerfumeFilm progressRef={pRef} />
+        {SLIDES.map((s, i) => (
+          <div key={s.k} className={`pf-slide ${i === idx ? 'is-on' : ''} ${i < idx ? 'is-past' : ''}`} aria-hidden={i !== idx}>
+            <div className="pf-l">
+              <h2>{s.l[0]}<br />{s.l[1]}</h2>
+              <a href="#pf-collection" className="pf-link">Shop the collection <FiArrowRight /></a>
+            </div>
+            <div className="pf-r">
+              <span className="pf-kicker">{s.k}</span>
+              <h3>{s.r[0]} <br />{s.r[1]}</h3>
+              <p>{s.d}</p>
+              <button type="button" className="pf-btn" onClick={() => onAdd(HERO)}>{s.buy ? <>Add to bag · {money(HERO.price)}</> : 'Shop now'}</button>
+            </div>
           </div>
+        ))}
+        <button type="button" className="pf-arrow pf-arrow--l" aria-label="Previous scene" onClick={() => go(idx - 1)}><FiChevronLeft /></button>
+        <button type="button" className="pf-arrow pf-arrow--r" aria-label="Next scene" onClick={() => go(idx + 1)}><FiChevronRight /></button>
+        <div className="pf-dashes">
+          {SLIDES.map((s, i) => <button key={s.k} type="button" aria-label={`Scene ${i + 1}: ${s.r.join(' ')}`} aria-current={i === idx} className={i === idx ? 'is-on' : ''} onClick={() => go(i)} />)}
         </div>
+        <span className={`pf-hint ${p > 0.015 ? 'is-hidden' : ''}`}>Scroll to open</span>
+      </div>
+    </section>
+  );
+}
 
-        <ul className={styles.navLinks}>
-          <li
-            className={activeNav === 'Home' ? styles.navActive : ''}
-            onClick={() => {
-              setActiveNav('Home');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-          >
-            Home
-          </li>
-          <li
-            className={activeNav === 'Collections' ? styles.navActive : ''}
-            onClick={() => {
-              setActiveNav('Collections');
-              scrollToCollections();
-            }}
-          >
-            Collections
-          </li>
-          <li
-            className={activeNav === 'Artisans' ? styles.navActive : ''}
-            onClick={() => setActiveNav('Artisans')}
-          >
-            The Atelier
-          </li>
-          <li
-            className={activeNav === 'Contact' ? styles.navActive : ''}
-            onClick={() => navigate('/contact')}
-          >
-            Concierge
-          </li>
-        </ul>
+function Perfume() {
+  const cart = useDemoCart();
+  const toast = useToast();
+  const [stuck, setStuck] = useState(false);
+  useReveal([]);
+  useEffect(() => { const on = () => setStuck(window.scrollY > 40); on(); window.addEventListener('scroll', on, { passive: true }); return () => window.removeEventListener('scroll', on); }, []);
+  const add = (pf) => {
+    cart.add({ id: pf.id, name: pf.name, price: pf.price, img: `${DIR}/card-${pf.k}.webp`, variant: pf.variant || '100 ml', meta: "L'ESSENCE" });
+    toast(`${pf.name} added to bag`, '✦');
+  };
 
-        <div className={styles.navIcons}>
-          <button className={styles.navIconBtn} onClick={() => navigate(-1)}>
-            ← Back to Store
-          </button>
-          <div className={styles.cartIcon} onClick={() => handleAddToCart('Signature Eau De Parfum')}>
-            <span>🛍️</span>
-            {cartCount > 0 && <span className={styles.cartBadge}>{cartCount}</span>}
-          </div>
-        </div>
+  return (
+    <>
+      <header className={`pf-top ${stuck ? 'is-stuck' : ''}`}>
+        <div className="pf-bar"><span>Free engraving on every full-size bottle.</span><a href="#pf-gift">See the gift set</a></div>
+        <nav className="pf-nav">
+          <Link to="/demoperfume" className="pf-logo">L’ESSENCE<small>PARFUM</small></Link>
+          <div className="pf-links"><a href="#pf-collection">Collection</a><a href="#pf-bottles">Bottles</a><a href="#pf-gift">Gifting</a><a href="#pf-atelier">Atelier</a></div>
+          <Link to="/democard" className="pf-bag" aria-label={`Bag, ${cart.count} items`}><FiShoppingBag />{cart.count > 0 && <b key={cart.count}>{cart.count}</b>}</Link>
+        </nav>
       </header>
 
-      {/* ═══ 3D Frame Scroll Hero Runway ═══ */}
-      <section ref={heroRef} className={styles.hero}>
-        <div className={styles.canvasStickyStage}>
-          {/* Fullscreen 3D Background Canvas */}
-          <div className={styles.canvasWrapper3D} style={bgTransformStyle}>
-            <canvas ref={canvasRef} className={styles.frameCanvas} />
+      <Story onAdd={add} />
+
+      <section className="pf-collection" id="pf-collection">
+        <div className="dk-wrap pf-duo">
+          <div data-rv>
+            <h2 className="pf-h">Five bottles,<br />one house.</h2>
+            <p>Composed in Grasse and finished in Colombo with Ceylon spices and oud.</p>
+            <a href="#pf-bottles" className="pf-link">Shop the collection <FiArrowRight /></a>
           </div>
-
-          {/* Minimal Edge Vignette for Crystal-Clear Visibility */}
-          <div className={styles.canvasEdgeVignette} />
-
-          {/* Centered Hero Content with Smooth Scroll Fade */}
-          <div
-            className={styles.heroContent}
-            style={{
-              opacity: Math.max(0, 1 - scrollProgress * 2.8),
-              transform: `translateY(${-scrollProgress * 60}px)`,
-              pointerEvents: scrollProgress > 0.35 ? 'none' : 'auto'
-            }}
-          >
-            <div className={styles.phaseBadge}>
-              <span className={styles.phaseDot} />
-              <span>HAUTE PARFUMERIE PARIS</span>
-            </div>
-
-            <h1 className={styles.heroTitle}>
-              <span className={styles.heroTitleGold}>SCENT OF LUXURY</span>
-            </h1>
-
-            <p className={styles.heroDesc}>
-              A transcendent masterwork of Calabrian bergamot, velvet Damask rose, and golden royal amber encased in hand-sculpted crystal.
-            </p>
-
-            <div className={styles.heroCtas}>
-              <button
-                className={styles.heroBtn}
-                onClick={() => handleAddToCart('Élixir Royal Signature')}
-              >
-                PRE-ORDER FLACON
-              </button>
-              <button className={styles.heroBtnSecondary} onClick={scrollToCollections}>
-                EXPLORE COLLECTION
-              </button>
-            </div>
-          </div>
-
-          {/* Scroll Hint */}
-          <div
-            className={styles.scrollHint}
-            style={{ opacity: scrollProgress < 0.05 ? 1 : 0 }}
-            onClick={() => {
-              window.scrollBy({ top: window.innerHeight * 0.8, behavior: 'smooth' });
-            }}
-          >
-            <div className={styles.scrollHintLine} />
-            <span className={styles.scrollHintText}>SCROLL TO ROTATE 3D FLACON</span>
-          </div>
-
-          {!imagesLoaded && (
-            <div className={styles.frameLoading}>
-              <div className={styles.loadingSpinner} />
-              <p className={styles.loadingText}>
-                Loading 3D Experience... {loadPercentage}%
-              </p>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* ═══ Features Strip ═══ */}
-      <section className={styles.features}>
-        <div className={styles.featuresGrid}>
-          {features.map((f, i) => (
-            <div key={i} className={styles.featureItem}>
-              <span className={styles.featureIcon}>{f.icon}</span>
-              <div>
-                <h3 className={styles.featureTitle}>{f.title}</h3>
-                <p className={styles.featureDesc}>{f.desc}</p>
+          {PAIR.map((b, i) => (
+            <Tilt key={b.id} max={14} scale={1} className="pf-stand" data-rv style={{ '--d': `${0.1 + i * 0.1}s` }}>
+              <div className="pf-stand-img">
+                <img src={`${DIR}/${b.k}.webp`} alt={`${b.name} perfume bottle`} width="480" height="1043" loading="lazy" />
+                <img className="pf-stand-mirror" src={`${DIR}/${b.k}.webp`} alt="" width="480" height="1043" loading="lazy" />
               </div>
-            </div>
+              <div className="pf-stand-info"><h3>{b.name}</h3><p>{b.notes}</p><button type="button" className="pf-btn pf-btn--line" onClick={() => add(b)}>Add · {money(b.price)}</button></div>
+            </Tilt>
+          ))}
+        </div>
+        <div className="dk-wrap pf-cards" id="pf-bottles">
+          {CARDS.map((b, i) => (
+            <Tilt key={b.id} max={9} className="pf-card" data-rv style={{ '--d': `${i * 0.08}s`, '--c': b.c }}>
+              <div className="pf-card-img"><img src={`${DIR}/${b.k}.webp`} alt={`${b.name} perfume bottle`} width="480" height="1043" loading="lazy" /></div>
+              <div className="pf-card-body">
+                <div><h3>{b.name}</h3><Stars value={b.rating} /></div>
+                <p>{b.notes}</p>
+                <div><b>{money(b.price)}</b><button type="button" className="pf-btn" onClick={() => add(b)}>Add to bag</button></div>
+              </div>
+            </Tilt>
           ))}
         </div>
       </section>
 
-      {/* ═══ Signature Collections ═══ */}
-      <section id="collectionsSection" className={styles.collections}>
-        <span className={styles.sectionTag}>Curated Essences</span>
-        <h2 className={styles.sectionTitle}>Signature Collection</h2>
-
-        <div className={styles.collectionsGrid}>
-          {collections.map((item) => (
-            <div key={item.id} className={styles.collectionCard}>
-              <div className={styles.cardImg}>
-                <img src={item.image} alt={item.name} loading="lazy" />
-              </div>
-              <div className={styles.cardBody}>
-                <h3 className={styles.cardTitle}>{item.name}</h3>
-                <p className={styles.cardSub}>{item.subtitle}</p>
-                <div className={styles.cardPrice}>{item.price}</div>
-                <button
-                  className={styles.exploreBtn}
-                  onClick={() => handleAddToCart(item.name)}
-                >
-                  ADD TO BAG
-                </button>
-              </div>
-            </div>
-          ))}
+      <section className="pf-gift" id="pf-gift">
+        <div className="pf-gift-set"><img src={`${DIR}/card-set-wide.webp`} alt="The five L’ESSENCE bottles on amber sand" loading="lazy" /></div>
+        <div className="dk-wrap pf-gift-in">
+          <div data-rv>
+            <span className="pf-kicker"><FiGift /> Discovery set</span>
+            <h2 className="pf-h">Can’t choose?<br />Try all five.</h2>
+            <p>Five 10 ml vials in a hand-made box, plus a {money(40)} voucher towards your full-size bottle.</p>
+            <Magnetic className="pf-btn" onClick={() => add({ id: 'pf-set', name: 'Discovery Set', price: 59, variant: '5 × 10 ml', k: 'set' })}>Get the set · {money(59)}</Magnetic>
+          </div>
         </div>
       </section>
 
-      {/* ═══ Discount / VIP Banner ═══ */}
-      <section className={styles.discountBanner}>
-        <div className={styles.discountText}>
-          <p className={styles.discountTag}>PRIVATE SALON PRIVILEGE</p>
-          <h2 className={styles.discountOffer}>ENJOY 20% OFF YOUR FIRST FLACON</h2>
-          <button
-            className={styles.discountBtn}
-            onClick={() => handleAddToCart('VIP Privilège Discovery Set')}
-          >
-            CLAIM PRIVILEGE CODE
-          </button>
-        </div>
-        <div className={styles.discountImage}>
-          <img
-            src="https://images.unsplash.com/photo-1523293182086-7651a899d37f?w=700&h=500&fit=crop&auto=format"
-            alt="Gift wrapped perfume bottles"
-            loading="lazy"
-          />
-        </div>
+      <section className="dk-wrap pf-facts" id="pf-atelier">
+        {FACTS.map(([n, l], i) => <div key={l} data-rv style={{ '--d': `${i * 0.08}s` }}><b>{n}</b><span>{l}</span></div>)}
       </section>
 
-      {/* ═══ Footer Trust Section ═══ */}
-      <footer className={styles.footerTrust}>
-        <div className={styles.trustGrid}>
-          <div className={styles.trustItem}>
-            <span className={styles.trustIcon}>🚚</span>
-            <div>
-              <h4 className={styles.trustTitle}>Free Shipping</h4>
-              <p className={styles.trustDesc}>On all orders over $150 worldwide</p>
-            </div>
-          </div>
-          <div className={styles.trustItem}>
-            <span className={styles.trustIcon}>↩</span>
-            <div>
-              <h4 className={styles.trustTitle}>Easy Returns</h4>
-              <p className={styles.trustDesc}>30 days complimentary returns</p>
-            </div>
-          </div>
-          <div className={styles.trustItem}>
-            <span className={styles.trustIcon}>🔒</span>
-            <div>
-              <h4 className={styles.trustTitle}>100% Secure</h4>
-              <p className={styles.trustDesc}>Encrypted payment processing</p>
-            </div>
-          </div>
-          <div className={styles.trustItem}>
-            <span className={styles.trustIcon}>💬</span>
-            <div>
-              <h4 className={styles.trustTitle}>Support 24/7</h4>
-              <p className={styles.trustDesc}>Fragrance concierge at your service</p>
-            </div>
-          </div>
-        </div>
-      </footer>
-    </div>
+      <footer className="pf-foot"><div className="dk-wrap"><span>© 2026 L’ESSENCE Parfums</span><span>A WebPoint.lk 3D scroll demo</span></div></footer>
+    </>
   );
-};
+}
 
-export default PerfumeShop;
+export default function PerfumeShop() {
+  return <DemoShell className="pf" label="3D scroll demo"><Perfume /></DemoShell>;
+}

@@ -33,6 +33,9 @@ import POSSystem from './screen/Pages/POSSystem';
 import MintPOS from './screen/Pages/MintPOS';
 import SalonFlow from './screen/Pages/SalonFlow';
 import RestoMaster from './screen/Pages/RestoMaster';
+import OrderCheckout from './screen/Pages/order/OrderCheckout';
+import ServiceCheckout from './screen/Pages/order/ServiceCheckout';
+import ServiceInvoice from './screen/Pages/order/ServiceInvoice';
 import WebpointOne from './screen/Pages/WebpointOne';
 import WebpointLMS from './screen/Pages/WebpointLMS';
 import DigitalSolution from './screen/Pages/DigitalSolution';
@@ -68,12 +71,23 @@ import PersonalDashboard from './screen/Pages/personal/PersonalDashboard';
 import BusinessDashboard from './screen/Pages/business/BusinessDashboard';
 
 import AdminLogin from './screen/Pages/admin/AdminLogin';
+import StaffLogin from './screen/Pages/staff/StaffLogin';
+
+// /admin/users now opens the Users tab inside the admin dashboard
+function AdminUsersRedirect() {
+  const { search } = useLocation();
+  const p = new URLSearchParams(search);
+  p.set('tab', 'users');
+  return <Navigate to={`/admin/dashboard?${p.toString()}`} replace />;
+}
 import AdminDashboard from './screen/Pages/admin/AdminDashboard';
-import AdminUsers from './screen/Pages/admin/AdminUsers';
 import AdminUserDetails from './screen/Pages/admin/AdminUserDetails';
 
 import { useAuth } from './context/AuthContext';
-import UserHeader from './components/Layout/UserHeader';
+import { GlassBackdrop } from './components/glass/Glass';
+import DashboardMotion from './components/glass/DashboardMotion';
+import './styles/dashboard-skin.css';
+import './styles/dashboard-glass.css';
 
 // QR Profile Imports
 import AddProfile from './screen/Pages/makeprofile/AddProfile';
@@ -126,13 +140,14 @@ const UserDashboardLayout = ({ children }) => {
   if (!user) return null;
 
   return (
-    <>
-      <UserHeader />
-
-      <div className="dashboard-main">
+    <div className="wp wpd">
+      <GlassBackdrop />
+      <Header />
+      <main className="dashboard-main">
         {children}
-      </div>
-    </>
+      </main>
+      <DashboardMotion />
+    </div>
   );
 };
 
@@ -163,17 +178,21 @@ const ROUTES_WITHOUT_LAYOUT = [
   '/restaurant/login',
   '/restaurant/dashboard',
 
-  // Portfolio
-  '/portfolio',
-
   // Contact Profile
   '/contact-profile',
 
   // Saloon
   '/vinusaloon',
 
-  // Demo Perfume Shop
-  '/demoperfume'
+  // Demo sites (full-screen, own nav)
+  '/demoperfume',
+  '/demoshop',
+  '/demodress',
+  '/demoshoe',
+  '/demobag',
+  '/democard',
+  '/demosaloon',
+  '/demophone'
 ];
 
 
@@ -184,7 +203,7 @@ const ROUTES_WITHOUT_LAYOUT = [
 const isRouteWithoutLayout = (pathname) => {
   return ROUTES_WITHOUT_LAYOUT.some(
     route =>
-      pathname.startsWith(route) ||
+      pathname.toLowerCase().startsWith(route) || // links like /demoBag use mixed case
       pathname.startsWith('/restaurant') ||
       pathname.startsWith('/premium')
   );
@@ -410,6 +429,22 @@ function App() {
           />
 
           <Route
+
+            path="/order"
+
+            element={<OrderCheckout />}
+
+          />
+
+          {/* Service orders: checkout (sign in or register inline) → invoice */}
+          <Route path="/service-checkout" element={<ServiceCheckout />} />
+          <Route
+            path="/invoice/:id"
+            element={<ProtectedRoute allowedTypes={['personal', 'business']}><ServiceInvoice /></ProtectedRoute>}
+          />
+
+
+          <Route
             path="/contact"
             element={<Contact />}
           />
@@ -597,6 +632,9 @@ function App() {
             element={<AdminLogin />}
           />
 
+          {/* Staff Login (separate from admin) */}
+          <Route path="/staff/login" element={<StaffLogin />} />
+
 
           {/* ───────────────────────────────────────────── */}
           {/* Admin Dashboard */}
@@ -606,7 +644,7 @@ function App() {
             path="/admin/dashboard"
             element={
               <ProtectedRoute
-                allowedTypes={['admin']}
+                allowedTypes={['admin', 'staff']}
               >
                 <UserDashboardLayout>
                   <AdminDashboard />
@@ -621,11 +659,9 @@ function App() {
             path="/admin/users"
             element={
               <ProtectedRoute
-                allowedTypes={['admin']}
+                allowedTypes={['admin', 'staff']}
               >
-                <UserDashboardLayout>
-                  <AdminUsers />
-                </UserDashboardLayout>
+                <AdminUsersRedirect />
               </ProtectedRoute>
             }
           />
@@ -636,7 +672,7 @@ function App() {
             path="/admin/users/:id"
             element={
               <ProtectedRoute
-                allowedTypes={['admin']}
+                allowedTypes={['admin', 'staff']}
               >
                 <UserDashboardLayout>
                   <AdminUserDetails />

@@ -21,6 +21,7 @@ import useMintMotion from './useMintMotion';
 import webpointLogo from '../../assets/logo.png';
 import { restoComparison, restoPackages, whatsappUrl } from './restoMasterContent';
 import s from './RestoMaster.module.css';
+import UsdHint from '../../components/UsdHint';
 
 const benefits = [
   {
@@ -120,10 +121,10 @@ export default function RestoMaster() {
               </a>
             ))}
           </nav>
-          <a className={s.navCta} href={demoUrl} target="_blank" rel="noopener noreferrer">
-            Try RestoMaster
+          <Link className={s.navCta} to="/order?product=restomaster">
+            Try RestoMaster free
             <FiArrowUpRight />
-          </a>
+          </Link>
           <button
             className={s.menuButton}
             aria-label={menu ? 'Close navigation' : 'Open navigation'}
@@ -166,10 +167,10 @@ export default function RestoMaster() {
                 suppliers and accounts — so service runs smoothly and every plate earns its place.
               </p>
               <div className={s.actions}>
-                <a className={s.primary} href={demoUrl} target="_blank" rel="noopener noreferrer">
-                  Try RestoMaster
+                <Link className={s.primary} to="/order?product=restomaster">
+                  Start 14-day free trial
                   <FiArrowUpRight />
-                </a>
+                </Link>
                 <a className={s.secondary} href="#preview">
                   Explore the workspace
                   <FiArrowRight />
@@ -316,17 +317,14 @@ export default function RestoMaster() {
                     {price.toLocaleString('en-LK')}
                     <small>/ {billing === 'monthly' ? 'month' : 'year'}</small>
                   </div>
-                  <a
+                  <UsdHint lkr={price} per={billing === 'monthly' ? 'month' : 'year'} />
+                  <Link
                     className={plan.featured ? s.primary : s.planButton}
-                    href={whatsappUrl(
-                      `Hi WebPoint.lk, I am interested in RestoMaster ${plan.name} at LKR ${price.toLocaleString('en-LK')} per ${billing === 'monthly' ? 'month' : 'year'}. Please share setup details, taxes, support terms and trial access.`
-                    )}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    to={`/order?product=restomaster&plan=${plan.name}&billing=${billing}`}
                   >
-                    Choose {plan.name}
+                    Start free trial · {plan.name}
                     <FiArrowUpRight />
-                  </a>
+                  </Link>
                   <div className={s.planFeatures}>
                     <span>PACKAGE FEATURES</span>
                     <ul>
@@ -365,7 +363,7 @@ export default function RestoMaster() {
                     {restoPackages.map((p) => (
                       <th scope="col" key={p.name}>
                         {p.name}
-                        <small className={s.colPrice}>LKR {p.price.toLocaleString('en-LK')} / month</small>
+                        <small className={s.colPrice}>LKR {p.price.toLocaleString('en-LK')} / month <UsdHint inline lkr={p.price} /></small>
                       </th>
                     ))}
                   </tr>
@@ -474,10 +472,10 @@ export default function RestoMaster() {
         <section className={s.closing}>
           <span>GREAT SERVICE STARTS IN THE KITCHEN.</span>
           <h2>Make every service run smoother.</h2>
-          <a href={demoUrl} target="_blank" rel="noopener noreferrer">
-            Let’s get started
+          <Link to="/order?product=restomaster">
+            Start your free trial
             <FiArrowUpRight />
-          </a>
+          </Link>
         </section>
       </main>
 

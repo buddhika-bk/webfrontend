@@ -1,105 +1,60 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { IoMailOutline, IoMailOpenOutline } from 'react-icons/io5';
 import { userAPI } from '../../services/api';
-import '../auth/Login.css';
-import './ForgotPassword.css';
+import AuthShell, { Field, SubmitButton, AuthAlert, AuthSwitch } from './AuthShell';
+
+const BRAND = {
+  eyebrow: 'Account recovery',
+  title: <>Let's get you <em>back in</em></>,
+  text: "We'll email you a secure link to reset your password.",
+  points: ['Secure password reset link', 'Link expires in 1 hour for safety', "Check your spam folder if it doesn't arrive"],
+};
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState(null);
+  const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setMessage(null);
+    setError('');
     try {
       await userAPI.forgotPassword(email);
       setSubmitted(true);
-    } catch (error) {
-      setMessage({ type: 'error', text: error.response?.data?.message || 'Failed to send reset email' });
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to send reset email');
     } finally {
       setLoading(false);
     }
   };
 
+  if (submitted) {
+    return (
+      <AuthShell brand={BRAND}>
+        <div className="wpa-success">
+          <span className="wpa-tile" style={{ '--tile': '#0a84ff' }}><IoMailOpenOutline /></span>
+          <h2>Check your inbox</h2>
+          <p>We sent a reset link to <strong>{email}</strong>.<br />Follow the link in the email to set a new password.</p>
+          <Link to="/login" className="wpa-submit">Back to sign in</Link>
+        </div>
+      </AuthShell>
+    );
+  }
+
   return (
-    <div className="auth-page">
-      <div className="auth-split">
-        <div className="auth-panel-left">
-          <div className="auth-brand">
-            <div className="auth-brand-icon">🔒</div>
-            <h2>Account Recovery</h2>
-            <p>We'll help you get back into your account safely</p>
-          </div>
-          <div className="auth-features">
-            <div className="auth-feature-item">
-              <span className="feature-check">✓</span>
-              <span>Secure password reset link</span>
-            </div>
-            <div className="auth-feature-item">
-              <span className="feature-check">✓</span>
-              <span>Link expires in 1 hour for safety</span>
-            </div>
-            <div className="auth-feature-item">
-              <span className="feature-check">✓</span>
-              <span>Check spam if email doesn't arrive</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="auth-panel-right">
-          <div className="auth-form-box">
-            {submitted ? (
-              <div className="auth-success-box">
-                <span className="auth-success-icon">📬</span>
-                <h2>Check Your Inbox</h2>
-                <p>We sent a reset link to</p>
-                <strong>{email}</strong>
-                <p style={{marginTop: '12px', color: '#64748b', fontSize: '0.9rem'}}>
-                  Follow the link in the email to reset your password. Check your spam folder if you don't see it.
-                </p>
-                <Link to="/login" className="auth-back-link">Back to Login</Link>
-              </div>
-            ) : (
-              <>
-                <div className="auth-form-header">
-                  <h1>Forgot Password?</h1>
-                  <p>Enter your email and we'll send you a reset link</p>
-                </div>
-
-                <form onSubmit={handleSubmit} className="auth-form">
-                  <div className="auth-field">
-                    <label>Email Address</label>
-                    <div className="auth-input-wrap">
-                      <span className="auth-input-icon">✉</span>
-                      <input
-                        type="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        required
-                        placeholder="you@example.com"
-                      />
-                    </div>
-                  </div>
-
-                  {message && <div className="auth-error">{message.text}</div>}
-
-                  <button type="submit" className="auth-submit-btn" disabled={loading}>
-                    {loading ? <span className="auth-spinner"></span> : 'Send Reset Link'}
-                  </button>
-
-                  <p className="auth-switch">
-                    Remembered it? <Link to="/login">Back to Login</Link>
-                  </p>
-                </form>
-              </>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
+    <AuthShell brand={BRAND} badge="Forgot password" title="Reset your password" subtitle="Enter your email and we'll send you a reset link.">
+      <form onSubmit={handleSubmit} className="wpa-form">
+        <Field label="Email address" icon={<IoMailOutline />}>
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="you@example.com" autoComplete="email" />
+        </Field>
+        <AuthAlert>{error}</AuthAlert>
+        <SubmitButton loading={loading}>Send reset link</SubmitButton>
+        <AuthSwitch text="Remembered it?" to="/login" link="Back to sign in" />
+      </form>
+    </AuthShell>
   );
 };
 

@@ -1,254 +1,136 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import './DemoShoeStyle.css';
+import { useRef, useState } from 'react';
+import ProductPage from './kit/ProductPage';
+import { Counter, Tilt, img } from './kit/demoKit';
+import './DemoShoe.css';
 
+const ANGLES = ['1542291026-7eec264c27ff', '1606107557195-0e29a4b5b4aa', '1600185365483-26d7a4cc7519', '1605348532760-6753d2c43329', '1549298916-b41d501d3772'];
+// colourways recolour the hero shot live (hue shift), like a configurator
+const VARIANTS = [
+  { name: 'Ember Red', hex: '#ef4444', hue: 0, img: ANGLES[0] },
+  { name: 'Volt Lime', hex: '#a3e635', hue: 95, img: ANGLES[0] },
+  { name: 'Hyper Cobalt', hex: '#3b82f6', hue: 215, img: ANGLES[0] },
+  { name: 'Ultra Violet', hex: '#a855f7', hue: 270, img: ANGLES[0] },
+  { name: 'Solar Orange', hex: '#f97316', hue: 25, img: ANGLES[0] },
+];
+const HOTSPOTS = [
+  { x: 30, y: 38, t: 'Aero-knit upper', d: 'Engineered mesh, 30% lighter, breathes in Colombo heat.' },
+  { x: 62, y: 70, t: 'Carbon spring plate', d: 'Full-length plate returns 87% of energy every stride.' },
+  { x: 78, y: 52, t: 'Pulse foam heel', d: 'Supercritical foam, 42 mm stack, soft landings.' },
+];
 
-const DemoShoe = () => {
-  const [selectedSize, setSelectedSize] = useState('8');
-  const [selectedColor, setSelectedColor] = useState('black');
-  const [quantity, setQuantity] = useState(1);
-  const [activeImage, setActiveImage] = useState(0);
-  const navigate = useNavigate();
+const PRODUCT = {
+  id: 'shoe-aero',
+  name: 'Aero X1 Carbon Runner',
+  price: 179, was: 219, rating: 4.9, reviews: 3412, sold: '5.4k sold',
+  img: ANGLES[0],
+  badges: ['New season', 'Carbon plate'],
+  blurb: 'Our fastest shoe yet. A full-length carbon spring plate, supercritical foam and an aero-knit upper engineered for tempo runs, race day and everything in between.',
+  variants: VARIANTS,
+  sizes: ['UK 6', 'UK 6.5', 'UK 7', 'UK 7.5', 'UK 8', 'UK 8.5', 'UK 9', 'UK 9.5', 'UK 10', 'UK 11'],
+  soldOut: ['UK 6.5', 'UK 11'],
+  stock: 'Selling fast — 23 people viewing this now',
+  details: [
+    ['Tech specs', 'Weight 198 g (UK 8) · Drop 8 mm · Stack 42 / 34 mm · Carbon-fibre plate · Supercritical PEBA foam.'],
+    ['Fit', 'True to size with a snug, race-day lockdown. Wide feet: go half a size up.'],
+    ['Care', 'Hand wash with mild soap, air dry away from direct sun. Do not machine dry.'],
+    ['Delivery & returns', 'Free next-day delivery in Colombo, 48h island-wide. Try on at home — 30-day free returns.'],
+  ],
+  reviewsList: [
+    ['Dinuka S.', 5, 'Took 4 minutes off my half-marathon PB. The bounce from the plate is unreal.', 'Ember Red · UK 9'],
+    ['Ishara M.', 5, 'Lightest shoe I have owned. Breathes well even on humid Galle Face runs.', 'Volt Lime · UK 7'],
+    ['Kasun J.', 4, 'Fast and fun. Runs a little narrow, half size up was perfect.', 'Cobalt · UK 10'],
+  ],
+};
+const RELATED = [
+  { name: 'Pulse Trail Runner', price: 149, img: '1606107557195-0e29a4b5b4aa' },
+  { name: 'Aero Knit Daily', price: 119, img: '1549298916-b41d501d3772' },
+  { name: 'Court Classic 84', price: 99, img: '1600185365483-26d7a4cc7519' },
+  { name: 'Milano Shoulder Bag', price: 189, img: '1584917865442-de89df76afd3', to: '/demobag' },
+];
 
-  const product = {
-    code: "SNO5.1.K",
-    name: "Nike Mens Shoe",
-    type: "(Plus Size)",
-    model: "NKM020",
-    price: "Rs 8,999.00 LKR",
-    originalPrice: "Rs 7,499.00 LKR",
-    description: "No shortcuts-just the perfect fusion of innovation and style. This Nike essential brings iconic DNA to your everyday rotation with lightweight comfort, clean lines, and just the right amount of attitude. Engineered for movement and built to last, it's got the grip to keep you grounded and the cushioning to keep you going. Whether you're chasing goals or just the weekend, this is your go-to for stepping up and standing out.",
-    installment: "3 X Rs 2,999.66",
-    cashback: "4.5% Cashback with",
-    kokko: "or 3 X Rs 2,999.66 with KOKKO",
-    features: [
-      "Lightweight comfort technology",
-      "Enhanced cushioning system",
-      "Durable rubber outsole",
-      "Breathable mesh upper",
-      "Iconic Nike styling"
-    ],
-    sizes: ['6', '7', '8', '9', '10', '11', '12'],
-    colors: [
-      { name: 'black', value: '#2D3748' },
-      { name: 'white', value: '#FFFFFF' },
-      { name: 'red', value: '#E53E3E' },
-      { name: 'blue', value: '#3182CE' }
-    ],
-    images: [
-      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&h=600&fit=crop",
-      "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=600&h=600&fit=crop",
-      "https://images.unsplash.com/photo-1605348532760-6753d2c43329?w=600&h=600&fit=crop",
-      "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=600&h=600&fit=crop"
-    ]
+function Stage({ variant }) {
+  const [angle, setAngle] = useState(0);
+  const [spot, setSpot] = useState(null);
+  const drag = useRef(null);
+  const hue = variant?.hue ?? 0;
+
+  const down = (e) => { drag.current = { x: e.clientX, a: angle }; e.currentTarget.setPointerCapture?.(e.pointerId); };
+  const move = (e) => {
+    if (!drag.current) return;
+    const steps = Math.round((e.clientX - drag.current.x) / 70);
+    setAngle(((drag.current.a - steps) % ANGLES.length + ANGLES.length) % ANGLES.length);
   };
-
-  const relatedProducts = [
-    {
-      id: 1,
-      name: "Nike Air Max",
-      price: "Rs 12,999.00 LKR",
-      image: "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=300&h=300&fit=crop"
-    },
-    {
-      id: 2,
-      name: "Nike Running Shoe",
-      price: "Rs 9,499.00 LKR",
-      image: "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=300&h=300&fit=crop"
-    },
-    {
-      id: 3,
-      name: "Nike Basketball",
-      price: "Rs 11,299.00 LKR",
-      image: "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=300&h=300&fit=crop"
-    }
-  ];
-
-  const handleAddToCart = () => {
-    navigate('/democard');
-  };
-
-  const handleBuyNow = () => {
-    alert(`Proceeding to checkout: ${product.name}`);
-  };
+  const up = () => { drag.current = null; };
 
   return (
-    <div className="demo-shoe-container">
-      {/* Breadcrumb */}
-      <nav className="breadcrumb">
-        <button onClick={() => navigate(-1)} className="back-btn">
-          ← Back to Products
-        </button>
-        <span>Home / Shoes / Men / {product.name}</span>
-      </nav>
-
-      {/* Main Product Section */}
-      <div className="product-main">
-        {/* Product Images */}
-        <div className="product-gallery">
-          <div className="main-image">
-            <img src={product.images[activeImage]} alt={product.name} />
-            <div className="product-badge">NEW</div>
-          </div>
-          <div className="image-thumbnails">
-            {product.images.map((image, index) => (
-              <div
-                key={index}
-                className={`thumbnail ${activeImage === index ? 'active' : ''}`}
-                onClick={() => setActiveImage(index)}
-              >
-                <img src={image} alt={`${product.name} view ${index + 1}`} />
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Product Info */}
-        <div className="product-info">
-          <div className="product-code">{product.code}</div>
-          <h1 className="product-title">{product.name}</h1>
-          <div className="product-type">{product.type}</div>
-          <div className="product-model">{product.model}</div>
-
-          {/* Pricing */}
-          <div className="pricing-section">
-            <div className="current-price">{product.price}</div>
-            <div className="original-price">{product.originalPrice}</div>
-            <div className="installment-plan">
-              <div className="installment">{product.installment}</div>
-              <div className="cashback">{product.cashback}</div>
-              <div className="kokko">{product.kokko}</div>
-            </div>
-          </div>
-
-          {/* Color Selection */}
-          <div className="selection-section">
-            <h3>Color: <span className="selected-color">{selectedColor}</span></h3>
-            <div className="color-options">
-              {product.colors.map((color, index) => (
-                <div
-                  key={index}
-                  className={`color-option ${selectedColor === color.name ? 'active' : ''}`}
-                  onClick={() => setSelectedColor(color.name)}
-                >
-                  <div
-                    className="color-swatch"
-                    style={{ backgroundColor: color.value }}
-                  ></div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Size Selection */}
-          <div className="selection-section">
-            <h3>Size</h3>
-            <div className="size-options">
-              {product.sizes.map((size) => (
-                <div
-                  key={size}
-                  className={`size-option ${selectedSize === size ? 'active' : ''}`}
-                  onClick={() => setSelectedSize(size)}
-                >
-                  {size}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Quantity */}
-          <div className="quantity-section">
-            <h3>Quantity</h3>
-            <div className="quantity-selector">
-              <button
-                onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                className="quantity-btn"
-              >
-                -
-              </button>
-              <span className="quantity-display">{quantity}</span>
-              <button
-                onClick={() => setQuantity(quantity + 1)}
-                className="quantity-btn"
-              >
-                +
-              </button>
-            </div>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="action-buttons">
-            <div>
-            <button className="add-to-cart-btn1" onClick={handleAddToCart}>
-              Add to Cart
-            </button></div>
-            <div>
-            <button className="buy-now-btn" onClick={handleBuyNow}>
-              Buy Now
-            </button>
-            </div>
-          </div>
-
-              
-        </div>
-      </div>
-
-      {/* Product Description */}
-      <div className="product-description-section">
-        <h2>Product Description</h2>
-        <p className="description-text">{product.description}</p>
-      </div>
-
-      {/* Features */}
-          <div className="features-section">
-            <h3>Product Features</h3>
-            <ul className="features-list">
-              {product.features.map((feature, index) => (
-                <li key={index}>{feature}</li>
-              ))}
-            </ul>
-          </div>
-
-      {/* Related Products */}
-      <div className="related-products-section">
-        <h2>You Might Also Like</h2>
-        <div className="related-products-grid">
-          {relatedProducts.map((product) => (
-            <div key={product.id} className="related-product-card">
-              <img src={product.image} alt={product.name} />
-              <h3>{product.name}</h3>
-              <div className="price">{product.price}</div>
-              <button className="quick-view-btn">Quick View</button>
-            </div>
+    <div className="so-gal">
+      <div className="so-stage" style={{ '--glow': variant?.hex || '#f97316' }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+        <div className="so-grid" />
+        <div className="so-word" aria-hidden="true">AERO</div>
+        <div className="so-ring" /><div className="so-ring so-ring--2" />
+        <Tilt max={10} scale={1} className="so-shoe-wrap">
+          {ANGLES.map((a, i) => (
+            <img key={a} src={img(a, 1000, 1000)} alt={i === angle ? `${PRODUCT.name}, view ${i + 1}` : ''} draggable="false" className={`so-shoe ${i === angle ? 'is-on' : ''}`} style={{ filter: `hue-rotate(${i === 0 ? hue : 0}deg) saturate(${i === 0 && hue ? 1.25 : 1}) drop-shadow(0 50px 40px rgba(0,0,0,.55))` }} />
           ))}
+          {angle === 0 && HOTSPOTS.map((h, i) => (
+            <button key={h.t} type="button" className={`so-spot ${spot === i ? 'is-open' : ''}`} style={{ left: `${h.x}%`, top: `${h.y}%` }} onClick={(e) => { e.stopPropagation(); setSpot(spot === i ? null : i); }} onPointerDown={(e) => e.stopPropagation()} aria-label={h.t}>
+              <span className="so-spot-dot">+</span>
+              <span className="so-spot-card"><b>{h.t}</b>{h.d}</span>
+            </button>
+          ))}
+        </Tilt>
+        <div className="so-shadow" />
+        <div className="so-hud">
+          <span>VIEW {String(angle + 1).padStart(2, '0')}/{String(ANGLES.length).padStart(2, '0')}</span>
+          <span className="so-drag">⟵ drag to rotate ⟶</span>
+          <span>{variant?.name?.toUpperCase()}</span>
         </div>
       </div>
-
-      {/* Additional Info */}
-      <div className="additional-info">
-        <div className="info-card">
-          <div className="icon">🚚</div>
-          <h3>Free Shipping</h3>
-          <p>Free delivery for orders above Rs 5,000</p>
-        </div>
-        <div className="info-card">
-          <div className="icon">↩️</div>
-          <h3>30-Day Returns</h3>
-          <p>Easy returns within 30 days</p>
-        </div>
-        <div className="info-card">
-          <div className="icon">🔒</div>
-          <h3>Secure Payment</h3>
-          <p>Your payment information is safe</p>
-        </div>
-        <div className="info-card">
-          <div className="icon">📞</div>
-          <h3>Support</h3>
-          <p>24/7 customer support</p>
-        </div>
+      <div className="so-angles">
+        {ANGLES.map((a, i) => (
+          <button key={a} type="button" className={`so-angle ${i === angle ? 'is-on' : ''}`} onClick={() => setAngle(i)} aria-label={`View ${i + 1}`}>
+            <img src={img(a, 200, 200)} alt="" />
+          </button>
+        ))}
       </div>
     </div>
   );
-};
+}
 
-export default DemoShoe;
+const Tech = (
+  <section className="dk-section so-tech">
+    <div className="dk-wrap">
+      <div className="dk-head"><div data-rv><span className="dk-eyebrow">Performance lab</span><h2 className="dk-h2">Engineered for <span className="dk-grad">speed</span>.</h2></div><p className="dk-lead" data-rv>Tested over 12,000 km by our run club in Colombo’s heat and humidity.</p></div>
+      <div className="so-stats">
+        {[[198, 'g', 'Weight (UK 8)'], [87, '%', 'Energy return'], [42, 'mm', 'Heel stack'], [4.2, '%', 'Running economy gain']].map(([n, u, l], i) => (
+          <Tilt key={l} max={10} className="so-stat" data-rv style={{ '--d': `${i * 0.08}s` }}>
+            <b><Counter to={n} decimals={n % 1 ? 1 : 0} /><small>{u}</small></b><span>{l}</span>
+            <i style={{ '--w': `${[62, 87, 78, 54][i]}%` }} />
+          </Tilt>
+        ))}
+      </div>
+      <div className="so-layers" data-rv="zoom">
+        {['Aero-knit upper', 'Pulse foam midsole', 'Carbon spring plate', 'Grip-flex outsole'].map((l, i) => (
+          <div key={l} className="so-layer" style={{ '--i': i }}><span>{String(i + 1).padStart(2, '0')}</span>{l}</div>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+export default function DemoShoe() {
+  return (
+    <ProductPage
+      theme="dark"
+      className="so"
+      label="Product page demo · Shoes"
+      brand={{ name: 'AERO', mark: 'A', home: '/demoshop', links: [['Running', '/demoshoe'], ['Training', '/demoshoe'], ['Lifestyle', '/demoshop'], ['Bags', '/demobag']] }}
+      crumbs={['Home', 'Men', 'Running', 'Carbon racers']}
+      product={PRODUCT}
+      related={RELATED}
+      sizeNote="Size guide"
+      gallery={({ variant }) => <Stage variant={variant} />}
+      extra={Tech}
+    />
+  );
+}

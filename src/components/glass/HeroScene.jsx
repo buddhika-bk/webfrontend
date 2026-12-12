@@ -1,8 +1,9 @@
 import React, { useEffect, useRef } from 'react';
+import { createEarth } from './heroEarth';
 
 /**
  * Home hero 3D centrepiece.
- * A glass core with an orange energy heart, tilted orbit rings with travelling
+ * A spinning night-time Earth with city lights, tilted orbit rings with travelling
  * light dots, and a carousel of real WebPoint product screens orbiting it.
  * - pointer: camera parallax + ring tilt, hovered screen lifts toward you
  * - click a screen: onSelect(key)
@@ -22,7 +23,6 @@ export default function HeroScene({ screens, onSelect, onFront, className }) {
 
     (async () => {
       const THREE = await import('three');
-      const { RoomEnvironment } = await import('three/examples/jsm/environments/RoomEnvironment.js');
       if (disposed) return;
 
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -38,47 +38,17 @@ export default function HeroScene({ screens, onSelect, onFront, className }) {
       host.appendChild(renderer.domElement);
 
       const scene = new THREE.Scene();
-      const pmrem = new THREE.PMREMGenerator(renderer);
-      const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-      scene.environment = env;
 
       const camera = new THREE.PerspectiveCamera(small ? 48 : 40, w / h, 0.1, 100);
       const camBase = new THREE.Vector3(0, 1.1, small ? 9.2 : 11);
       camera.position.copy(camBase);
 
-      scene.add(new THREE.AmbientLight(0x9db8ff, 0.6));
-      const keyBlue = new THREE.PointLight(0x3b82f6, 80, 30);
-      keyBlue.position.set(-5, 3, 5);
-      const keyOrange = new THREE.PointLight(0xff7a1a, 70, 30);
-      keyOrange.position.set(5, -2, 4);
-      scene.add(keyBlue, keyOrange);
-
       const world = new THREE.Group();
       scene.add(world);
 
-      // ── glass core ──────────────────────────────────────
-      const core = new THREE.Mesh(
-        new THREE.IcosahedronGeometry(1.25, 1),
-        new THREE.MeshPhysicalMaterial({
-          color: 0xbcd4ff,
-          roughness: 0.05,
-          metalness: 0,
-          transmission: 1,
-          thickness: 1.6,
-          ior: 1.5,
-          iridescence: 0.6,
-          clearcoat: 1,
-          envMapIntensity: 1.4,
-          flatShading: true,
-        })
-      );
-      world.add(core);
-
-      const heart = new THREE.Mesh(
-        new THREE.IcosahedronGeometry(0.55, 0),
-        new THREE.MeshBasicMaterial({ color: 0xff7a1a, wireframe: true, transparent: true, opacity: 0.9 })
-      );
-      world.add(heart);
+      // ── Earth at night ──────────────────────────────────
+      const earth = createEarth(THREE, { radius: 1.25, small });
+      world.add(earth.group);
 
       const glowTex = (() => {
         const c = document.createElement('canvas');
@@ -102,8 +72,6 @@ export default function HeroScene({ screens, onSelect, onFront, className }) {
         s.scale.setScalar(scale);
         return s;
       };
-      const heartGlow = sprite(0xff7a1a, 3.2, 0.55);
-      world.add(heartGlow);
       const coreGlow = sprite(0x3b82f6, 7, 0.28);
       world.add(coreGlow);
 
@@ -248,7 +216,7 @@ export default function HeroScene({ screens, onSelect, onFront, className }) {
         return holder;
       });
 
-      // light links from the core to every tile, with a pulse travelling outward
+      // light links from the Earth to every tile, with a pulse travelling outward
       const links = panels.map((p, i) => {
         const geo = new THREE.BufferGeometry();
         geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
@@ -372,13 +340,7 @@ export default function HeroScene({ screens, onSelect, onFront, className }) {
         world.rotation.x = pointer.y * 0.12;
         world.rotation.z = -pointer.x * 0.05;
 
-        core.rotation.y = t * 0.25;
-        core.rotation.x = t * 0.12;
-        heart.rotation.y = -t * 0.8;
-        heart.rotation.z = t * 0.5;
-        const pulse = 1 + Math.sin(t * 2.2) * 0.08;
-        heart.scale.setScalar(pulse);
-        heartGlow.material.opacity = 0.45 + Math.sin(t * 2.2) * 0.12;
+        earth.update(t);
 
         rings.forEach(({ g, dot, dot2, d }, i) => {
           const a = t * d.speed + i * 2;
@@ -441,8 +403,6 @@ export default function HeroScene({ screens, onSelect, onFront, className }) {
         }
 
         stars.rotation.y = t * 0.01 + pointer.x * 0.05;
-        keyBlue.position.x = -5 + pointer.x * 2;
-        keyOrange.position.y = -2 - pointer.y * 2;
 
         renderer.render(scene, camera);
       };
@@ -460,6 +420,9 @@ export default function HeroScene({ screens, onSelect, onFront, className }) {
       host.style.cursor = 'grab';
       if (reduced) render();
       else loop();
+      earth.load().then(() => {
+        if (reduced && !disposed) render();
+      });
       requestAnimationFrame(() => host.classList.add('is-ready'));
 
       cleanup = () => {
@@ -479,8 +442,7 @@ export default function HeroScene({ screens, onSelect, onFront, className }) {
           }
         });
         glowTex.dispose();
-        env.dispose();
-        pmrem.dispose();
+        earth.dispose();
         renderer.dispose();
         renderer.domElement.remove();
       };

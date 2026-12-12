@@ -1,143 +1,63 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { IoMailOutline } from 'react-icons/io5';
 import { useAuth } from '../../../context/AuthContext';
-import styles from './Auth.module.css';
+import AuthShell, { Field, PasswordField, SubmitButton, AuthAlert, AuthSwitch } from './AuthShell';
+
+const HOME = { personal: '/personal/dashboard', business: '/business/dashboard', admin: '/admin/dashboard', staff: '/admin/dashboard' };
 
 const Login = () => {
   const navigate = useNavigate();
   const { login, error } = useAuth();
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const next = new URLSearchParams(window.location.search).get('next');
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
+  const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     const result = await login(formData.email, formData.password);
-    if (result.success) {
-      const userType = result.user.userType;
-      if (userType === 'personal') navigate('/personal/dashboard');
-      else if (userType === 'business') navigate('/business/dashboard');
-      else if (userType === 'admin') navigate('/admin/dashboard');
-    }
     setLoading(false);
+    if (!result.success) return;
+    // Came from a "Start your project" / "Choose plan" button: go straight to the dashboard's Services tab
+    const t = result.user.userType;
+    if (next === 'services' && (t === 'personal' || t === 'business')) navigate(`/${t}/dashboard?tab=service-packages`);
+    else navigate(HOME[t] || '/home');
   };
 
   return (
-    <div className={styles.authPage}>
-      {/* Navigation Bar - Matching Home Page */}
-      
+    <AuthShell
+      brand={{
+        eyebrow: 'Customer portal',
+        title: <>Welcome back to <em>WebPoint</em></>,
+        text: 'Sign in to manage your systems, free trials, renewals and projects — all from one dashboard.',
+        points: ['Track trials, renewals and plan upgrades', 'Message our team and follow project progress', 'Secure access for personal & business accounts'],
+      }}
+      badge="Welcome back"
+      title="Sign in to your account"
+      subtitle="Enter your email and password to continue."
+    >
+      <form onSubmit={handleSubmit} className="wpa-form">
+        <Field label="Email address" icon={<IoMailOutline />}>
+          <input type="email" name="email" value={formData.email} onChange={handleChange} required placeholder="you@example.com" autoComplete="email" />
+        </Field>
 
-      <div className={styles.authSplit}>
-        {/* Left Panel - Branding */}
-        <div className={styles.authPanelLeft}>
-          <div className={styles.authBrand}>
-            <div className={styles.authBrandIcon}>◆</div>
-            <h2>WebPoint Lanka (PVT) Ltd</h2>
-            <p>The smart way to manage your business online</p>
-          </div>
-          <div className={styles.authFeatures}>
-            <div className={styles.authFeatureItem}>
-              <span className={styles.featureCheck}>✓</span>
-              <span>Manage personal & business accounts</span>
-            </div>
-            <div className={styles.authFeatureItem}>
-              <span className={styles.featureCheck}>✓</span>
-              <span>Digital solutions for your brand</span>
-            </div>
-            <div className={styles.authFeatureItem}>
-              <span className={styles.featureCheck}>✓</span>
-              <span>Secure & fast access anytime</span>
-            </div>
-          </div>
-          <div className={styles.authTrustBadges}>
-            <span>⚡ 24/7 Support</span>
-            <span>🔒 Secure Login</span>
-            <span>⭐ 100% Satisfaction</span>
-          </div>
-        </div>
+        <PasswordField
+          label="Password" name="password" value={formData.password} onChange={handleChange}
+          placeholder="Enter your password" autoComplete="current-password"
+          aside={<Link to="/forgot-password">Forgot password?</Link>}
+        />
 
-        {/* Right Panel - Form */}
-        <div className={styles.authPanelRight}>
-          <div className={styles.authFormBox}>
-            <div className={styles.authFormHeader}>
-              <div className={styles.authBadge}>
-                <span>✦ Welcome Back</span>
-              </div>
-              <h1>Sign In to Your Account</h1>
-              <p>Enter your credentials to continue</p>
-            </div>
+        <AuthAlert>{error}</AuthAlert>
 
-            <form onSubmit={handleSubmit} className={styles.authForm}>
-              <div className={styles.authField}>
-                <label>Email Address</label>
-                <div className={styles.authInputWrap}>
-                  <span className={styles.authInputIcon}>✉</span>
-                  <input
-                    type="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    required
-                    placeholder="you@example.com"
-                  />
-                </div>
-              </div>
+        <SubmitButton loading={loading}>Sign in</SubmitButton>
 
-              <div className={styles.authField}>
-                <div className={styles.authLabelRow}>
-                  <label>Password</label>
-                  <Link to="/forgot-password" className={styles.authForgot}>Forgot password?</Link>
-                </div>
-                <div className={styles.authInputWrap}>
-                  <span className={styles.authInputIcon}>🔒</span>
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    name="password"
-                    value={formData.password}
-                    onChange={handleChange}
-                    required
-                    placeholder="Enter your password"
-                  />
-                  <button
-                    type="button"
-                    className={styles.authTogglePw}
-                    onClick={() => setShowPassword(!showPassword)}
-                  >
-                    {showPassword ? '🙈' : '👁'}
-                  </button>
-                </div>
-              </div>
-
-              {error && <div className={styles.authError}>{error}</div>}
-
-              <button type="submit" className={styles.authSubmitBtn} disabled={loading}>
-                {loading ? <span className={styles.authSpinner}></span> : 'Sign In'}
-              </button>
-
-              <div className={styles.authDivider}><span>or</span></div>
-
-              <p className={styles.authSwitch}>
-                Don't have an account? <Link to="/register">Create one free</Link>
-              </p>
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
+        <div className="wpa-divider">New to WebPoint?</div>
+        <AuthSwitch text="Don't have an account?" to={next === 'services' ? '/register?next=services' : '/register'} link="Create one free" />
+      </form>
+    </AuthShell>
   );
 };
 

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import './BusinessResetPassword.css';
+import Ico from '../../../components/glass/AppIcon';
 
 const BusinessResetPassword = () => {
   const { updatePassword } = useAuth();
@@ -50,14 +51,14 @@ const BusinessResetPassword = () => {
     <div className="brp-field">
       <label>{label}</label>
       <div className="brp-input-wrap">
-        <span className="brp-input-icon">🔒</span>
+        <span className="brp-input-icon"><Ico g="🔒" /></span>
         <input
           type={showPw[pwKey] ? 'text' : 'password'}
           name={name} value={value} onChange={handleChange}
           required placeholder="••••••••"
         />
         <button type="button" className="brp-eye" onClick={() => toggle(pwKey)}>
-          {showPw[pwKey] ? '🙈' : '👁'}
+          {showPw[pwKey] ? <Ico g="🙈" /> : <Ico g="👁" />}
         </button>
       </div>
     </div>
@@ -67,7 +68,7 @@ const BusinessResetPassword = () => {
     <div className="brp-root">
       <div className="brp-card">
         <div className="brp-card-head">
-          <div className="brp-head-icon">⚿</div>
+          <div className="brp-head-icon"><Ico g="⚿" /></div>
           <div>
             <h2 className="brp-head-title">Change Password</h2>
             <p className="brp-head-sub">Keep your business account secure</p>
@@ -76,7 +77,7 @@ const BusinessResetPassword = () => {
 
         {message && (
           <div className={`brp-alert brp-alert--${message.type}`}>
-            <span>{message.type === 'success' ? '✓' : '✕'}</span>
+            <span>{message.type === 'success' ? <Ico g="✓" /> : <Ico g="✕" />}</span>
             {message.text}
           </div>
         )}
@@ -115,11 +116,11 @@ const BusinessResetPassword = () => {
           </div>
 
           <div className="brp-security-box">
-            <span className="brp-security-icon">🔐</span>
+            <span className="brp-security-icon"><Ico g="🔐" /></span>
             <div className="brp-security-tips">
               <p className="brp-security-title">Security Tips</p>
               {['Never share your password', 'Use a unique password for each account', 'Change password regularly'].map((t, i) => (
-                <p key={i} className="brp-security-tip">✓ {t}</p>
+                <p key={i} className="brp-security-tip"><Ico g="✓" /> {t}</p>
               ))}
             </div>
           </div>

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import './EditProfile.css';
+import Ico from '../../../components/glass/AppIcon';
 
 const EditProfile = () => {
   const { user, updateProfile } = useAuth();
@@ -75,7 +76,7 @@ const EditProfile = () => {
     <div className="ep-root">
       {message && (
         <div className={`ep-alert ep-alert--${message.type}`}>
-          <span className="ep-alert-icon">{message.type === 'success' ? '✓' : '✕'}</span>
+          <span className="ep-alert-icon">{message.type === 'success' ? <Ico g="✓" /> : <Ico g="✕" />}</span>
           {message.text}
         </div>
       )}
@@ -84,7 +85,7 @@ const EditProfile = () => {
         {/* Personal */}
         <div className="ep-section">
           <div className="ep-section-head">
-            <span className="ep-section-icon">👤</span>
+            <span className="ep-section-icon"><Ico g="👤" /></span>
             <div>
               <h3 className="ep-section-title">Personal Information</h3>
               <p className="ep-section-sub">Your name and contact details</p>
@@ -120,7 +121,7 @@ const EditProfile = () => {
         {/* Address */}
         <div className="ep-section">
           <div className="ep-section-head">
-            <span className="ep-section-icon">📍</span>
+            <span className="ep-section-icon"><Ico g="📍" /></span>
             <div>
               <h3 className="ep-section-title">Address</h3>
               <p className="ep-section-sub">Your location information</p>
@@ -163,7 +164,7 @@ const EditProfile = () => {
         {/* Preferences */}
         <div className="ep-section">
           <div className="ep-section-head">
-            <span className="ep-section-icon">⚙️</span>
+            <span className="ep-section-icon"><Ico g="⚙️" /></span>
             <div>
               <h3 className="ep-section-title">Preferences</h3>
               <p className="ep-section-sub">Language, timezone & notifications</p>
@@ -226,7 +227,7 @@ const EditProfile = () => {
           <button type="submit" className="ep-save-btn" disabled={loading}>
             {loading
               ? <><span className="ep-spinner" /> Saving…</>
-              : <><span>✓</span> Save Changes</>}
+              : <><span><Ico g="✓" /></span> Save Changes</>}
           </button>
         </div>
       </form>

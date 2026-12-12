@@ -16,6 +16,7 @@ import {
   FiZap,
 } from 'react-icons/fi';
 import { GlassBackdrop, GlassOrbs, SectionHead, TiltCard } from '../../components/glass/Glass';
+import useStartProject from '../../components/useStartProject';
 import { useReveal } from '../../components/glass/motion';
 import styles from './DigitalSolution.module.css';
 
@@ -62,6 +63,7 @@ const workItems = [
 
 const DigitalSolution = () => {
   const navigate = useNavigate();
+  const start = useStartProject();
   const [lightbox, setLightbox] = useState(null);
   useReveal();
 
@@ -107,7 +109,7 @@ const DigitalSolution = () => {
                 move your brand forward.
               </p>
               <div className="wp-hero-actions" data-reveal style={{ '--delay': '0.24s' }}>
-                <button className="wp-btn wp-btn--primary" onClick={() => navigate('/contact')}>
+                <button className="wp-btn wp-btn--primary" onClick={start}>
                   Start your digital journey <FiArrowRight />
                 </button>
                 <button

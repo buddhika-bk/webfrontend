@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { packagesAPI } from '../../services/api';
 import './BusinessMyPackages.css';
+import Ico from '../../../components/glass/AppIcon';
 
 const STATUS_MAP = {
   active:       { label: 'Active',       color: '#10b981', bg: '#ecfdf5' },
@@ -11,7 +12,7 @@ const STATUS_MAP = {
   cancelled:    { label: 'Cancelled',    color: '#64748b', bg: '#f1f5f9' },
 };
 
-const CAT_ICONS = { pos:'🛒', website:'🌐', software:'💻', marketing:'📱', financial:'💰', design:'🎨', cloud:'☁️', consulting:'🎯', other:'📦' };
+const CAT_ICONS = { pos:<Ico g="🛒" />, website:<Ico g="🌐" />, software:<Ico g="💻" />, marketing:<Ico g="📱" />, financial:<Ico g="💰" />, design:<Ico g="🎨" />, cloud:<Ico g="☁️" />, consulting:<Ico g="🎯" />, other:<Ico g="📦" /> };
 
 export default function BusinessMyPackages() {
   const [packages,  setPackages]  = useState([]);
@@ -56,7 +57,7 @@ export default function BusinessMyPackages() {
     <div className="bmp-root">
       {toast && (
         <div className={`bmp-toast bmp-toast--${toast.type}`}>
-          <span>{toast.type === 'success' ? '✓' : '✕'}</span>{toast.msg}
+          <span>{toast.type === 'success' ? <Ico g="✓" /> : <Ico g="✕" />}</span>{toast.msg}
         </div>
       )}
 
@@ -70,10 +71,10 @@ export default function BusinessMyPackages() {
       {/* Stats */}
       <div className="bmp-stats">
         {[
-          { icon: '📦', label: 'Active Packages', val: totals.active,   color: '#10b981', bg: '#ecfdf5' },
-          { icon: '🔄', label: 'In Progress',      val: totals.inProgress, color: '#0ea5e9', bg: '#e0f2fe' },
-          { icon: '⏳', label: 'Pending',           val: totals.pending, color: '#f59e0b', bg: '#fffbeb' },
-          { icon: '💰', label: 'Total Investment',  val: `LKR ${totals.investment.toLocaleString()}`, color: '#8b5cf6', bg: '#f5f3ff' },
+          { icon: <Ico g="📦" />, label: 'Active Packages', val: totals.active,   color: '#10b981', bg: '#ecfdf5' },
+          { icon: <Ico g="🔄" />, label: 'In Progress',      val: totals.inProgress, color: '#0ea5e9', bg: '#e0f2fe' },
+          { icon: <Ico g="⏳" />, label: 'Pending',           val: totals.pending, color: '#f59e0b', bg: '#fffbeb' },
+          { icon: <Ico g="💰" />, label: 'Total Investment',  val: `LKR ${totals.investment.toLocaleString()}`, color: '#8b5cf6', bg: '#f5f3ff' },
         ].map((s, i) => (
           <div className="bmp-stat" key={i} style={{ '--acc': s.color, '--sbg': s.bg }}>
             <div className="bmp-stat-icon">{s.icon}</div>
@@ -87,7 +88,7 @@ export default function BusinessMyPackages() {
 
       {packages.length === 0 ? (
         <div className="bmp-empty">
-          <span>📦</span>
+          <span><Ico g="📦" /></span>
           <h3>No packages yet</h3>
           <p>Contact WebPoint to subscribe to a business service package.</p>
         </div>
@@ -99,7 +100,7 @@ export default function BusinessMyPackages() {
             return (
               <div className="bmp-card" key={pkg._id}>
                 <div className="bmp-card-head">
-                  <div className="bmp-cat-icon">{CAT_ICONS[pkg.category] || '📦'}</div>
+                  <div className="bmp-cat-icon">{CAT_ICONS[pkg.category] || <Ico g="📦" />}</div>
                   <div className="bmp-card-info">
                     <h3 className="bmp-card-name">{pkg.title}</h3>
                     <span className="bmp-status-badge" style={{ color: s.color, background: s.bg }}>{s.label}</span>
@@ -150,7 +151,7 @@ export default function BusinessMyPackages() {
                     <h4>Key Features:</h4>
                     <ul>
                       {pkg.features.slice(0, 4).map((f, i) => (
-                        <li key={i}><span>✓</span>{f}</li>
+                        <li key={i}><span><Ico g="✓" /></span>{f}</li>
                       ))}
                       {pkg.features.length > 4 && (
                         <li className="bmp-more">+{pkg.features.length - 4} more features</li>
@@ -176,10 +177,10 @@ export default function BusinessMyPackages() {
           <div className="bmp-modal" onClick={e => e.stopPropagation()}>
             <div className="bmp-modal-head">
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <span style={{ fontSize: '1.5rem' }}>{CAT_ICONS[selected.category] || '📦'}</span>
+                <span style={{ fontSize: '1.5rem' }}>{CAT_ICONS[selected.category] || <Ico g="📦" />}</span>
                 <h2>{selected.title}</h2>
               </div>
-              <button onClick={() => setSelected(null)}>✕</button>
+              <button onClick={() => setSelected(null)}><Ico g="✕" /></button>
             </div>
             <div className="bmp-modal-body">
               {/* Info */}
@@ -216,7 +217,7 @@ export default function BusinessMyPackages() {
                   <h3>All Features</h3>
                   <ul className="bmp-features-full">
                     {selected.features.map((f, i) => (
-                      <li key={i}><span>✓</span>{f}</li>
+                      <li key={i}><span><Ico g="✓" /></span>{f}</li>
                     ))}
                   </ul>
                 </div>
@@ -228,7 +229,7 @@ export default function BusinessMyPackages() {
                   <h3>Admin Updates</h3>
                   {selected.progressNotes.slice(-5).map((n, i) => (
                     <div className="bmp-note" key={i}>
-                      <span>✓</span>
+                      <span><Ico g="✓" /></span>
                       <div><p>{n.note}</p><small>{new Date(n.updatedAt).toLocaleDateString()}</small></div>
                     </div>
                   ))}
@@ -238,9 +239,9 @@ export default function BusinessMyPackages() {
               <div className="bmp-ms">
                 <h3>Support Information</h3>
                 <div className="bmp-support-box">
-                  <p>📞 Priority Support: 24/7 dedicated support line</p>
-                  <p>📧 Email Support: support@webpoint.lk</p>
-                  <p>💬 Live Chat: Available during business hours</p>
+                  <p><Ico g="📞" /> Priority Support: 24/7 dedicated support line</p>
+                  <p><Ico g="📧" /> Email Support: support@webpoint.lk</p>
+                  <p><Ico g="💬" /> Live Chat: Available during business hours</p>
                 </div>
               </div>
             </div>

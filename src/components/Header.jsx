@@ -14,6 +14,7 @@ import {
   FiX,
 } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
+import UserAvatar from './glass/UserAvatar';
 import './Header.css';
 
 const NAV = [
@@ -105,7 +106,7 @@ function Header() {
   const handleDashboard = () => {
     if (user?.userType === 'personal') navigate('/personal/dashboard');
     else if (user?.userType === 'business') navigate('/business/dashboard');
-    else if (user?.userType === 'admin') navigate('/admin/dashboard');
+    else if (user?.userType === 'admin' || user?.userType === 'staff') navigate('/admin/dashboard');
     setSheet(false);
   };
 
@@ -118,11 +119,12 @@ function Header() {
     if (user?.userType === 'business') {
       return user?.businessDetails?.companyName || user?.email || 'Business';
     }
+    if (user?.userType === 'staff') return user?.staffDetails?.fullName || user?.email || 'Staff';
     return user?.email || 'Admin';
   };
 
   const typeLabel =
-    user?.userType === 'personal' ? 'Personal' : user?.userType === 'business' ? 'Business' : 'Admin';
+    user?.userType === 'personal' ? 'Personal' : user?.userType === 'business' ? 'Business' : user?.userType === 'staff' ? 'Team' : 'Admin';
   const initial = getDisplayName().charAt(0).toUpperCase();
 
   return (
@@ -167,7 +169,7 @@ function Header() {
             ) : (
               <>
                 <button className="wph-user" onClick={handleDashboard} title="Go to dashboard">
-                  <span className="wph-avatar">{initial}</span>
+                  <UserAvatar user={user} className="wph-avatar" fallback={initial} />
                   <span className="wph-user-info">
                     <strong>{getDisplayName()}</strong>
                     <small>{typeLabel}</small>
@@ -248,7 +250,7 @@ function Header() {
 
         {isAuthenticated && (
           <button className="wph-sheet-user" onClick={handleDashboard}>
-            <span className="wph-avatar">{initial}</span>
+            <UserAvatar user={user} className="wph-avatar" fallback={initial} />
             <span>
               <strong>{getDisplayName()}</strong>
               <small>{typeLabel} · Open dashboard</small>
