@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { API_BASE_URL } from '../../services/api';
 import './AddProfile.css';
 import { FaStore, FaPhone, FaEnvelope, FaGlobe, FaMapMarkerAlt, FaImage, FaInfoCircle, FaBriefcase } from 'react-icons/fa';
 import { FiFacebook, FiInstagram, FiTwitter, FiLinkedin } from 'react-icons/fi';
@@ -96,7 +97,7 @@ const AddProfile = () => {
     setLoading(true);
 
     try {
-      const response = await axios.post('http://localhost:3000/api/qrprofiles', formData);
+      const response = await axios.post(`${API_BASE_URL}/qrprofiles`, formData);
       
       if (response.data.success) {
         // Navigate to view profile page with the new profile data

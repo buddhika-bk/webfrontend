@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { API_BASE_URL } from '../../services/api';
 import './AllProfile.css';
 import { FaStore, FaEye, FaTrash, FaEdit, FaQrcode, FaSearch, FaFilter } from 'react-icons/fa';
 
@@ -18,7 +19,7 @@ const AllProfile = () => {
   const fetchProfiles = async () => {
     try {
       setLoading(true);
-      const response = await axios.get('http://localhost:3000/api/qrprofiles');
+      const response = await axios.get(`${API_BASE_URL}/qrprofiles`);
       if (response.data.success) {
         setProfiles(response.data.data);
       }
@@ -34,7 +35,7 @@ const AllProfile = () => {
     if (!window.confirm('Are you sure you want to delete this profile?')) return;
     
     try {
-      await axios.delete(`http://localhost:3000/api/qrprofiles/${id}`);
+      await axios.delete(`${API_BASE_URL}/qrprofiles/${id}`);
       setProfiles(profiles.filter(profile => profile._id !== id));
       alert('Profile deleted successfully');
     } catch (error) {
@@ -53,7 +54,7 @@ const AllProfile = () => {
 
   const handleDownloadQR = async (id) => {
     try {
-      const response = await axios.get(`http://localhost:3000/api/qrprofiles/${id}/download`);
+      const response = await axios.get(`${API_BASE_URL}/qrprofiles/${id}/download`);
       if (response.data.success) {
         // Create a download link
         const link = document.createElement('a');

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
+import { API_BASE_URL } from '../../services/api';
 import './ViewProfile.css';
 import { 
   FaStore, FaPhone, FaEnvelope, FaGlobe, FaMapMarkerAlt, 
@@ -44,7 +45,7 @@ const ViewProfile = () => {
   const fetchProfile = async () => {
     try {
       setLoading(true);
-      const response = await axios.get(`http://localhost:3000/api/qrprofiles/${id}`);
+      const response = await axios.get(`${API_BASE_URL}/qrprofiles/${id}`);
       if (response.data.success) {
         setProfile(response.data.data);
       }
@@ -69,7 +70,7 @@ const ViewProfile = () => {
 
   const handleDownloadQR = async () => {
     try {
-      const response = await axios.get(`http://localhost:3000/api/qrprofiles/${id}/download`);
+      const response = await axios.get(`${API_BASE_URL}/qrprofiles/${id}/download`);
       if (response.data.success) {
         const link = document.createElement('a');
         link.href = response.data.qrCodeData;
