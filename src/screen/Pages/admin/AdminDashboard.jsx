@@ -60,9 +60,14 @@ export default function AdminDashboard() {
   const [access, setAccess] = useState(null);
   const can = (p) => !!access && (access.isAdmin || access.permissions.includes(p));
   useEffect(() => {
-    staffAPI.me()
-      .then((r) => setAccess(r.data))
-      .catch(() => setAccess({ isAdmin: user?.userType === 'admin', permissions: [], role: null }));
+    // An admin can change a role at any time, so signed-in staff re-check theirs while they work
+    const check = (first) => staffAPI.me()
+      .then((r) => setAccess((cur) => (cur && JSON.stringify(cur) === JSON.stringify(r.data) ? cur : r.data)))
+      .catch(() => { if (first) setAccess({ isAdmin: user?.userType === 'admin', permissions: [], role: null }); });
+    check(true);
+    if (user?.userType === 'admin') return undefined;
+    const t = setInterval(check, 30000, false);
+    return () => clearInterval(t);
   }, []);
   useEffect(() => { if (access) fetchAll(); }, [access]);
 
@@ -418,7 +423,7 @@ function AdminPackages({ pkgs, onRefresh, canManage = true, can = () => true, is
 
   const showToast = (msg, type='success') => { setToast({msg,type}); setTimeout(()=>setToast(null),3500); };
   const seeClient = can('projects.client');
-  const projManage = !!selPkg && (isAdmin || (can('packages.manage') && selPkg.myProjectRole === 'pm'));
+  const projManage = !!selPkg && (isAdmin || (can('packages.manage') && selPkg.canLead));
 
   useEffect(() => {
     if (!canManage) return; // customer list is only needed to create packages
@@ -613,7 +618,7 @@ function AdminPackages({ pkgs, onRefresh, canManage = true, can = () => true, is
 
               {/* Invoices card */}
               {can('invoices.view') && (
-                <ProjectInvoices pkg={selPkg} canManage={isAdmin || (can('invoices.manage') && selPkg.myProjectRole === 'pm')}
+                <ProjectInvoices pkg={selPkg} canManage={isAdmin || (can('invoices.manage') && selPkg.canLead)}
                   onAdd={() => setModal('invoice')} onChanged={reloadPkg} toast={showToast} />
               )}
 
@@ -621,7 +626,7 @@ function AdminPackages({ pkgs, onRefresh, canManage = true, can = () => true, is
               {can('agreements.view') && <div className="adm-detail-card">
                 <div className="adm-dc-head">
                   <h3>Agreements</h3>
-                  {can('agreements.manage') && <button className="adm-dc-btn" onClick={()=>setModal('agreement')}>Add Agreement</button>}
+                  {can('agreements.manage') && selPkg.canLead && <button className="adm-dc-btn" onClick={()=>setModal('agreement')}>Add Agreement</button>}
                 </div>
                 {selPkg.agreements?.length===0 && <p className="adm-dc-empty">No agreements yet</p>}
                 {selPkg.agreements?.map((ag,i)=>(
@@ -655,7 +660,7 @@ function AdminPackages({ pkgs, onRefresh, canManage = true, can = () => true, is
                 key={selPkg._id}
                 pkg={selPkg}
                 isAdmin={isAdmin}
-                canManage={isAdmin || (can('members.manage') && selPkg.myProjectRole === 'pm')}
+                canManage={isAdmin || (can('members.manage') && selPkg.canLead)}
                 onMembers={(members) => { setSelPkg((p) => ({ ...p, members })); onRefresh(); }}
                 toast={showToast}
               />

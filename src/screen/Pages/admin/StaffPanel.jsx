@@ -1,9 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   IoPeopleOutline, IoPersonAddOutline, IoKeyOutline, IoShieldCheckmarkOutline, IoClose, IoMailOutline, IoCallOutline,
   IoBriefcaseOutline, IoPersonOutline, IoRefresh, IoTrashOutline, IoAdd, IoLockClosed, IoCheckmark, IoSparklesOutline,
-  IoEyeOutline, IoEyeOffOutline, IoSaveOutline, IoArrowUndoOutline, IoSearchOutline, IoEllipsisHorizontal,
+  IoEyeOutline, IoEyeOffOutline, IoCreateOutline, IoSaveOutline, IoArrowUndoOutline, IoSearchOutline, IoEllipsisHorizontal,
 } from 'react-icons/io5';
 import { staffAPI } from '../../services/api';
 import { fmtDate } from '../orders/orderStatus';
@@ -265,57 +265,159 @@ function TeamTab({ roles, catalog, staff, setStaff, reload, flash }) {
   );
 }
 
-/* ───────────── Roles & access matrix ───────────── */
+/* ───────────── Roles & access ───────────── */
+const same = (a = [], b = []) => [...a].sort().join() === [...b].sort().join();
+const groupBy = (catalog) => Object.entries(catalog.reduce((g, p) => { (g[p.group] = g[p.group] || []).push(p); return g; }, {}));
+
+// Turning a permission on also turns on what it needs; turning it off also turns off what depends on it.
+// The server sends each permission's "needs" and applies the same rule when saving.
+const togglePerm = (list, key, catalog) => {
+  const cur = new Set(list);
+  if (cur.has(key)) {
+    const drop = (k) => { cur.delete(k); catalog.filter((p) => cur.has(p.key) && p.needs?.includes(k)).forEach((p) => drop(p.key)); };
+    drop(key);
+  } else {
+    const add = (k) => { cur.add(k); (catalog.find((p) => p.key === k)?.needs || []).forEach((n) => { if (!cur.has(n)) add(n); }); };
+    add(key);
+  }
+  return [...cur];
+};
+
+/* Create a role, or change everything about an existing one */
+function RoleForm({ role, roles, catalog, startPerms, onClose, onSaved }) {
+  const editing = !!role;
+  const [f, setF] = useState(() => ({
+    name: role?.name || '', description: role?.description || '', color: role?.color || COLORS[roles.length % COLORS.length],
+    permissions: [...(startPerms || role?.permissions || [])],
+  }));
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [confirmDel, setConfirmDel] = useState(false);
+  const set = (k, v) => { setErr(''); setF((x) => ({ ...x, [k]: v })); };
+  const all = f.permissions.length === catalog.length;
+
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true); setErr('');
+    try {
+      const r = editing ? await staffAPI.updateRole(role.key, f) : await staffAPI.createRole(f);
+      onSaved(r.data.role, editing ? 'updated' : 'created');
+    } catch (ex) { setErr(ex.response?.data?.message || 'Could not save the role.'); setBusy(false); }
+  };
+  const remove = async () => {
+    setBusy(true); setErr('');
+    try { await staffAPI.deleteRole(role.key); onSaved(role, 'deleted'); }
+    catch (ex) { setErr(ex.response?.data?.message || 'Could not delete the role.'); setBusy(false); setConfirmDel(false); }
+  };
+
+  return createPortal(
+    <div className="au-portal" onClick={onClose}>
+      <form className="au-drawer sf-drawer sf-role-form" style={{ '--rc': f.color }} onClick={(e) => e.stopPropagation()} onSubmit={submit} role="dialog" aria-label={editing ? `Edit role ${role.name}` : 'New role'}>
+        <header className="sf-drawer-head">
+          <span className="au-tile" style={{ '--tile': f.color }}>{f.name.trim().charAt(0).toUpperCase() || <IoShieldCheckmarkOutline />}</span>
+          <div>
+            <h3>{editing ? `Edit ${role.name}` : 'New role'}</h3>
+            <p>{editing ? `${role.members} member${role.members === 1 ? '' : 's'} in this role` : 'Name it and choose what it can do. You can change this at any time.'}</p>
+          </div>
+          <button type="button" className="au-icon-btn" onClick={onClose} aria-label="Close"><IoClose /></button>
+        </header>
+
+        <div className="sf-block">
+          <Field label="Role name" icon={<IoShieldCheckmarkOutline />}><input value={f.name} onChange={(e) => set('name', e.target.value)} required maxLength={40} placeholder="e.g. QA Tester, Sales, Accountant" autoFocus={!editing} /></Field>
+          <Field label="Description"><input value={f.description} onChange={(e) => set('description', e.target.value)} maxLength={200} placeholder="What this role does" /></Field>
+          <div className="sf-field"><span>Colour</span>
+            <div className="sf-colors">{COLORS.map((c) => <button type="button" key={c} aria-label={`Colour ${c}`} aria-pressed={f.color === c} className={f.color === c ? 'is-on' : ''} style={{ background: c }} onClick={() => set('color', c)} />)}</div>
+          </div>
+          {!editing && (
+            <label className="sf-field"><span>Start from</span>
+              <select className="au-select" defaultValue="" onChange={(e) => set('permissions', [...(roles.find((r) => r.key === e.target.value)?.permissions || [])])}>
+                <option value="">No access</option>
+                {roles.map((r) => <option key={r.key} value={r.key}>Same as {r.name}</option>)}
+              </select>
+            </label>
+          )}
+        </div>
+
+        <div className="sf-block">
+          <div className="sf-access-head">
+            <h4>Access <em>{f.permissions.length} of {catalog.length}</em></h4>
+            <button type="button" className="ord-btn" onClick={() => set('permissions', all ? [] : catalog.map((p) => p.key))}>{all ? 'Turn all off' : 'Turn all on'}</button>
+          </div>
+          {groupBy(catalog).map(([g, perms]) => (
+            <fieldset className="sf-perm-group" key={g}>
+              <legend>{g}</legend>
+              {perms.map((p) => (
+                <div className="sf-perm-row" key={p.key}>
+                  <span>{p.label}{p.sensitive && <Sensitive />}</span>
+                  <Switch on={f.permissions.includes(p.key)} onChange={() => set('permissions', togglePerm(f.permissions, p.key, catalog))} label={p.label} />
+                </div>
+              ))}
+            </fieldset>
+          ))}
+        </div>
+
+        {err && <div className="sf-err" role="alert">{err}</div>}
+
+        <footer className="au-drawer-foot sf-role-foot">
+          <button type="submit" className="ord-btn ord-btn--primary" disabled={busy}>{busy ? 'Saving…' : editing ? <><IoSaveOutline /> Save role</> : <><IoAdd /> Create role</>}</button>
+          {editing && !role.builtIn && (confirmDel ? (
+            <div className="au-confirm">
+              <span>Delete the role {role.name}? This cannot be undone.</span>
+              <div>
+                <button type="button" className="ord-btn" onClick={() => setConfirmDel(false)}>Keep</button>
+                <button type="button" className="ord-btn ord-btn--danger" disabled={busy} onClick={remove}>Delete</button>
+              </div>
+            </div>
+          ) : <button type="button" className="ord-btn au-del" onClick={() => setConfirmDel(true)}><IoTrashOutline /> Delete role</button>)}
+        </footer>
+      </form>
+    </div>,
+    document.body,
+  );
+}
+
+function Sensitive() {
+  return <em className="sf-sensitive" title="Customer, money or approval access. Give it only to people who need it.">Sensitive</em>;
+}
+
 function RolesTab({ roles, catalog, reload, flash }) {
   const [draft, setDraft] = useState({});
   const [saving, setSaving] = useState(false);
-  const [newRole, setNewRole] = useState(null);
-  const [confirmDel, setConfirmDel] = useState('');
+  const [form, setForm] = useState(null); // 'new' | role
+  const savedRef = useRef({});
 
-  useEffect(() => { setDraft(Object.fromEntries(roles.map((r) => [r.key, [...r.permissions]]))); }, [roles]);
-  const changed = roles.filter((r) => [...(draft[r.key] || [])].sort().join() !== [...r.permissions].sort().join());
-  const groups = catalog.reduce((g, p) => { (g[p.group] = g[p.group] || []).push(p); return g; }, {});
+  // After a reload keep access changes that are not saved yet
+  useEffect(() => {
+    const before = savedRef.current;
+    savedRef.current = Object.fromEntries(roles.map((r) => [r.key, r.permissions]));
+    setDraft((d) => Object.fromEntries(roles.map((r) => [r.key, d[r.key] && before[r.key] && !same(d[r.key], before[r.key]) ? d[r.key] : [...r.permissions]])));
+  }, [roles]);
 
-  // Mirrors the backend rules: manage/reply needs view; invoices & agreements need package access
-  const toggle = (role, perm) => setDraft((d) => {
-    if (role !== 'project-manager' && catalog.find((p) => p.key === perm)?.fixed) return d;
-    const cur = new Set(d[role] || []);
-    const [area, action] = perm.split('.');
-    if (cur.has(perm)) {
-      cur.delete(perm);
-      if (action === 'view') [...cur].filter((p) => p.startsWith(`${area}.`)).forEach((p) => cur.delete(p));
-      if (perm === 'packages.view') [...cur].filter((p) => /^(invoices|agreements)\./.test(p)).forEach((p) => cur.delete(p));
-    } else {
-      cur.add(perm);
-      if (action !== 'view' && catalog.some((p) => p.key === `${area}.view`)) cur.add(`${area}.view`);
-      if (area === 'invoices' || area === 'agreements') cur.add('packages.view');
-    }
-    return { ...d, [role]: [...cur] };
-  });
+  const permsOf = (r) => draft[r.key] || r.permissions;
+  const changed = roles.filter((r) => !same(permsOf(r), r.permissions));
+  const toggle = (r, perm) => setDraft((d) => ({ ...d, [r.key]: togglePerm(d[r.key] || r.permissions, perm, catalog) }));
 
   const save = async () => {
     setSaving(true);
-    try {
-      await Promise.all(changed.map((r) => staffAPI.updateRole(r.key, { permissions: draft[r.key] })));
-      flash(`Access updated for ${changed.map((r) => r.name).join(', ')}. Staff see the change within 30 seconds.`);
-      await reload(true);
-    } catch (e) { flash(e.response?.data?.message || 'Could not save.', false); }
+    const results = await Promise.allSettled(changed.map((r) => staffAPI.updateRole(r.key, { permissions: draft[r.key] })));
+    const failed = changed.filter((r, i) => results[i].status === 'rejected');
+    if (failed.length) flash(`Could not save ${failed.map((r) => r.name).join(', ')}: ${results.find((x) => x.status === 'rejected').reason.response?.data?.message || 'please try again'}`, false);
+    else flash(`Access updated for ${changed.map((r) => r.name).join(', ')}.`);
+    await reload(true);
     setSaving(false);
   };
 
-  const createRole = async (e) => {
-    e.preventDefault();
-    try {
-      const base = roles.find((r) => r.key === newRole.copy);
-      await staffAPI.createRole({ name: newRole.name, description: newRole.description, color: newRole.color, permissions: base ? base.permissions.filter((k) => !catalog.find((p) => p.key === k)?.fixed) : [] });
-      setNewRole(null);
-      flash(`Role “${newRole.name}” created — set its access below.`);
-      await reload(true);
-    } catch (ex) { flash(ex.response?.data?.message || 'Could not create the role.', false); }
-  };
-
-  const delRole = async (r) => {
-    try { await staffAPI.deleteRole(r.key); setConfirmDel(''); flash(`Role “${r.name}” deleted.`); await reload(true); } catch (ex) { flash(ex.response?.data?.message || 'Could not delete.', false); setConfirmDel(''); }
+  const onSaved = async (role, what) => {
+    setForm(null);
+    flash({ created: `Role “${role.name}” created. You can now give it to staff.`, updated: `Role “${role.name}” saved.`, deleted: `Role “${role.name}” deleted.` }[what]);
+    setDraft((d) => { const n = { ...d }; delete n[role.key]; return n; });
+    await reload(true);
   };
 
   return (
@@ -325,41 +427,19 @@ function RolesTab({ roles, catalog, reload, flash }) {
           <article key={r.key} className="sf-role-card" style={{ '--rc': r.color }}>
             <header>
               <span className="au-tile" style={{ '--tile': r.color }}>{r.name.charAt(0)}</span>
-              <div><h4>{r.name}</h4><span>{r.members} member{r.members === 1 ? '' : 's'} · {(draft[r.key] || r.permissions).length} of {catalog.length} permissions</span></div>
-              {!r.builtIn && (confirmDel === r.key
-                ? <span className="sf-mini-confirm"><button type="button" onClick={() => setConfirmDel('')}>Keep</button><button type="button" className="is-danger" onClick={() => delRole(r)}>Delete</button></span>
-                : <button type="button" className="au-icon-btn" aria-label={`Delete ${r.name}`} onClick={() => setConfirmDel(r.key)}><IoTrashOutline /></button>)}
+              <div><h4>{r.name}</h4><span>{r.members} member{r.members === 1 ? '' : 's'} · {permsOf(r).length} of {catalog.length} permissions</span></div>
+              <button type="button" className="au-icon-btn" aria-label={`Edit ${r.name}`} title="Edit role" onClick={() => setForm(r)}><IoCreateOutline /></button>
             </header>
             <p>{r.description || 'Custom role.'}</p>
-            <div className="sf-meter"><i style={{ width: `${((draft[r.key] || r.permissions).length / catalog.length) * 100}%` }} /></div>
+            <div className="sf-meter"><i style={{ width: `${(permsOf(r).length / (catalog.length || 1)) * 100}%` }} /></div>
           </article>
         ))}
-        <button type="button" className="sf-role-card sf-role-card--new" onClick={() => setNewRole({ name: '', description: '', color: COLORS[roles.length % COLORS.length], copy: '' })}>
+        <button type="button" className="sf-role-card sf-role-card--new" onClick={() => setForm('new')}>
           <span className="au-tile" style={{ '--tile': '#8e8e93' }}><IoAdd /></span>
           <b>New role</b>
           <span>e.g. QA Tester, Sales, Support</span>
         </button>
       </div>
-
-      {newRole && (
-        <form className="sf-new-role" onSubmit={createRole}>
-          <Field label="Role name" icon={<IoShieldCheckmarkOutline />}><input value={newRole.name} onChange={(e) => setNewRole((x) => ({ ...x, name: e.target.value }))} required maxLength={40} placeholder="QA Tester" /></Field>
-          <Field label="Description"><input value={newRole.description} onChange={(e) => setNewRole((x) => ({ ...x, description: e.target.value }))} maxLength={200} placeholder="What this role does" /></Field>
-          <label className="sf-field"><span>Start from</span>
-            <select className="au-select" value={newRole.copy} onChange={(e) => setNewRole((x) => ({ ...x, copy: e.target.value }))}>
-              <option value="">No access</option>
-              {roles.map((r) => <option key={r.key} value={r.key}>Same as {r.name}</option>)}
-            </select>
-          </label>
-          <div className="sf-field"><span>Colour</span>
-            <div className="sf-colors">{COLORS.map((c) => <button type="button" key={c} aria-label={c} className={newRole.color === c ? 'is-on' : ''} style={{ background: c }} onClick={() => setNewRole((x) => ({ ...x, color: c }))} />)}</div>
-          </div>
-          <div className="sf-new-actions">
-            <button type="button" className="ord-btn" onClick={() => setNewRole(null)}>Cancel</button>
-            <button type="submit" className="ord-btn ord-btn--primary"><IoAdd /> Create role</button>
-          </div>
-        </form>
-      )}
 
       <div className="au-table-wrap">
         <table className="au-table sf-matrix">
@@ -371,21 +451,18 @@ function RolesTab({ roles, catalog, reload, flash }) {
             </tr>
           </thead>
           <tbody>
-            {Object.entries(groups).map(([g, perms]) => (
+            {groupBy(catalog).map(([g, perms]) => (
               <React.Fragment key={g}>
                 <tr className="sf-group"><td colSpan={roles.length + 2}>{g}</td></tr>
                 {perms.map((p) => (
                   <tr key={p.key}>
-                    <td><b className="sf-perm">{p.label}</b><code className="sf-key">{p.key}</code></td>
+                    <td><b className="sf-perm">{p.label}{p.sensitive && <Sensitive />}</b><code className="sf-key">{p.key}</code></td>
                     <td className="sf-col"><span className="sf-check is-on is-locked" title="Admins always have full access"><IoLockClosed /></span></td>
                     {roles.map((r) => {
-                      const on = (draft[r.key] || []).includes(p.key);
-                      if (p.fixed && r.key !== 'project-manager') {
-                        return <td key={r.key} className="sf-col"><span className="sf-check is-locked is-off" title="Reserved for admins and Project Managers"><IoLockClosed /></span></td>;
-                      }
+                      const on = permsOf(r).includes(p.key);
                       return (
                         <td key={r.key} className="sf-col">
-                          <button type="button" className={`sf-check ${on ? 'is-on' : ''}`} style={{ '--rc': r.color }} onClick={() => toggle(r.key, p.key)} aria-pressed={on} aria-label={`${r.name}: ${p.label}`}>
+                          <button type="button" className={`sf-check ${on ? 'is-on' : ''}`} style={{ '--rc': r.color }} disabled={saving} onClick={() => toggle(r, p.key)} aria-pressed={on} aria-label={`${r.name}: ${p.label}`}>
                             {on && <IoCheckmark />}
                           </button>
                         </td>
@@ -404,15 +481,20 @@ function RolesTab({ roles, catalog, reload, flash }) {
           </tbody>
         </table>
       </div>
-      <p className="au-muted sf-note">Turning on a “manage” or “reply” permission also turns on its “view” permission, and invoice or agreement access also turns on “View projects”. Locked rows are reserved for admins and Project Managers and can’t be given to other roles: the overview, orders, customers and customer messages, project price and client details, team management, final progress approval, invoices and agreements. Supervisors verify progress, developers and designers submit it, and everyone on the team can use Team Chat. Admins always keep full access and are the only ones who can register staff or change roles.</p>
+      <p className="au-muted sf-note">Click any box to give or remove access, then press “Save access”. Some permissions need another one, for example “Reply to customers” needs “Read customer conversations”, so they switch on and off together. Creating projects also needs “View customer accounts”. Staff only see the projects they are assigned to, whatever their role. Permissions marked “Sensitive” open customer details, money or approvals. Only admins can register staff or change roles.</p>
 
       <div className={`sf-savebar ${changed.length ? 'is-shown' : ''}`}>
         <span>{changed.length ? `Unsaved access changes for ${changed.map((r) => r.name).join(', ')}` : ''}</span>
         <div>
-          <button type="button" className="ord-btn" onClick={() => setDraft(Object.fromEntries(roles.map((r) => [r.key, [...r.permissions]])))} disabled={saving}><IoArrowUndoOutline /> Discard</button>
+          <button type="button" className="ord-btn" onClick={() => setDraft({})} disabled={saving}><IoArrowUndoOutline /> Discard</button>
           <button type="button" className="ord-btn ord-btn--primary" onClick={save} disabled={saving}><IoSaveOutline /> {saving ? 'Saving…' : 'Save access'}</button>
         </div>
       </div>
+
+      {form && (
+        <RoleForm key={form === 'new' ? 'new' : form.key} role={form === 'new' ? null : form} roles={roles} catalog={catalog}
+          startPerms={form === 'new' ? null : permsOf(form)} onClose={() => setForm(null)} onSaved={onSaved} />
+      )}
     </>
   );
 }

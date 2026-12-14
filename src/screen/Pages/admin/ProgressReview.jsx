@@ -40,15 +40,17 @@ export default function ProgressReview({ pkg, isAdmin, can, toast, onPublished }
   if (!data) return <div className="adm-detail-card pr-card"><div className="adm-dc-head"><h3>Progress updates</h3></div><p className="adm-dc-empty">Loading…</p></div>;
 
   const role = isAdmin ? 'admin' : data.myProjectRole;
-  const canSubmit = can('progress.submit') && ['developer', 'designer', 'pm', 'admin'].includes(role);
-  const isSupervisor = role === 'supervisor' && can('progress.verify');
-  const isPm = role === 'admin' || (role === 'pm' && can('progress.approve'));
+  const canSubmit = can('progress.submit') && (data.canLead || ['developer', 'designer', 'pm', 'admin'].includes(role));
+  // Mirrors the server: a role that was given verify/approve can use it on its projects, but not on its own work
+  const extra = (u) => data.canLead && !['pm', 'admin'].includes(role) && String(u.author?._id || u.author) !== String(data.me);
+  const supervises = (u) => (role === 'supervisor' || extra(u)) && can('progress.verify');
+  const approves = (u) => role === 'admin' || ((role === 'pm' || extra(u)) && can('progress.approve'));
   const needsSupervisor = data.requiresSupervisor;
 
   const actionsFor = (u) => {
     const acts = [];
-    if (u.status === 'submitted' && isSupervisor) acts.push('verify', 'send_back');
-    if (isPm && (u.status === 'verified' || (u.status === 'submitted' && (!needsSupervisor || role === 'admin')))) acts.push('approve', 'send_back', 'reject');
+    if (u.status === 'submitted' && supervises(u)) acts.push('verify', 'send_back');
+    if (approves(u) && (u.status === 'verified' || (u.status === 'submitted' && (!needsSupervisor || role === 'admin')))) acts.push('approve', 'send_back', 'reject');
     return [...new Set(acts)];
   };
   const waitingOnMe = data.updates.filter((u) => actionsFor(u).length).length;
@@ -191,7 +193,7 @@ export default function ProgressReview({ pkg, isAdmin, can, toast, onPublished }
               {u.status === 'changes_requested' && mine && canSubmit && !form && (
                 <div className="pr-actions"><button type="button" className="adm-dc-btn" onClick={() => startForm(u)}><IoCloudUploadOutline /> Fix and resubmit</button></div>
               )}
-              {u.status === 'submitted' && needsSupervisor && isPm && role !== 'admin' && (
+              {u.status === 'submitted' && needsSupervisor && approves(u) && role !== 'admin' && (
                 <p className="pr-wait"><IoEyeOutline /> Waiting for the supervisor to verify before you can approve.</p>
               )}
             </li>

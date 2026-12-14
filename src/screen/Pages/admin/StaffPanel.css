@@ -38,7 +38,7 @@
 .sf-hint b { color: #c7d2fe; font-weight: 600; }
 .sf-input { position: relative; flex: 1; }
 .sf-input > i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); display: flex; color: rgba(205,214,255,.5); font-size: 16px; pointer-events: none; }
-.sf-input input, .sf-new-role .sf-input input {
+.sf-input input {
   width: 100%; height: 42px; padding: 0 12px 0 38px; border-radius: 12px; font: 14px var(--wp-font, sans-serif); color: #fff;
   background: rgba(4,8,24,.55); border: 1px solid rgba(140,160,255,.18); outline: none; transition: border-color .2s, box-shadow .2s; }
 .sf-input input:not(:first-child):only-child, .sf-input:not(:has(> i)) input { padding-left: 12px; }
@@ -74,7 +74,7 @@
 .sf-role-card header { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
 .sf-role-card header .au-tile { font-weight: 700; font-size: 17px; }
 .sf-role-card h4 { margin: 0; font: 700 16px var(--wp-font-display, sans-serif); color: #fff; }
-.sf-role-card header span:not(.au-tile):not(.sf-mini-confirm) { font-size: 12px; color: rgba(205,214,255,.6); }
+.sf-role-card header span:not(.au-tile) { font-size: 12px; color: rgba(205,214,255,.6); }
 .sf-role-card p { margin: 0; font-size: 13px; color: rgba(205,214,255,.72); line-height: 1.5; min-height: 38px; }
 .sf-meter { height: 5px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
 .sf-meter i { display: block; height: 100%; border-radius: inherit; background: var(--rc); box-shadow: 0 0 10px var(--rc); transition: width .5s cubic-bezier(.22,1,.36,1); }
@@ -82,18 +82,10 @@
 .sf-role-card--new b { font-size: 15px; }
 .sf-role-card--new span:not(.au-tile) { font-size: 12.5px; color: rgba(205,214,255,.55); }
 .sf-role-card--new:hover { border-color: rgba(120,140,255,.5); }
-.sf-mini-confirm { display: inline-flex; gap: 4px; }
-.sf-mini-confirm button { border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.05); color: #fff; border-radius: 8px; padding: 4px 8px; font-size: 12px; cursor: pointer; }
-.sf-mini-confirm button.is-danger { border-color: rgba(255,69,58,.5); color: #fca5a5; }
 
-.sf-new-role { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 12px; align-items: end; padding: 16px; border-radius: 18px; border: 1px solid rgba(120,140,255,.35);
-  background: linear-gradient(180deg, rgba(24,34,74,.85), rgba(10,15,36,.9)); animation: auUp .35s cubic-bezier(.22,1,.36,1); }
-.sf-new-role .sf-input:not(:has(> i)) input { padding-left: 12px; }
-.sf-new-role .au-select { height: 42px; width: 100%; }
 .sf-colors { display: flex; gap: 6px; flex-wrap: wrap; padding: 6px 0; }
 .sf-colors button { width: 24px; height: 24px; border-radius: 8px; border: 2px solid transparent; cursor: pointer; }
 .sf-colors button.is-on { border-color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,.2); }
-.sf-new-actions { grid-column: 2 / -1; display: flex; justify-content: flex-end; gap: 8px; }
 
 .sf-matrix { min-width: 760px; }
 .sf-matrix tbody tr { cursor: default; }
@@ -122,10 +114,24 @@
 
 @media (max-width: 760px) {
   .sf-grid, .sf-role-preview ul { grid-template-columns: 1fr; }
-  .sf-new-role { grid-template-columns: 1fr; }
-  .sf-new-actions { grid-column: auto; }
 }
 .sf-matrix th:first-child, .sf-matrix td:first-child { min-width: 250px; }
 .sf-matrix .sf-col { width: 108px; min-width: 96px; }
 .nu-check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: rgba(225,232,255,.85); cursor: pointer; }
 .nu-check input { width: 16px; height: 16px; accent-color: #30d158; }
+
+/* role form */
+.sf-role-form .au-select { width: 100%; height: 42px; }
+.sf-role-form .au-tile { font-weight: 700; }
+.sf-access-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.sf-access-head h4 em { font-style: normal; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.08); color: #fff; letter-spacing: 0; }
+.sf-perm-group { margin: 0; padding: 4px 14px; border: 1px solid rgba(140,160,255,.14); border-radius: 14px; background: rgba(255,255,255,.02); min-width: 0; }
+.sf-perm-group legend { padding: 0 6px; font-size: 12px; font-weight: 600; color: #9aa6ff; }
+.sf-perm-row { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 9px 0; font-size: 13.5px; line-height: 1.4; color: #e8edff; }
+.sf-perm-row + .sf-perm-row { border-top: 1px solid rgba(140,160,255,.09); }
+.sf-perm-row .au-switch { flex-shrink: 0; }
+.sf-perm-row .au-switch.is-on { background: var(--rc); box-shadow: 0 0 12px color-mix(in srgb, var(--rc) 45%, transparent); }
+.sf-sensitive { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 999px; font: 600 10.5px var(--wp-font, sans-serif); color: #fcd9a0; background: rgba(255,159,10,.12); border: 1px solid rgba(255,159,10,.3); vertical-align: 1px; white-space: nowrap; }
+.sf-role-foot { position: sticky; bottom: -22px; margin: auto -22px -22px; padding: 14px 22px 22px; background: #0a1029; }
+.sf-check:focus-visible, .sf-colors button:focus-visible, .sf-perm-row .au-switch:focus-visible { outline: 2px solid #9aa6ff; outline-offset: 2px; }
+.sf .au-toast { bottom: 104px; } /* keeps the Save access bar clickable */
