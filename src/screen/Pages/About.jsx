@@ -28,7 +28,13 @@ const teamMembers = [
     image: '/images/team/buddhika-kaveeja.png',
     linkedin: 'https://www.linkedin.com/in/buddhika-kaveeja-955166296/',
   },
-  { name: 'Ruchira Ransika', role: 'Head of Operations', description: 'Oversees daily operations, coordinates team workflows and keeps project delivery and client support running smoothly.' },
+  {
+    name: 'Ruchira Ransika',
+    role: 'Director & Head of Operations',
+    description: 'Oversees daily operations, coordinates team workflows and keeps project delivery and client support running smoothly.',
+    image: '/images/team/ruchira-ransika.webp',
+    linkedin: 'https://www.linkedin.com/in/ruchira-ransika-926a841b1/',
+  },
   {
     name: 'Nelinka Adikari',
     role: 'General Manager',
