@@ -12,14 +12,14 @@ const MAX_CHARS = 1000;
 const WHATSAPP = 'https://wa.me/94707312180';
 const WELCOME = {
   role: 'assistant',
-  content: "Hi! I'm **WebPoint AI** 👋 Ask me about our websites, POS systems, prices or free trials.\n\nආයුබෝවන්! සිංහලෙන් හෝ Singlish වලින් අහන්නත් පුළුවන්.",
+  content: "Hi! I'm **WebPoint AI** 👋 Ask me about our websites, POS systems, prices or free trials.\n\nTell me about your business and I'll suggest the best package for you.",
   welcome: true,
 };
 const CHIPS = [
   'What services do you offer?',
-  'Mint POS eke price kiyada?',
-  'වෙබ් අඩවියක් හදන්න කීයක් යනවද?',
-  'Free trial ekak thiyenawada?',
+  'I need a POS for my shop',
+  'How much does a website cost?',
+  'Do you have a free trial?',
 ];
 
 // ---- tiny, safe markdown: **bold**, [text](link), "- " lists, line breaks ----
@@ -222,7 +222,7 @@ export default function AiChat() {
             <Orb small thinking={busy} />
             <div className="aic-title">
               <strong>WebPoint AI</strong>
-              <span><i className="aic-live" /> Online · English · සිංහල · Singlish</span>
+              <span><i className="aic-live" /> Online · Here to help 24/7</span>
             </div>
             <button type="button" className="aic-icon" onClick={reset} aria-label="New chat" title="New chat"><FiRotateCcw /></button>
             <button type="button" className="aic-icon" onClick={() => setOpen(false)} aria-label="Close chat" title="Close"><FiX /></button>
@@ -261,7 +261,7 @@ export default function AiChat() {
               maxLength={MAX_CHARS}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={onKey}
-              placeholder="Ask anything… / ප්‍රශ්නය ලියන්න…"
+              placeholder="Ask me anything about WebPoint…"
               aria-label="Your message"
             />
             <button type="submit" className="aic-send" disabled={busy || !input.trim()} aria-label="Send"><FiSend /></button>
@@ -277,7 +277,7 @@ export default function AiChat() {
           <button type="button" className="aic-hello-open" onClick={() => setOpen(true)}>
             <HelloWord />
             <span>I'm WebPoint AI. Ask me about prices, systems or anything WebPoint.</span>
-            <small>English · සිංහල · Singlish</small>
+            <small>Prices · Systems · Free trials</small>
           </button>
           <button type="button" className="aic-teaser-x" onClick={() => setHello(false)} aria-label="Dismiss"><FiX /></button>
         </div>

@@ -188,9 +188,7 @@ function Header() {
               <FiPhone />
             </a>
             {isAuthenticated ? (
-              <button className="wph-round wph-round--avatar" onClick={handleDashboard} aria-label="Go to dashboard">
-                {initial}
-              </button>
+              <UserAvatar as="button" user={user} className="wph-round wph-round--avatar" fallback={initial} onClick={handleDashboard} aria-label="Go to dashboard" />
             ) : (
               <a href="/contact" className="wph-round wph-round--accent" onClick={go('/contact')} aria-label="Book a demo">
                 <FiCalendar />

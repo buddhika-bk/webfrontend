@@ -12,9 +12,12 @@ import ProjectInvoices from './ProjectInvoices';
 import ProjectTeam from './ProjectTeam';
 import ProgressReview from './ProgressReview';
 import TeamChat from './TeamChat';
+import DailyDiary from './DailyDiary';
+import StaffProfile from './StaffProfile';
+import UserAvatar from '../../../components/glass/UserAvatar';
 import NotificationBell, { TEAM_FILTERS } from '../client/NotificationBell';
 import Attachments, { PendingFiles } from '../../../components/glass/Attachments';
-import { IoAttach } from 'react-icons/io5';
+import { IoAttach, IoBookOutline, IoPersonCircleOutline } from 'react-icons/io5';
 import { IoShieldCheckmarkOutline as FiShield } from 'react-icons/io5';
 import {
   IoGridOutline as FiGrid, IoCartOutline as FiShoppingCart, IoCubeOutline as FiPackage, IoChatbubbleEllipsesOutline as FiMessageSquare, IoPeopleOutline as FiUsers, IoSearchOutline as FiSearch, IoLogOutOutline as FiLogOut, IoChatbubblesOutline as FiMessageCircle,
@@ -121,7 +124,9 @@ export default function AdminDashboard() {
     { id:'users',     icon:<FiUsers/>,         label:'Users',           group:'Engagement', perm:'users.view' },
     { id:'messages',  icon:<FiMessageSquare/>, label:'Messages',        group:'Engagement', perm:'messages.view' },
     { id:'team-chat', icon:<FiMessageCircle/>, label:'Team Chat',       group:'Team',       team:true },
+    { id:'diary',     icon:<IoBookOutline/>,   label:'Daily Diary',     group:'Team',       team:true },
     { id:'staff',     icon:<FiShield/>,        label:'Staff & Roles',   group:'Team',       admin:true },
+    { id:'profile',   icon:<IoPersonCircleOutline/>, label:'My Profile', group:'Account',    team:true },
   ];
   const navItems = allNav.filter((n) => (n.team ? true : n.admin ? access?.isAdmin : can(n.perm)));
   useEffect(() => {
@@ -156,13 +161,13 @@ export default function AdminDashboard() {
           ))}
         </nav>
         <div className="adm-sidebar-foot">
-          <div className="adm-user-chip">
-            <div className="adm-user-av" style={access.role ? { background: access.role.color } : undefined}>{(user?.staffDetails?.fullName || user?.email || 'A').charAt(0).toUpperCase()}</div>
+          <button type="button" className="adm-user-chip" onClick={() => setTab('profile')} title="Edit my profile">
+            <UserAvatar user={user} className="adm-user-av" style={access.role ? { background: access.role.color } : undefined} />
             <div>
               <span className="adm-user-email">{user?.staffDetails?.fullName || user?.email}</span>
               <span className="adm-user-role">{access.isAdmin ? 'Administrator' : access.role?.name || 'Staff'}</span>
             </div>
-          </div>
+          </button>
           <button className="adm-logout" onClick={()=>{const staff=user?.userType==='staff';logout();navigate(staff?'/staff/login':'/admin/login');}}><FiLogOut/> Logout</button>
         </div>
       </aside>
@@ -208,6 +213,8 @@ export default function AdminDashboard() {
           {tab==='users'    && <AdminUsersPanel key={userQuery.n} initialType={userQuery.type} initialUserId={userQuery.id} onOpenOrders={can('orders.view') ? openOrders : undefined} canManage={can('users.manage')} isAdmin={access.isAdmin}/>}
           {tab==='staff'    && access.isAdmin && <StaffPanel/>}
           {tab==='team-chat' && <TeamChat me={user} onUnread={setChatUnread}/>}
+          {tab==='diary'    && <DailyDiary/>}
+          {tab==='profile'  && <StaffProfile access={access}/>}
           {navItems.length === 0 && <div className="ord-empty">Your role has no access yet. Ask an admin to give your role permissions.</div>}
         </div>
       </main>

@@ -3,7 +3,7 @@ import {
   IoAdd, IoSend, IoAttach, IoSearchOutline, IoPeopleOutline, IoPersonOutline, IoClose, IoArrowBack,
   IoInformationCircleOutline, IoExitOutline, IoCreateOutline, IoChatbubblesOutline, IoCheckmark,
 } from 'react-icons/io5';
-import { teamChatAPI } from '../../services/api';
+import { teamChatAPI, assetUrl } from '../../services/api';
 import Attachments, { PendingFiles } from '../../../components/glass/Attachments';
 import './TeamChat.css';
 
@@ -28,6 +28,7 @@ const dayLabel = (d) => {
 
 function Avatar({ person, group, size = 36 }) {
   if (group) return <span className="tc-av tc-av--group" style={{ width: size, height: size }}><IoPeopleOutline /></span>;
+  if (person?.avatar) return <span className="tc-av tc-av--img" style={{ width: size, height: size }}><img src={assetUrl(person.avatar)} alt="" /></span>;
   return <span className="tc-av" style={{ width: size, height: size, '--ac': colorOf(person) }}>{initials(person?.name)}</span>;
 }
 

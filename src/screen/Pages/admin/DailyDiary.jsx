@@ -3,7 +3,7 @@ import {
   IoAdd, IoTrashOutline, IoAttach, IoChevronBack, IoChevronForward, IoBookOutline, IoPeopleOutline,
   IoTimeOutline, IoAlertCircleOutline, IoCheckmarkCircle, IoArrowBack, IoCreateOutline, IoCalendarOutline, IoClose,
 } from 'react-icons/io5';
-import { diaryAPI } from '../../services/api';
+import { diaryAPI, assetUrl } from '../../services/api';
 import Attachments, { PendingFiles } from '../../../components/glass/Attachments';
 import './DailyDiary.css';
 
@@ -22,6 +22,7 @@ const time = (d) => (d ? new Date(d).toLocaleTimeString([], { hour: '2-digit', m
 const errText = (e) => e?.response?.data?.message || 'Something went wrong. Please try again.';
 
 function Avatar({ p, size = 38 }) {
+  if (p?.avatar) return <span className="dd-av dd-av--img" style={{ width: size, height: size }}><img src={assetUrl(p.avatar)} alt="" /></span>;
   return <span className="dd-av" style={{ width: size, height: size, '--ac': p?.roleColor || '#5e5ce6' }}>{initials(p?.name)}</span>;
 }
 
@@ -84,8 +85,9 @@ function DiaryForm({ today, editDays, entries, onSaved, startDate }) {
     const e = entries.find((x) => x.date === date);
     setTasks(e ? e.tasks.map((t) => ({ text: t.text, project: t.project || '', hours: t.hours || '', status: t.status })) : [blankTask()]);
     setSummary(e?.summary || ''); setBlockers(e?.blockers || ''); setTomorrow(e?.tomorrow || ''); setMood(e?.mood || '');
-    setFiles([]); setRemoveIds([]); setMsg(null);
+    setFiles([]); setRemoveIds([]);
   }, [date, entries]);
+  useEffect(() => { setMsg(null); }, [date]);
 
   const total = tasks.reduce((s, t) => s + (Number(t.hours) || 0), 0);
   const kept = (existing?.attachments || []).filter((a) => !removeIds.includes(a._id));

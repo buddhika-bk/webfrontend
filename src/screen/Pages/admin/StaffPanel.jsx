@@ -5,7 +5,7 @@ import {
   IoBriefcaseOutline, IoPersonOutline, IoRefresh, IoTrashOutline, IoAdd, IoLockClosed, IoCheckmark, IoSparklesOutline,
   IoEyeOutline, IoEyeOffOutline, IoCreateOutline, IoSaveOutline, IoArrowUndoOutline, IoSearchOutline, IoEllipsisHorizontal,
 } from 'react-icons/io5';
-import { staffAPI } from '../../services/api';
+import { staffAPI, assetUrl } from '../../services/api';
 import { fmtDate } from '../orders/orderStatus';
 import '../orders/Orders.css';
 import './AdminUsersPanel.css';
@@ -241,7 +241,7 @@ function TeamTab({ roles, catalog, staff, setStaff, reload, flash }) {
                 <tr key={s._id} onClick={() => setEditing(s)}>
                   <td>
                     <div className="au-user">
-                      <span className="au-av" style={{ '--hue': r?.color || '#8e8e93', width: 38, height: 38, fontSize: 15 }}>{(s.staffDetails?.fullName || s.email).charAt(0).toUpperCase()}</span>
+                      <span className="au-av" style={{ '--hue': r?.color || '#8e8e93', width: 38, height: 38, fontSize: 15, ...(s.avatar ? { overflow: 'hidden', padding: 0, background: 'none' } : {}) }}>{s.avatar ? <img src={assetUrl(s.avatar)} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit', display: 'block' }} /> : (s.staffDetails?.fullName || s.email).charAt(0).toUpperCase()}</span>
                       <div><b>{s.staffDetails?.fullName || '—'}</b><span>{s.email}</span></div>
                     </div>
                   </td>
