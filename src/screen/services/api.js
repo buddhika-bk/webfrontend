@@ -244,4 +244,13 @@ export const teamChatAPI = {
   filePath:      (mid, fid)  => `/team-chat/files/${mid}/${fid}`,
 };
 
+// Daily work diary (admins and staff)
+export const diaryAPI = {
+  mine:     (params)   => api.get('/diary/me', { params }),
+  save:     (fd)       => api.post('/diary', fd, multipart),
+  remove:   (id)       => api.delete(`/diary/${id}`),
+  team:     (params)   => api.get('/diary/team', { params }),
+  filePath: (id, fid)  => `/diary/${id}/files/${fid}`,
+};
+
 export default api;

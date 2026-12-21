@@ -23,6 +23,7 @@ import DemoPerfume from './screen/Demo/PerfumeShop';
 
 import Header from './components/Header';
 import Footer from './components/Footer';
+import AiChat from './components/AiChat/AiChat';
 
 import Contact from './screen/Pages/Contact';
 import About from './screen/Pages/About';
@@ -380,6 +381,15 @@ function App() {
     !isDashboardRoute(currentPath) &&
     !isAuthRoute(currentPath) &&
     !isFooterHiddenRoute(currentPath);
+
+  // WebPoint AI chat bubble: public pages and product pages
+  // (not dashboards, sign-in, demo shops, restaurant screens or invoices)
+  const isProductPage = /^\/(mint-pos|salonflow|restomaster|webpoint-one|webpoint-lms)/i.test(currentPath);
+  const showAiChat =
+    (isProductPage || !isRouteWithoutLayout(currentPath)) &&
+    !isDashboardRoute(currentPath) &&
+    !isAuthRoute(currentPath) &&
+    !/^\/(staff|invoice|dashboard-ui)/.test(currentPath);
 
 
   return (
@@ -840,6 +850,8 @@ function App() {
         {/* ─────────────────────────────────────────────── */}
 
         {showDefaultFooter && <Footer />}
+
+        {showAiChat && <AiChat />}
 
       </div>
 

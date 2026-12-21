@@ -1,0 +1,438 @@
+/* WebPoint AI chat — floating orb + glass chat panel */
+.aic {
+  --aic-blue: #2563eb;
+  --aic-sky: #7cb2ff;
+  --aic-orange: #ff7a1a;
+  --aic-violet: #8b5cf6;
+  --aic-text: #eef3ff;
+  --aic-muted: rgba(220, 230, 255, 0.68);
+  --aic-stroke: rgba(255, 255, 255, 0.13);
+  --aic-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 1500;
+  font-family: 'Inter', 'Noto Sans Sinhala', 'Iskoola Pota', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--aic-text);
+}
+
+/* ---------- launcher ---------- */
+.aic-launch {
+  position: relative;
+  width: 96px;
+  height: 118px;
+  border: 0;
+  padding: 0;
+  border-radius: 40px;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.35s var(--aic-ease);
+}
+.aic-launch:hover { transform: scale(1.07); }
+.aic-launch:focus-visible { outline: 2px solid var(--aic-sky); outline-offset: 4px; }
+.aic.is-open .aic-launch { animation: none; }
+.aic-pulse {
+  position: absolute;
+  left: 8px; right: 8px; bottom: -2px; height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(124, 178, 255, 0.5);
+  animation: aic-pulse 2.8s var(--aic-ease) infinite;
+  pointer-events: none;
+}
+.aic-pulse--2 { animation-delay: 1.4s; border-color: rgba(255, 122, 26, 0.45); }
+.aic.is-open .aic-pulse { display: none; }
+.aic-launch-x {
+  width: 58px; height: 58px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 24px;
+  background: linear-gradient(145deg, #1b2a55, #0d1736);
+  border: 1px solid var(--aic-stroke);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  color: var(--aic-text);
+  animation: aic-spin-in 0.4s var(--aic-ease);
+}
+.aic-badge {
+  position: absolute;
+  top: 14px;
+  right: -4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #fff;
+  background: linear-gradient(135deg, var(--aic-orange), #ffa24c);
+  box-shadow: 0 4px 12px rgba(255, 122, 26, 0.45);
+}
+
+/* ---------- the robot ---------- */
+.aic-orb { position: relative; width: 94px; height: 116px; display: inline-grid; place-items: center; flex: none; }
+.aic-robot { width: 100%; height: 100%; overflow: visible; }
+.aic-orb--sm { width: 34px; height: 30px; }
+.aic-robot--head { filter: drop-shadow(0 3px 6px rgba(37, 99, 235, 0.45)); }
+.aic-launch .aic-robot { filter: drop-shadow(0 10px 18px rgba(37, 99, 235, 0.55)); }
+.aic-r-float { animation: aic-float 3.6s ease-in-out infinite; transform-box: fill-box; }
+.aic-r-shadow { fill: rgba(124, 178, 255, 0.35); animation: aic-shadow 3.6s ease-in-out infinite; transform-origin: 60px 144px; }
+.aic-r-head { transform-origin: 60px 90px; transition: transform 0.4s var(--aic-ease); }
+.aic-r-eyes { transform: translate(calc(var(--ex, 0) * 1px), calc(var(--ey, 0) * 1px)); transition: transform 0.18s ease-out; }
+.aic-r-eye { transform-box: fill-box; transform-origin: center; animation: aic-blink 4.8s infinite; }
+.aic-r-eye + .aic-r-eye { animation-delay: 0.04s; }
+.aic-r-antenna { transform-box: fill-box; transform-origin: center; animation: aic-antenna 2s ease-in-out infinite; }
+.aic-r-heart { animation: aic-antenna 2s ease-in-out infinite 0.5s; transform-box: fill-box; transform-origin: center; }
+.aic-r-wave { transform-origin: 34px 96px; animation: aic-wave-idle 12s ease-in-out infinite 3s; }
+.aic-r-arm--rest { transform-origin: 88px 100px; animation: aic-arm-rest 3.6s ease-in-out infinite; }
+.aic-r-scan { stroke-dasharray: 40 200; animation: aic-scan 3.5s linear infinite; }
+.aic-launch:hover .aic-r-wave { animation: aic-wave 0.9s ease-in-out infinite; }
+.aic-launch:hover .aic-r-head { transform: rotate(-6deg); }
+.aic.is-busy .aic-r-head, .aic-orb.is-thinking .aic-r-head { animation: aic-think 1.4s ease-in-out infinite; }
+.aic-orb.is-thinking .aic-r-antenna { animation-duration: 0.5s; }
+
+/* ---------- greeting bubble ---------- */
+.aic-teaser {
+  position: absolute;
+  right: 20px;
+  bottom: 126px;
+  display: flex;
+  align-items: flex-start;
+  width: max-content;
+  max-width: min(270px, calc(100vw - 40px));
+  border-radius: 18px 18px 6px 18px;
+  background: rgba(13, 23, 54, 0.92);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--aic-stroke);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  animation: aic-pop 0.5s var(--aic-ease) both;
+}
+.aic-teaser-open {
+  all: unset;
+  cursor: pointer;
+  padding: 12px 4px 12px 14px;
+  display: grid;
+  gap: 3px;
+}
+.aic-teaser-open span { font-size: 13.5px; font-weight: 600; line-height: 1.35; }
+.aic-teaser-open small { font-size: 11.5px; color: var(--aic-muted); }
+.aic-teaser-open:focus-visible { outline: 2px solid var(--aic-sky); border-radius: 14px; }
+.aic-teaser-x {
+  border: 0; background: transparent; color: var(--aic-muted); cursor: pointer;
+  padding: 10px 10px 0 4px; font-size: 14px;
+}
+.aic-teaser-x:hover { color: var(--aic-text); }
+
+/* ---------- panel ---------- */
+.aic-panel {
+  position: absolute;
+  right: 0;
+  bottom: 128px;
+  width: 384px;
+  height: min(600px, calc(100vh - 130px));
+  display: flex;
+  flex-direction: column;
+  border-radius: 24px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 60% at 100% 0%, rgba(255, 122, 26, 0.16), transparent 60%),
+    radial-gradient(120% 70% at 0% 0%, rgba(37, 99, 235, 0.28), transparent 60%),
+    rgba(8, 14, 34, 0.94);
+  backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid var(--aic-stroke);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transform-origin: bottom right;
+  animation: aic-open 0.42s var(--aic-ease) both;
+}
+.aic-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 12px 14px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.aic-title { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.aic-title strong { font-size: 15.5px; letter-spacing: 0.01em; }
+.aic-title span { font-size: 11.5px; color: var(--aic-muted); display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aic-live { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2); flex: none; }
+.aic-icon {
+  width: 34px; height: 34px; border-radius: 11px; flex: none;
+  display: grid; place-items: center; font-size: 16px;
+  border: 1px solid transparent; background: transparent; color: var(--aic-muted); cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.aic-icon:hover { background: rgba(255, 255, 255, 0.07); color: var(--aic-text); border-color: var(--aic-stroke); }
+
+.aic-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 14px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-behavior: smooth;
+  overscroll-behavior: contain;
+}
+.aic-list::-webkit-scrollbar { width: 6px; }
+.aic-list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 6px; }
+
+.aic-msg { display: flex; align-items: flex-end; gap: 8px; animation: aic-rise 0.35s var(--aic-ease) both; }
+.aic-msg--user { justify-content: flex-end; }
+.aic-msg .aic-orb--sm { width: 30px; height: 26px; margin-bottom: 4px; }
+.aic-bubble {
+  max-width: 82%;
+  padding: 10px 13px;
+  font-size: 14px;
+  line-height: 1.55;
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+}
+.aic-msg--assistant .aic-bubble {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-bottom-left-radius: 6px;
+}
+.aic-msg--user .aic-bubble {
+  background: linear-gradient(135deg, var(--aic-blue), #4f46e5);
+  border-bottom-right-radius: 6px;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+  white-space: pre-wrap;
+}
+.aic-msg.is-error .aic-bubble { border-color: rgba(255, 122, 26, 0.45); background: rgba(255, 122, 26, 0.09); }
+.aic-bubble p { margin: 0; }
+.aic-bubble .aic-gap { display: block; height: 6px; }
+.aic-bubble ul { margin: 4px 0; padding-left: 18px; display: grid; gap: 3px; }
+.aic-bubble strong { color: #fff; font-weight: 700; }
+.aic-bubble a { color: var(--aic-sky); text-decoration: underline; text-underline-offset: 2px; }
+.aic-bubble a:hover { color: #fff; }
+
+.aic-caret {
+  display: inline-block; width: 7px; height: 14px; margin-left: 2px; vertical-align: -2px;
+  border-radius: 2px; background: var(--aic-sky); animation: aic-caret 0.9s steps(2) infinite;
+}
+.aic-dots { display: inline-flex; gap: 5px; padding: 4px 2px; }
+.aic-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--aic-sky); animation: aic-dot 1.1s ease-in-out infinite; }
+.aic-dots i:nth-child(2) { animation-delay: 0.15s; background: #a78bfa; }
+.aic-dots i:nth-child(3) { animation-delay: 0.3s; background: var(--aic-orange); }
+
+.aic-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 0 4px 36px; }
+.aic-chips button {
+  border: 1px solid rgba(124, 178, 255, 0.35);
+  background: rgba(37, 99, 235, 0.12);
+  color: var(--aic-text);
+  font: inherit;
+  font-size: 12.5px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s var(--aic-ease), border-color 0.2s;
+  animation: aic-rise 0.4s var(--aic-ease) both;
+}
+.aic-chips button:nth-child(2) { animation-delay: 0.06s; }
+.aic-chips button:nth-child(3) { animation-delay: 0.12s; }
+.aic-chips button:nth-child(4) { animation-delay: 0.18s; }
+.aic-chips button:hover { background: rgba(37, 99, 235, 0.28); border-color: var(--aic-sky); transform: translateY(-1px); }
+
+.aic-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin: 8px 12px 6px;
+  padding: 6px 6px 6px 14px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--aic-stroke);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.aic-form:focus-within { border-color: rgba(124, 178, 255, 0.6); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.18); }
+.aic-form textarea {
+  flex: 1;
+  resize: none;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--aic-text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  padding: 8px 0;
+  max-height: 110px;
+  field-sizing: content;
+}
+.aic-form textarea::placeholder { color: rgba(220, 230, 255, 0.45); }
+.aic-send {
+  width: 40px; height: 40px; flex: none; border-radius: 13px; border: 0; cursor: pointer;
+  display: grid; place-items: center; font-size: 17px; color: #fff;
+  background: linear-gradient(135deg, var(--aic-orange), #ffa24c);
+  box-shadow: 0 6px 16px rgba(255, 122, 26, 0.4);
+  transition: transform 0.2s var(--aic-ease), opacity 0.2s;
+}
+.aic-send:hover:not(:disabled) { transform: translateY(-1px) rotate(-8deg); }
+.aic-send:disabled { opacity: 0.4; cursor: default; box-shadow: none; }
+.aic-foot { margin: 0; padding: 0 16px 12px; font-size: 11px; color: rgba(220, 230, 255, 0.5); text-align: center; }
+.aic-foot a { color: var(--aic-sky); }
+
+/* ---------- phones ---------- */
+@media (max-width: 640px) {
+  .aic { right: 14px; bottom: 14px; }
+  .aic-launch { width: 76px; height: 94px; }
+  .aic-orb:not(.aic-orb--sm) { width: 74px; height: 92px; }
+  .aic.is-open .aic-launch { display: none; }
+  .aic-panel {
+    position: fixed;
+    inset: auto 0 0 0;
+    width: 100%;
+    height: min(100dvh, 100vh);
+    border-radius: 0;
+    border: 0;
+    transform-origin: bottom center;
+  }
+  .aic-head { padding-top: max(14px, env(safe-area-inset-top)); }
+  .aic-foot { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .aic-form textarea { font-size: 16px; } /* stops iOS zooming in */
+  .aic-teaser { bottom: 100px; right: 6px; }
+  .aic-hello { bottom: 78px; right: 74px; max-width: calc(100vw - 100px); }
+  .aic-hello-open .aic-hw { font-size: 30px; }
+}
+
+/* ---------- glossy "Hello!" speech bubble ---------- */
+.aic-hello {
+  position: absolute;
+  right: 84px;
+  bottom: 96px;
+  display: flex;
+  align-items: flex-start;
+  width: max-content;
+  max-width: min(270px, calc(100vw - 40px));
+  border-radius: 34px 34px 10px 34px;
+  background:
+    radial-gradient(120% 90% at 20% 0%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(155deg, #effbff 0%, #cdeffd 45%, #b9f0e4 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 20px 44px rgba(6, 20, 60, 0.45), 0 0 0 6px rgba(124, 214, 255, 0.12), inset 0 -8px 18px rgba(56, 189, 248, 0.18);
+  transform-origin: 100% 100%;
+  animation: aic-hello-in 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) both, aic-hello-float 4s ease-in-out 1s infinite;
+}
+/* the shine on top, like a glossy bubble */
+.aic-hello::before {
+  content: ''; position: absolute; left: 22px; top: 7px; width: 46%; height: 12px; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0)); pointer-events: none;
+}
+/* the tail pointing at the robot */
+.aic-hello::after {
+  content: ''; position: absolute; right: -12px; bottom: 6px; width: 26px; height: 22px;
+  background: linear-gradient(135deg, #c6eefb, #b9f0e4);
+  clip-path: polygon(0 0, 100% 70%, 0 100%);
+  filter: drop-shadow(2px 2px 0 rgba(255, 255, 255, 0.8));
+}
+.aic-hello-open { all: unset; cursor: pointer; display: grid; gap: 4px; padding: 16px 4px 16px 20px; position: relative; z-index: 1; }
+.aic-hello-open span { font-size: 13.5px; line-height: 1.4; color: #0f2a4a; font-weight: 600; }
+.aic-hello-open small { font-size: 11.5px; color: #3d6382; }
+.aic-hello-open:focus-visible { outline: 2px solid var(--aic-blue); border-radius: 22px; }
+.aic-hello .aic-teaser-x { color: #4b6c88; position: relative; z-index: 1; }
+.aic-hello .aic-teaser-x:hover { color: #0f2a4a; }
+
+/* "Hello!" letters: pop in one by one, then a gentle wave */
+.aic-hw { display: inline-flex; font-family: 'Plus Jakarta Sans', 'Inter', 'Segoe UI', sans-serif; font-size: 40px; font-weight: 800; line-height: 1; letter-spacing: 0.01em; }
+.aic-hw i {
+  font-style: normal; display: inline-block; transform-origin: 50% 90%;
+  background: linear-gradient(180deg, #5fe3ff 0%, #22b8f0 45%, #1f7ae0 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(13, 70, 140, 0.35)) drop-shadow(0 4px 8px rgba(34, 184, 240, 0.35));
+  animation: aic-letter 0.7s cubic-bezier(0.34, 1.8, 0.64, 1) calc(0.35s + var(--i) * 0.09s) both,
+             aic-letter-wave 2.8s ease-in-out calc(1.6s + var(--i) * 0.12s) infinite;
+}
+.aic-hw i:last-child { background: linear-gradient(180deg, #a7f3d0, #34d399 50%, #0ea5a4); -webkit-background-clip: text; background-clip: text; }
+.aic-hello-open .aic-hw { font-size: 34px; margin-bottom: 2px; }
+
+/* ---------- welcome greeting inside the chat ---------- */
+.aic-greet { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 6px; padding: 6px 0 2px; }
+.aic-greet-bubble {
+  position: relative; padding: 10px 18px 12px; border-radius: 30px 30px 8px 30px; margin-bottom: 44px;
+  background:
+    radial-gradient(120% 90% at 20% 0%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(155deg, #effbff 0%, #cdeffd 45%, #b9f0e4 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 14px 30px rgba(6, 20, 60, 0.4), inset 0 -6px 14px rgba(56, 189, 248, 0.18);
+  transform-origin: 100% 100%;
+  animation: aic-hello-in 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both;
+}
+.aic-greet-bubble::before { content: ''; position: absolute; left: 18px; top: 6px; width: 50%; height: 10px; border-radius: 999px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0)); }
+.aic-greet-bubble::after { content: ''; position: absolute; right: -11px; bottom: 4px; width: 22px; height: 18px; background: linear-gradient(135deg, #c6eefb, #b9f0e4); clip-path: polygon(0 0, 100% 70%, 0 100%); }
+.aic-greet-bot { width: 82px; height: 100px; animation: aic-greet-bot-in 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.aic-greet-bot .aic-robot { filter: drop-shadow(0 10px 18px rgba(37, 99, 235, 0.5)); }
+.aic-greet .aic-r-wave { animation: aic-wave 0.55s ease-in-out 0.6s 5 both, aic-wave-idle 12s ease-in-out 6s infinite; }
+
+@keyframes aic-hello-in { 0% { opacity: 0; transform: translate(18px, 18px) scale(0.2) rotate(8deg); } 70% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes aic-hello-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+@keyframes aic-letter { 0% { opacity: 0; transform: translateY(18px) scale(0.2) rotate(-14deg); } 60% { opacity: 1; transform: translateY(-6px) scale(1.18) rotate(4deg); } 100% { opacity: 1; transform: none; } }
+@keyframes aic-letter-wave { 0%, 70%, 100% { transform: translateY(0) scale(1); } 80% { transform: translateY(-5px) scale(1.08); } 90% { transform: translateY(1px) scale(0.98); } }
+@keyframes aic-greet-bot-in { 0% { opacity: 0; transform: translateY(30px) scale(0.6); } 100% { opacity: 1; transform: none; } }
+
+/* ---------- home-page entrance ("game start") ---------- */
+.aic-fx { position: absolute; inset: 0; pointer-events: none; }
+.aic.is-intro .aic-launch { animation: aic-arrive 1.6s cubic-bezier(0.3, 0.7, 0.25, 1) both; }
+.aic.is-intro .aic-badge, .aic.is-intro .aic-pulse { animation: aic-fade-in 0.4s ease 2.2s both; }
+.aic.is-intro .aic-r-eye { animation: aic-boot 0.7s steps(1) 1.55s both, aic-blink 4.8s infinite 2.6s; }
+.aic.is-intro .aic-r-antenna { animation: aic-boot-glow 0.6s ease 1.5s both, aic-antenna 2s ease-in-out infinite 2.1s; }
+.aic.is-intro .aic-r-wave { animation: aic-wave 0.55s ease-in-out 1.9s 4 both; }
+.aic.is-intro .aic-r-head { animation: aic-nod 0.6s ease 2.2s both; }
+.aic-trail {
+  position: absolute; left: 50%; top: 50%; width: 220px; height: 10px; border-radius: 999px;
+  transform-origin: 0 50%; transform: rotate(205deg);
+  background: linear-gradient(90deg, rgba(124, 178, 255, 0.9), rgba(139, 92, 246, 0.5) 40%, rgba(255, 122, 26, 0));
+  filter: blur(4px); animation: aic-trail 1.6s ease-out both;
+}
+.aic-shock {
+  position: absolute; left: 50%; bottom: 0; width: 70px; height: 18px; margin-left: -35px; border-radius: 50%;
+  border: 3px solid rgba(124, 178, 255, 0.85); opacity: 0; animation: aic-shock 0.9s ease-out 1.35s both;
+}
+.aic-shock--2 { border-color: rgba(255, 162, 76, 0.8); animation-delay: 1.5s; }
+.aic-spark {
+  position: absolute; left: 50%; top: 60%; width: 6px; height: 6px; margin: -3px; border-radius: 50%;
+  background: #ffd29a; box-shadow: 0 0 10px #ff9d57; opacity: 0;
+  animation: aic-spark 0.9s ease-out calc(1.4s + var(--d)) both;
+}
+.aic-spark:nth-child(even) { background: #bfe1ff; box-shadow: 0 0 10px #7cb2ff; }
+
+/* ---------- motion ---------- */
+@keyframes aic-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes aic-shadow { 0%, 100% { transform: scaleX(1); opacity: 0.9; } 50% { transform: scaleX(0.78); opacity: 0.5; } }
+@keyframes aic-antenna { 0%, 100% { transform: scale(1); filter: brightness(1); } 50% { transform: scale(1.25); filter: brightness(1.4) drop-shadow(0 0 4px #ff9d57); } }
+@keyframes aic-wave { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(32deg); } }
+@keyframes aic-wave-idle { 0%, 88%, 100% { transform: rotate(0); } 90%, 94%, 98% { transform: rotate(30deg); } 92%, 96% { transform: rotate(4deg); } }
+@keyframes aic-arm-rest { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-6deg); } }
+@keyframes aic-scan { to { stroke-dashoffset: -240; } }
+@keyframes aic-think { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes aic-nod { 0%, 100% { transform: rotate(0); } 40% { transform: rotate(-8deg) translateY(1px); } 70% { transform: rotate(4deg); } }
+@keyframes aic-arrive {
+  0% { transform: translate(-46vw, -60vh) scale(2.4) rotate(-25deg); opacity: 0; }
+  12% { opacity: 1; }
+  55% { transform: translate(-14vw, -26vh) scale(1.6) rotate(12deg); }
+  80% { transform: translate(0, 6px) scale(1.15, 0.82) rotate(0); }
+  90% { transform: translate(0, -12px) scale(0.95, 1.08); }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes aic-trail { 0% { opacity: 0; width: 40px; } 25% { opacity: 1; } 75% { opacity: 0.8; width: 260px; } 100% { opacity: 0; width: 0; } }
+@keyframes aic-shock { 0% { opacity: 1; transform: scale(0.3); } 100% { opacity: 0; transform: scale(2.6); } }
+@keyframes aic-spark { 0% { opacity: 1; transform: rotate(var(--a)) translateX(0) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(64px) scale(0.2); } }
+@keyframes aic-boot { 0% { opacity: 0; transform: scaleY(0.1); } 30% { opacity: 1; transform: scaleY(1); } 45% { opacity: 0.2; } 60% { opacity: 1; transform: scaleY(1); } 100% { opacity: 1; transform: scaleY(1); } }
+@keyframes aic-boot-glow { 0% { opacity: 0.2; } 50% { opacity: 1; transform: scale(1.8); filter: drop-shadow(0 0 8px #ff9d57); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes aic-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes aic-hello-word { 0% { opacity: 0; transform: scale(0.4) rotate(-8deg); } 100% { opacity: 1; transform: none; } }
+
+@keyframes aic-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes aic-pulse { 0% { transform: scale(0.9); opacity: 0.9; } 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes aic-rotate { to { transform: rotate(360deg); } }
+@keyframes aic-blink { 0%, 44%, 48%, 100% { transform: scaleY(1); } 46% { transform: scaleY(0.08); } }
+@keyframes aic-look { 0%, 100% { transform: translateX(-35%); } 50% { transform: translateX(35%); } }
+@keyframes aic-pop { from { opacity: 0; transform: translateY(10px) scale(0.9); } to { opacity: 1; transform: none; } }
+@keyframes aic-open { from { opacity: 0; transform: translateY(16px) scale(0.92); } to { opacity: 1; transform: none; } }
+@keyframes aic-spin-in { from { transform: rotate(-90deg) scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes aic-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes aic-caret { 50% { opacity: 0; } }
+@keyframes aic-dot { 0%, 80%, 100% { transform: translateY(0); opacity: 0.5; } 40% { transform: translateY(-5px); opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .aic *, .aic { animation: none !important; transition: none !important; }
+}
