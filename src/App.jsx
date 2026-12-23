@@ -98,6 +98,9 @@ import EditProfile from './screen/Pages/makeprofile/EditProfile';
 
 import './App.css';
 
+// Loaded only when opened: it brings the 3D engine with it
+const DemoJetour = React.lazy(() => import('./screen/Demo/DemoJetour'));
+
 
 // ─────────────────────────────────────────────────────────────
 // Protected Route
@@ -193,7 +196,8 @@ const ROUTES_WITHOUT_LAYOUT = [
   '/demobag',
   '/democard',
   '/demosaloon',
-  '/demophone'
+  '/demophone',
+  '/demojetour'
 ];
 
 
@@ -585,6 +589,11 @@ function App() {
           <Route
             path="/demoperfume"
             element={<DemoPerfume />}
+          />
+
+          <Route
+            path="/demojetour"
+            element={<React.Suspense fallback={null}><DemoJetour /></React.Suspense>}
           />
 
 
