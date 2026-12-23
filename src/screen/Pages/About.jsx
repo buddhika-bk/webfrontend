@@ -23,15 +23,15 @@ import storyImage from '../../assets/story.jpeg';
 const teamMembers = [
   {
     name: 'Buddhika Kaveeja',
-    role: 'CEO & Lead Developer',
-    description: 'Leads business strategy and hands-on software development, turning client needs into practical digital products.',
+    role: 'CTO & Lead Developer',
+    description: 'Leading the technical vision and development of innovative digital solutions. Oversees the engineering team and ensures high-quality code.',
     image: '/images/team/buddhika-kaveeja.png',
     linkedin: 'https://www.linkedin.com/in/buddhika-kaveeja-955166296/',
   },
   {
     name: 'Ruchira Ransika',
-    role: 'Director & Head of Operations',
-    description: 'Oversees daily operations, coordinates team workflows and keeps project delivery and client support running smoothly.',
+    role: 'CEO',
+    description: 'Owning the vision, revenue & cash flow while keeping the team aligned and closing the digital gap day to day operations, reviewing KPIs, pipeline health &delivery bottlenecks, for strategic performance.',
     image: '/images/team/ruchira-ransika.webp',
     linkedin: 'https://www.linkedin.com/in/ruchira-ransika-926a841b1/',
   },
