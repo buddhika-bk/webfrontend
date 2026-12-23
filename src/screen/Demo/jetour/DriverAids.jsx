@@ -11,9 +11,9 @@ export default function DriverAids() {
   const [step, setStep] = useState(0); const [steer, setSteer] = useState(0); const [say, setSay] = useState({ m: '', tone: '' }); const [won, setWon] = useState(false);
 
   useEffect(() => {
-    let dead = false; let raf = 0; let seen = false; let asked = false;
+    let dead = false; let raf = 0; let seen = false; let asked = false; let up = false;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches; if (still) setPlaying(false);
-    const loop = (t) => { raf = 0; if (dead || !seen) return; api.current?.draw(t); raf = requestAnimationFrame(loop); };
+    const loop = (t) => { raf = 0; if (dead || !seen) return; if (up) api.current?.draw(t); raf = requestAnimationFrame(loop); };
     const load = () => {
       asked = true;
       import('./assist').then(({ createAssist }) => {
@@ -23,10 +23,10 @@ export default function DriverAids() {
           onStatus: (m, tone) => setSay({ m, tone }), onParked: () => setWon(true),
           onProgress: (s, i) => { if (bar.current) bar.current.value = s; setStep(i); },
         });
-        setState('ready');
+        return api.current.ready().then(() => { if (dead) return; up = true; setState('ready'); });
       }).catch(() => { if (!dead) setState('plain'); });
     };
-    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting && !asked) load(); }, { rootMargin: '100%' });
+    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting && !asked) load(); }, { rootMargin: '300% 0px' });
     const view = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !raf) raf = requestAnimationFrame(loop); });
     near.observe(box.current); view.observe(box.current);
     const ro = new ResizeObserver(() => api.current?.resize()); ro.observe(cv.current);

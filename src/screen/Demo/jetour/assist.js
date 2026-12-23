@@ -162,6 +162,10 @@ export function createAssist(canvas, { small, still, inset, onStatus, onProgress
 
   return {
     draw, resize,
+    ready: async () => { // prepare the graphics in the background, so the first picture does not freeze the page
+      await renderer.compileAsync(scene, cam);
+      const { fog } = scene; scene.fog = null; const inside = renderer.compileAsync(scene, top); scene.fog = fog; await inside; // the car's own screen has no fog
+    },
     mode: (m) => { mode = m; t = 0; said = ''; orbit = [0, 0]; if (m === 'park' && auto) { s = still ? 0.55 : 0; rest = 0; sent = -1; } },
     play: (on) => { playing = on; if (on && s >= 1) { s = 0; rest = 0; } },
     seek: (v) => { s = clamp(v); rest = 0; sent = s; const p = parkAt(s); onProgress?.(s, p.step); },

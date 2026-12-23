@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { COLOURS, DIR, OFFICIAL, PLACES, SCENES, SPECS, TECH } from './jetour/content';
+import { COLOURS, CUT, DIR, OFFICIAL, PLACES, SCENES, SPECS } from './jetour/content';
 import useScrub from './jetour/useScrub';
+import CarScreen from './jetour/CarScreen';
 import DriverAids from './jetour/DriverAids';
 import Photos from './jetour/Photos';
 import Beneath from './jetour/Beneath';
-import MeetT1 from './jetour/MeetT1';
-import Compare from './jetour/Compare';
+import Packages from './jetour/Packages';
 import './DemoJetour.css';
 
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -18,7 +18,7 @@ function Gauge({ value, max, unit, label, on }) {
   const [n, setN] = useState(0);
   useEffect(() => {
     if (!on) return undefined; if (reduced()) { setN(value); return undefined; }
-    let raf; const t0 = performance.now() + 900;
+    let raf; const t0 = performance.now() + 2300;
     const run = (t) => { const k = clamp((t - t0) / 1500); setN(value * (1 - (1 - k) ** 3)); if (k < 1) raf = requestAnimationFrame(run); };
     raf = requestAnimationFrame(run); return () => cancelAnimationFrame(raf);
   }, [on, value]);
@@ -36,9 +36,9 @@ function Gauge({ value, max, unit, label, on }) {
   );
 }
 
-const CHAPTERS = [['Start', 0], ['Front', 0.2], ['Side', 0.38], ['Back', 0.535], ['Steel', 0.735], ['Drive', 0.88]];
+const CHAPTERS = [['Start', 0], ['Front', 0.172], ['Side', 0.38], ['Back', 0.535], ['Steel', 0.735], ['Drive', 0.88]];
 
-/* ── The film: one walk around the car, dawn to night ─────────────────── */
+/* ── The film: six shots of the car, from a dark studio to a mountain road ── */
 function Film() {
   const sec = useRef(null); const canvas = useRef(null); const hero = useRef(null); const notes = useRef([]); const pin = useRef(null); const face = useRef(null);
   const [state, setState] = useState('loading'); // loading | ready | plain
@@ -48,15 +48,15 @@ function Film() {
     let film; let raf = 0; let dead = false; let visible = true; let chapter = 0;
     const el = sec.current; const cv = canvas.current;
     const small = Math.min(window.innerWidth, window.innerHeight) < 700;
-    new Image().src = `${DIR}/360/snow/${small ? 's' : 'l'}/21.webp`; // first view, fetched while the 3D engine loads
+    new Image().src = `${DIR}/open/studio${small ? '-m' : ''}.webp`; // first view, fetched while the 3D engine loads
     const progress = () => clamp(-el.getBoundingClientRect().top / Math.max(1, el.offsetHeight - window.innerHeight));
     const words = (p) => {
-      const h = 1 - smooth(0.05, 0.11, p); hero.current.style.opacity = h; hero.current.style.visibility = h < 0.01 ? 'hidden' : 'visible';
+      const h = 1 - smooth(0.04, 0.085, p); hero.current.style.opacity = h; hero.current.style.visibility = h < 0.01 ? 'hidden' : 'visible';
       SCENES.forEach((s, i) => {
         const n = notes.current[i]; if (!n) return; const o = smooth(s.from, s.from + 0.035, p) * (1 - smooth(s.to - 0.03, s.to, p));
         n.style.opacity = o; n.style.visibility = o < 0.01 ? 'hidden' : 'visible'; n.style.setProperty('--turn', `${(1 - smooth(s.from, s.from + 0.05, p)) * 38 - smooth(s.to - 0.03, s.to, p) * 38}deg`);
       });
-      let c = 0; CHAPTERS.forEach(([, x], i) => { if (p > x - 0.08) c = i; }); if (c !== chapter) { chapter = c; setAt(c); }
+      const c = CUT.filter((x) => p > x).length; if (c !== chapter) { chapter = c; setAt(c); }
       face.current.style.opacity = 1 - smooth(0.955, 0.985, p);
     };
     const loop = (t) => { if (dead) return; if (visible) { film?.set(progress()); words(film ? film.draw(t) : progress()); } raf = requestAnimationFrame(loop); };
@@ -74,8 +74,8 @@ function Film() {
   return (
     <section className={`jt-film is-${state}`} ref={sec} id="film">
       <div className="jt-film-pin" ref={pin}>
-        <canvas ref={canvas} className="jt-canvas" role="img" aria-label="The Jetour T2 turning in a hill landscape as you scroll" />
-        {state === 'plain' && <img className="jt-plain" src={`${DIR}/360/snow/l/21.webp`} alt="Jetour T2 from the front corner" />}
+        <canvas ref={canvas} className="jt-canvas" role="img" aria-label="The Jetour T2 lit up at dusk, then driving through a tunnel, then from the side, from behind, stripped to its steel frame and on a mountain road" />
+        {state === 'plain' && <img className="jt-plain" src={`${DIR}/open/studio.webp`} alt="Jetour T2 from the front corner" />}
         <div className="jt-hero" ref={hero}>
           <div className="jt-hero-copy">
             <h1><span>139 km on battery.</span> <span>1,000 km in all.</span></h1>
@@ -110,29 +110,28 @@ function Film() {
   );
 }
 
-/* ── Cabin: the camera drops through the roof, into the driver's seat, out over the luggage ── */
+/* ── Cabin: the camera drops through the roof, into the driver's seat, up at the glass roof ── */
 const LAYERS = [
   { z: 0, h: 'Lift the roof off', p: 'Five seats, a flat load floor behind them, and a 64-inch glass roof when the lid is back on.' },
   { z: 1900, h: 'Sit behind the wheel', p: 'One 15.6-inch screen in the middle, grab handles where you need them, and real switches within reach.' },
-  { z: 3800, h: 'Pack for a week', p: 'More than 50 places to put things. The rear seats fold flat when the car has to be the tent.' },
+  { z: 3800, h: 'Look up', p: 'Glass runs over both rows of seats. Fold the back ones flat and you can sleep under it.' },
 ];
 function Cabin() {
   const ref = useScrub((p, el) => {
     const cam = smooth(0.24, 0.46, p) * 1900 + smooth(0.6, 0.82, p) * 1900;
     el.style.setProperty('--cam', `${cam}px`);
     el.style.setProperty('--tilt', `${(1 - smooth(0, 0.16, p)) * 62}deg`);
-    el.style.setProperty('--roll', `${(1 - smooth(0.6, 0.86, p)) * -16}deg`);
     LAYERS.forEach((l, i) => {
       const d = cam - l.z; const seen = d > 0 ? 1 - smooth(200, 820, d) : smooth(-1850, -1050, d);
       el.style.setProperty(`--o${i}`, seen); el.style.setProperty(`--t${i}`, d > 0 ? 1 - smooth(20, 380, d) : smooth(-420, -20, d));
     });
   });
-  const pics = [['plan', 'The T2 from above with its roof removed, showing green seats'], ['cockpit', 'Driver’s view of the T2 dashboard with green trim'], ['packed', 'The T2 from above with every door open and luggage in the back']];
+  const pics = [['plan', 'The T2 from above with its roof removed, showing green seats'], ['cockpit', 'Driver’s view of the T2 dashboard with green trim'], ['sky', 'Looking up at the glass roof from the front seats of the T2']];
   return (
     <section className="jt-cabin" ref={ref} id="cabin">
       <div className="jt-cabin-pin">
         <div className="jt-cabin-world">
-          {pics.map(([k, alt], i) => <img key={k} className={`jt-lay jt-lay--${k}`} src={`${DIR}/${k}.webp`} alt={alt} loading="lazy" style={{ '--z': `${-LAYERS[i].z}px`, '--o': `var(--o${i})` }} />)}
+          {pics.map(([k, alt], i) => <img key={k} className={`jt-lay jt-lay--${k}`} src={`${DIR}/${k}.webp`} srcSet={k === 'sky' ? `${DIR}/sky-m.webp 1600w, ${DIR}/sky.webp 3200w` : undefined} sizes={k === 'sky' ? 'max(100vw, 178vh)' : undefined} alt={alt} loading="lazy" style={{ '--z': `${-LAYERS[i].z}px`, '--o': `var(--o${i})` }} />)}
         </div>
         {LAYERS.map((l, i) => <div className="jt-cabin-note" key={l.h} style={{ opacity: `var(--t${i})` }}><h2>{l.h}</h2><p>{l.p}</p></div>)}
       </div>
@@ -217,20 +216,14 @@ export default function DemoJetour() {
     <div className="jt">
       <header className="jt-nav">
         <a href="#film" onClick={go} className="jt-mark">T2</a>
-        <nav aria-label="Page">{[['cabin', 'Cabin'], ['terrain', 'Terrain'], ['technology', 'Technology'], ['photos', 'Photos'], ['colours', 'Colours'], ['specs', 'Specs'], ['t1', 'T1'], ['compare', 'Compare']].map(([k, l]) => <a key={k} href={`#${k}`} onClick={go}>{l}</a>)}</nav>
+        <nav aria-label="Page">{[['cabin', 'Cabin'], ['terrain', 'Terrain'], ['technology', 'Technology'], ['photos', 'Photos'], ['colours', 'Colours'], ['specs', 'Specs'], ['packages', 'Packages']].map(([k, l]) => <a key={k} href={`#${k}`} onClick={go}>{l}</a>)}</nav>
         <Link to="/webservice" className="jt-by">Demo by WebPoint.lk</Link>
       </header>
       <main>
         <Film />
         <Cabin />
         <Terrain />
-        <section className="jt-tech">
-          <img src={`${DIR}/tech.webp`} alt="The T2 dashboard with its 15.6-inch centre screen" loading="lazy" />
-          <div>
-            <h2>What it does for you</h2>
-            <dl>{TECH.map(([h, p]) => <div key={h}><dt>{h}</dt><dd>{p}</dd></div>)}</dl>
-          </div>
-        </section>
+        <CarScreen />
         <DriverAids />
         <Photos />
         <Turntable />
@@ -239,8 +232,7 @@ export default function DemoJetour() {
           <div className="jt-spec-grid">{SPECS.map(([h, rows]) => <table key={h}><caption>{h}</caption><tbody>{rows.map(([k, v]) => <tr key={k}><th scope="row">{k}</th><td>{v}</td></tr>)}</tbody></table>)}</div>
         </section>
         <Beneath />
-        <MeetT1 />
-        <Compare />
+        <Packages />
       </main>
       <footer className="jt-end">
         <div className="jt-end-in">

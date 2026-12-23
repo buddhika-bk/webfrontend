@@ -2,51 +2,16 @@
 export const DIR = '/images/demo/jetour';
 export const OFFICIAL = 'https://www.euromotors.lk/jetour-t2.html';
 
-/* The scroll film. `p` = place in the scroll (0-1), `f` = 360° frame (10° each, 0 = rear, 9 = side, 18 = front).
-   The camera walks once around the car, from the front corner to the far side. */
-export const KEYS = [
-  { p: 0.0, f: 21, x: 0.13, y: 0.03, el: 4.5, zoom: 1.16, dist: 0, spin: 0, scan: 0, bg: 'road', line: '#27e0ff', line2: '#ff6a3d', tint: '#f6ebe2' },
-  { p: 0.07, f: 21, x: 0.13, y: 0.03, el: 4.5, zoom: 1.16, dist: 3, spin: 0, scan: 0, bg: 'road', line: '#27e0ff', line2: '#ff6a3d', tint: '#f6ebe2' },
-  { p: 0.17, f: 18, x: 0.17, y: -0.03, el: 3.5, zoom: 1.12, dist: 14, spin: 0, scan: 0, bg: 'track', line: '#5cf2ff', line2: '#7a5cff', tint: '#fbf6ea' },
-  { p: 0.23, f: 18, x: 0.17, y: -0.03, el: 3.5, zoom: 1.12, dist: 18, spin: 0, scan: 0, bg: 'track', line: '#5cf2ff', line2: '#7a5cff', tint: '#fbf6ea' },
-  { p: 0.35, f: 9, x: 0.15, y: -0.03, el: 3.5, zoom: 0.98, dist: 34, spin: 0, scan: 0, bg: 'water', line: '#c9ff4a', line2: '#19d3ff', tint: '#eef2f8' },
-  { p: 0.41, f: 9, x: 0.15, y: -0.03, el: 3.5, zoom: 0.98, dist: 38, spin: 0, scan: 0, bg: 'water', line: '#c9ff4a', line2: '#19d3ff', tint: '#eef2f8' },
-  { p: 0.51, f: -1, x: -0.17, y: -0.03, el: 5, zoom: 1.12, dist: 56, spin: 0, scan: 0, bg: 'back', line: '#ffc23d', line2: '#ff3d8b', tint: '#fbf4e6' },
-  { p: 0.56, f: -1, x: -0.17, y: -0.03, el: 5, zoom: 1.12, dist: 60, spin: 0, scan: 0, bg: 'back', line: '#ffc23d', line2: '#ff3d8b', tint: '#fbf4e6' },
-  { p: 0.64, f: -9, x: 0.15, y: -0.03, el: 3.5, zoom: 0.98, dist: 76, spin: 0, scan: 0, bg: 'forest', line: '#39d5ff', line2: '#b04bff', tint: '#dfe4e0' },
-  { p: 0.71, f: -9, x: 0.15, y: -0.03, el: 3.5, zoom: 0.98, dist: 76, spin: 0, scan: 1, bg: 'forest', line: '#39d5ff', line2: '#b04bff', tint: '#dfe4e0' },
-  { p: 0.76, f: -9, x: 0.15, y: -0.03, el: 3.5, zoom: 0.98, dist: 76, spin: 0, scan: 1, bg: 'forest', line: '#39d5ff', line2: '#b04bff', tint: '#dfe4e0' },
-  { p: 0.82, f: -9, x: 0.15, y: -0.03, el: 3.5, zoom: 0.98, dist: 84, spin: 1, scan: 0, bg: 'road', line: '#e6ff3c', line2: '#ff2f92', tint: '#f6ebe2' },
-  { p: 0.93, f: -9, x: 0.15, y: -0.03, el: 3.5, zoom: 0.94, dist: 190, spin: 1, scan: 0, bg: 'road', line: '#e6ff3c', line2: '#ff2f92', tint: '#f6ebe2' },
-  { p: 1.0, f: -14, x: 0, y: -0.03, el: 4, zoom: 0.8, dist: 240, spin: 1, scan: 0, bg: 'road', dark: 1, line: '#090a14', line2: '#090a14', tint: '#1c1c22' },
-];
-
-/* The places behind the car. `hor` = where the horizon sits in the picture (0 = top), `at` = which part stands
-   behind the middle of the screen, `sun` = colour of the light on the car's edges, `wet` = reflection,
-   `nd` = how far a bright sky is held back so white words stay readable, `drop` = lower the horizon a little. */
-export const PLATES = {
-  road: { src: 'road', hor: 0.56, at: 0.5, nd: 0.35, sun: '#ffd9b4', wet: 0 },
-  track: { src: 'track', hor: 0.4, at: 0.5, nd: 0.8, sun: '#fff0c4', wet: 0 },
-  water: { src: 'water', hor: 0.652, at: 0.5, nd: 0.7, drop: 0.06, sun: '#ffd9e6', wet: 1 },
-  back: { src: 'back', hor: 0.71, at: 0.62, nd: 0.9, sun: '#fff0d8', wet: 0 },
-  forest: { src: 'forest', hor: 0.66, at: 0.5, nd: 0.4, sun: '#dff0ee', wet: 0 },
-};
-
-// Words that stand in the landscape behind the car, each facing the camera at its own frame.
-export const SIGNS = [
-  { f: 21, from: -0.1, to: 0.15, text: 'JETOUR', color: ['#ffffff', '#ffd9a8'] },
-  { f: 18, from: 0.1, to: 0.3, text: '2,006', color: ['#ffffff', '#8df3ff'] },
-  { f: 9, from: 0.26, to: 0.48, text: '4,785', color: ['#ffffff', '#d8ff7a'] },
-  { f: -1, from: 0.44, to: 0.6, text: 'T2', color: ['#fff6d8', '#ffc23d'] },
-  { f: -9, from: 0.58, to: 0.785, text: '80%', color: ['#ffffff', '#8fdcff'] },
-  { f: -9, from: 0.785, to: 0.985, text: '1,000 km', color: ['#f6ffc2', '#e6ff3c'] },
-];
+/* The scroll film: six shots (see shots.js). `CUT` = the places in the scroll, 0-1, where one gives way to the next. */
+export const CUT = [0.092, 0.283, 0.46, 0.605, 0.79];
+// The two accent colours the panels take in each shot.
+export const TINTS = [['#8fd0ff', '#ffb27a'], ['#e9dccb', '#8fd0ff'], ['#a9c8ff', '#ffb9a0'], ['#ff7a52', '#8a94b8'], ['#9fd4ff', '#dfe9f5'], ['#ffe2b0', '#8fc0e8']];
 
 export const SCENES = [
-  { id: 'width', at: 0.2, from: 0.13, to: 0.265, side: 'l', h: 'Two metres wide', p: 'The T2 is 2,006 mm across, with squared shoulders and a wide track.' },
-  { id: 'length', at: 0.38, from: 0.3, to: 0.45, side: 'l', h: '4,785 mm, nose to tail', p: 'It stands 1,875 mm tall, with an upright windscreen, a flat roof and roof rails with yellow tie-down points.' },
-  { id: 'rear', at: 0.535, from: 0.475, to: 0.59, side: 'r', h: 'One big back door', p: 'The tailgate is powered and swings out to the side, carrying the hard case with it.' },
-  { id: 'body', at: 0.735, from: 0.615, to: 0.785, side: 'l', h: 'Steel under the paint', p: 'High-strength steel makes up 80% of the body structure.', facts: [['32,000 N·m/deg', 'torsional stiffness'], ['147 kN', 'roof load resistance']] },
+  { id: 'width', at: 0.2, from: 0.115, to: 0.278, side: 'l', h: 'Two metres wide', p: 'The T2 is 2,006 mm across, with squared shoulders and a wide track.' },
+  { id: 'length', at: 0.38, from: 0.3, to: 0.452, side: 'l', h: '4,785 mm, nose to tail', p: 'It stands 1,875 mm tall, with an upright windscreen, a flat roof and roof rails with yellow tie-down points.' },
+  { id: 'rear', at: 0.535, from: 0.477, to: 0.597, side: 'r', h: 'One big back door', p: 'The tailgate is powered and swings out to the side, carrying the hard case with it.' },
+  { id: 'body', at: 0.735, from: 0.622, to: 0.782, side: 'l', h: 'Steel under the paint', p: 'High-strength steel makes up 80% of the body structure.', facts: [['32,000 N·m/deg', 'torsional stiffness'], ['147 kN', 'roof load resistance']] },
   { id: 'power', at: 0.88, from: 0.805, to: 0.955, side: 'l', h: 'Fuel and battery together', p: 'A 1.5-litre turbo petrol engine and two electric motors give a combined range of over 1,000 km.', facts: [['280 kW', 'combined power'], ['610 N·m', 'combined torque'], ['139 km', 'on battery alone (NEDC)']] },
 ];
 
@@ -58,9 +23,9 @@ export const PLACES = [
 ];
 
 export const TECH = [
+  ['A 15.6-inch screen', 'It runs on a Snapdragon 8155 chip. Your phone charges beside it on a 50 W wireless pad.'],
   ['See through the floor', 'The 540° camera joins a full surround view with a 180° view of the ground under the car.'],
   ['Help on the highway', 'Level 2 assistance keeps the lane, holds the gap to the car ahead and brakes for a hazard.'],
-  ['A 15.6-inch screen', 'It runs on a Snapdragon 8155 chip. Your phone charges beside it on a 50 W wireless pad.'],
   ['Power for the campsite', 'The car can run your equipment from its own battery, up to 3.3 kW.'],
 ];
 
