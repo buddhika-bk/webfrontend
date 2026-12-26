@@ -20,8 +20,8 @@
 .oc-muted a { color: var(--wp-sky); }
 
 .oc-products { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px,1fr)); gap: 10px; margin-bottom: 26px; }
-.oc-product { position: relative; display: grid; gap: 3px; padding: 14px 14px 14px 36px; border-radius: 16px; border: 1px solid var(--wp-stroke); background: rgba(255,255,255,.04); color: var(--wp-text); text-align: left; cursor: pointer; transition: border-color .25s, background .25s, transform .25s; }
-.oc-product i { position: absolute; left: 14px; top: 18px; width: 10px; height: 10px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 10px var(--acc); }
+.oc-product { position: relative; display: grid; gap: 3px; align-content: start; padding: 14px; border-radius: 16px; border: 1px solid var(--wp-stroke); background: rgba(255,255,255,.04); color: var(--wp-text); text-align: left; cursor: pointer; transition: border-color .25s, background .25s, transform .25s; }
+.oc-product img { margin-bottom: 7px; }
 .oc-product b { font-family: var(--wp-font-display); font-size: 15px; }
 .oc-product small { color: var(--wp-faint); font-size: 12px; }
 .oc-product:hover { transform: translateY(-2px); border-color: var(--wp-stroke-strong); }
@@ -65,7 +65,6 @@
 .oc-summary { position: sticky; top: 100px; display: grid; gap: 14px; padding: 24px; }
 .oc-summary h3 { font-size: 17px !important; font-weight: 700 !important; }
 .oc-sum-product { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; border: 1px solid var(--wp-stroke); background: rgba(255,255,255,.04); }
-.oc-sum-product i { width: 12px; height: 12px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 12px var(--acc); }
 .oc-sum-product b { display: block; font-family: var(--wp-font-display); }
 .oc-sum-product small { color: var(--wp-faint); font-size: 12.5px; }
 .oc-sum-line { display: flex; justify-content: space-between; font-size: 14px; color: var(--wp-muted); }

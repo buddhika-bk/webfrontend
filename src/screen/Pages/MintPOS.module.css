@@ -101,3 +101,10 @@
 
 .page:global(#mint-pos-page) .centerHeading h2>span,.page:global(#mint-pos-page) .industryStrip b,.page:global(#mint-pos-page) .planTop b,.page:global(#mint-pos-page) .planButton { color:#24523d!important; }
 .page:global(#mint-pos-page) .actualPrice>span,.page:global(#mint-pos-page) .actualPrice>small { color:#345c48!important; font-size:14px; }
+
+/* Product logo */
+.page:global(#mint-pos-page) .brandName { font-size:25px; line-height:1; font-weight:750; letter-spacing:-.6px; color:#144b36!important; }
+@media(max-width:760px) { .page:global(#mint-pos-page) .brandName { font-size:21px; }.page:global(#mint-pos-page) .brand img { width:36px!important; height:36px!important; } }
+@media(max-width:480px) { .page:global(#mint-pos-page) .navCta { white-space:nowrap; font-size:13px; padding:10px 12px; }.page:global(#mint-pos-page) .navCta svg { display:none; }.page:global(#mint-pos-page) .navInner { padding:0 14px; } }
+@media(max-width:480px) { .page:global(#mint-pos-page) .navInner,.page:global(#mint-pos-page) .brand { gap:8px; } }
+@media(max-width:380px) { .page:global(#mint-pos-page) .navInner { padding:0 8px; } }

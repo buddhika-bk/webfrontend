@@ -1,81 +1,215 @@
 import { useRef, useState } from 'react';
-import { FiArrowLeft, FiArrowRight, FiAward, FiBookOpen, FiCheck, FiChevronDown, FiDownload, FiFileText, FiMoon, FiRefreshCw, FiSearch, FiSend, FiSun, FiX, FiZap } from 'react-icons/fi';
-import { lmsLessons, lmsScreens, lmsTutorExamples } from './lmsContent';
-import s from './LmsWorkspace.module.css';
+import {
+  FiBarChart2, FiBell, FiBookOpen, FiCalendar, FiCheck, FiCheckSquare, FiChevronLeft, FiClipboard,
+  FiEdit3, FiGrid, FiMessageSquare, FiMoon, FiRefreshCw, FiSend, FiSun, FiTrendingUp, FiUsers,
+} from 'react-icons/fi';
+import { areas, attendanceSoFar, calendar, classList, firstMessages, lessonNotes, modules, news, quiz } from './lmsContent';
+import './LmsWorkspace.css';
 
-export default function LmsWorkspace(){
-  const [screen,setScreen]=useState('Home');
-  const [dark,setDark]=useState(false);
-  const [view,setView]=useState('interactive');
-  const [reference,setReference]=useState('');
-  const [search,setSearch]=useState('');
-  const [filter,setFilter]=useState('All');
-  const [selected,setSelected]=useState(null);
-  const [progress,setProgress]=useState(()=>Object.fromEntries(lmsLessons.map(l=>[l.id,l.progress])));
-  const [questionIndex,setQuestionIndex]=useState(0);
-  const [choice,setChoice]=useState(null);
-  const [checked,setChecked]=useState(false);
-  const [answers,setAnswers]=useState({});
-  const [assignment,setAssignment]=useState(false);
-  const [note,setNote]=useState('');
-  const [gameLevel,setGameLevel]=useState(1);
-  const [gameActive,setGameActive]=useState(false);
-  const [gameChoice,setGameChoice]=useState('');
-  const [xp,setXp]=useState(0);
-  const [coins,setCoins]=useState(0);
-  const [wardrobe,setWardrobe]=useState(false);
-  const [avatar,setAvatar]=useState('🎓');
-  const [tutorLanguage,setTutorLanguage]=useState('English');
-  const [tutorQuestion,setTutorQuestion]=useState('');
-  const [conversation,setConversation]=useState([]);
-  const [messages,setMessages]=useState([]);
-  const [messageDraft,setMessageDraft]=useState('');
-  const [attachment,setAttachment]=useState('');
-  const [profile,setProfile]=useState({name:'Demo learner',grade:'Grade 6',language:'English'});
-  const [profileDraft,setProfileDraft]=useState(profile);
-  const [asTable,setAsTable]=useState(false);
-  const [status,setStatus]=useState('');
-  const scroll=useRef(null);
-  const lesson=lmsLessons.find(l=>l.id===selected);
-  const quiz=lesson?.quiz[questionIndex];
-  const current=lmsScreens.find(row=>row[0]===screen);
-  const attempts=Object.values(answers);
-  const accuracy=attempts.length?Math.round(attempts.filter(Boolean).length/attempts.length*100):0;
-  const completed=Object.values(progress).filter(value=>value===100).length;
-  const overall=Math.round(Object.values(progress).reduce((a,b)=>a+b,0)/lmsLessons.length);
-  const shown=lmsLessons.filter(l=>l.name.toLowerCase().includes(search.toLowerCase())&&(filter==='All'||filter==='In progress'&&progress[l.id]>0&&progress[l.id]<100||filter==='Not started'&&progress[l.id]===0||filter==='Completed'&&progress[l.id]===100));
-  function navigate(name,id=null){setScreen(name);setSelected(id);setSearch('');setFilter('All');setQuestionIndex(0);setChoice(null);setChecked(false);setStatus('');setReference('');setGameActive(false);if(!lmsScreens.find(row=>row[0]===name)?.[2])setView('interactive');if(scroll.current)scroll.current.scrollTop=0;}
-  function checkAnswer(){if(choice===null||checked)return;setAnswers(a=>({...a,[`${selected}-${questionIndex}`]:choice===quiz.answer}));setChecked(true);setStatus(choice===quiz.answer?'Correct. '+quiz.explanation:'Try the explanation: '+quiz.explanation);}
-  function nextQuestion(){if(questionIndex+1<lesson.quiz.length){setQuestionIndex(questionIndex+1);setChoice(null);setChecked(false);setStatus('');}else{setProgress(p=>({...p,[selected]:100}));setSelected(null);setStatus('Sample practice complete. Your preview progress has been updated.');}}
-  function askTutor(event,exampleIndex=null){event?.preventDefault();const found=exampleIndex===null?lmsTutorExamples.findIndex(e=>e.question.toLowerCase()===tutorQuestion.trim().toLowerCase()):exampleIndex;const question=found>=0?lmsTutorExamples[found].question:tutorQuestion.trim();if(!question)return;const answer=found>=0?lmsTutorExamples[found].answers[tutorLanguage]:'This preview has prepared examples for fractions, the Pythagorean relation and percentages. Choose one of the example questions to explore an explanation. A live AI tutor is not connected.';setConversation(c=>[...c,{question,answer,language:tutorLanguage}]);setTutorQuestion('');}
-  function sendMessage(event){event.preventDefault();if(!messageDraft.trim()&&!attachment)return;setMessages(m=>[...m,{text:messageDraft.trim(),file:attachment}]);setMessageDraft('');setAttachment('');setStatus('Saved in the preview only. No teacher was contacted.');}
-  function finishLevel(event){event.preventDefault();if(Number(gameChoice)!==gameLevel+2){setStatus('Not quite. Try adding the two numbers again.');return;}setXp(xp+10);setCoins(coins+5);setGameLevel(gameLevel+1);setGameActive(false);setGameChoice('');setStatus('Sample level completed! +10 XP and +5 coins.');}
-  function reset(){navigate('Home');setDark(false);setView('interactive');setProgress(Object.fromEntries(lmsLessons.map(l=>[l.id,l.progress])));setAnswers({});setAssignment(false);setNote('');setGameLevel(1);setXp(0);setCoins(0);setConversation([]);setMessages([]);setMessageDraft('');setAttachment('');setProfile({name:'Demo learner',grade:'Grade 6',language:'English'});setProfileDraft({name:'Demo learner',grade:'Grade 6',language:'English'});setTutorQuestion('');setTutorLanguage('English');setWardrobe(false);setAvatar('🎓');setStatus('Learning demo reset.');}
-  const references=['home-light','home-dark','lessons','practice','tutes','game','tutor','messages','messages-wide','progress','progress-details'];
-  const screenshot=reference||(screen==='Home'&&dark?'home-dark':current[2])||'home-light';
-  return <section className={s.showcase} id="preview" aria-labelledby="lms-demo-heading">
-    <div className={s.previewHeading}><div><span>EXPLORE WEBPOINT LMS</span><h2 id="lms-demo-heading">A learning journey you can try.</h2></div><div className={s.viewSwitch} role="group" aria-label="LMS preview mode"><button aria-pressed={view==='interactive'} onClick={()=>setView('interactive')}>Try the demo</button><button aria-pressed={view==='screenshots'} onClick={()=>setView('screenshots')}>Reference screens</button></div></div>
-    <div className={s.frame} data-theme={dark?'dark':'light'}><aside className={s.sidebar}><div className={s.logo}><b>∑</b><span>Webpoint <em>LMS</em></span></div><div className={s.studentTag}>MATHEMATICS · SAMPLE CLASS</div><nav className={s.navigation} aria-label="Webpoint LMS demo navigation">{lmsScreens.map(([name,Icon])=><button key={name} aria-current={screen===name?'page':undefined} onClick={()=>navigate(name)}><Icon/>{name}</button>)}</nav><div className={s.learner}><b>DL</b><span>{profile.name}<small>Sample learner account</small></span></div></aside>
-    <div className={s.surface}><div className={s.topbar}><span>Workspace / {screen}</span><div><span className={s.demoBadge}>Demo workspace</span><button className={s.iconButton} aria-label={dark?'Switch LMS demo to light mode':'Switch LMS demo to dark mode'} onClick={()=>setDark(!dark)}>{dark?<FiSun/>:<FiMoon/>}</button></div></div>
-    <div className={s.content} ref={scroll} tabIndex={0} aria-label="LMS demo content">
-    {view==='screenshots'?<div className={s.reference}><p>Supplied maths learning portal · screenshots retain their original branding and theme.</p><select aria-label="LMS reference image" value={screenshot} onChange={e=>setReference(e.target.value)}>{references.map(name=><option key={name} value={name}>{name.replaceAll('-',' ')}</option>)}</select><img src={`/images/webpoint-lms/${screenshot}.png`} alt={`Supplied LMS ${screenshot.replaceAll('-',' ')} reference`}/><a href={`/images/webpoint-lms/${screenshot}.png`} target="_blank" rel="noreferrer">Open full-size reference<FiArrowRight/></a></div>:<>
-    <div className={s.screenHeading}><div><span>{profile.grade} · MATHEMATICS</span><h3>{screen==='Home'?`Hello, ${profile.name}!`:screen}</h3><p>{({Home:'A little progress, every day.', 'Math lessons':'Selected sample lessons and your progress.',Practice:'Try a few sample questions, one lesson at a time.','My tutes':'A sample worksheet and assignment, together.','Game Mode':'A small challenge. A little more confidence.','Math tutor':'Explore prepared explanations in three language styles.',Messages:'Try the messaging interface with a sample teacher.','My progress':'Your activity in this preview, at a glance.','My profile':'Make this sample workspace your own.',Help:'Find your way around the learning preview.'})[screen]}</p></div></div>
-    {screen==='Home'&&<><div className={s.homeGrid}><div className={s.lessonHero}><span><FiBookOpen/>Continue where you left off</span><h4>Lesson 1 · Circles</h4><p>Build your understanding, one step at a time.</p><Progress value={progress[1]}/><button className={s.goldButton} onClick={()=>navigate('Math lessons',1)}>Open lesson<FiArrowRight/></button><div className={s.geometry} aria-hidden="true"><span>△</span><b>π</b><i>∑</i></div></div><div className={s.card}><h4>My progress</h4><div className={s.ring} style={{'--score':`${accuracy}%`}} role="img" aria-label={`Sample practice accuracy ${accuracy}%`}><strong>{accuracy}%<small>Practice accuracy</small></strong></div><div className={s.listRow}><span>Completed lessons</span><b>{completed}/{lmsLessons.length}</b></div><button className={s.secondary} onClick={()=>navigate('My progress')}>View progress<FiArrowRight/></button></div></div><div className={s.sectionTitle}><h4>Ongoing lessons</h4><button className={s.textButton} onClick={()=>navigate('Math lessons')}>All lessons<FiArrowRight/></button></div><div className={s.lessonGrid}>{lmsLessons.slice(0,3).map(l=><LessonCard key={l.id} lesson={l} value={progress[l.id]} open={()=>navigate('Math lessons',l.id)}/>)}</div><div className={s.tip}><FiZap/><div><h4>Have a maths question?</h4><p>Explore a prepared explanation in the tutor preview.</p></div><button className={s.textButton} onClick={()=>navigate('Math tutor')}>Open tutor<FiArrowRight/></button></div></>}
-    {screen==='Math lessons'&&(lesson?<div className={s.card}><button className={s.back} onClick={()=>setSelected(null)}><FiArrowLeft/>All sample lessons</button><h4 className={s.lessonTitle}>{lesson.name}</h4><p>{lesson.description}</p><div className={s.lessonDiagram} aria-label="Circle diagram illustrating a radius">{selected===1?<svg viewBox="0 0 240 150" role="img" aria-label="Radius r joins the centre to the circle"><circle cx="120" cy="75" r="58"/><line x1="120" y1="75" x2="178" y2="75"/><circle cx="120" cy="75" r="3"/><text x="143" y="65">r</text></svg>:<span>{selected===7?'90°':selected===4?'60 min = 1 hr':'1 + 2 = 3'}</span>}</div><ol className={s.notes}>{lesson.notes.map(note=><li key={note}>{note}</li>)}</ol><div className={s.toolbar}><button className={s.goldButton} onClick={()=>{setProgress(p=>({...p,[selected]:Math.max(50,p[selected])}));setStatus('Lesson marked as read in this preview. Try practice next.');}}>Mark as read<FiCheck/></button><button className={s.secondary} onClick={()=>navigate('Practice',selected)}>Try practice<FiArrowRight/></button></div><Progress value={progress[selected]}/></div>:<><div className={s.toolbar}><div className={s.tabs} role="group" aria-label="Lesson status">{['All','In progress','Not started','Completed'].map(name=><button key={name} aria-pressed={filter===name} onClick={()=>setFilter(name)}>{name}</button>)}</div><Search value={search} setValue={setSearch}/></div><div className={s.lessonGrid}>{shown.map(l=><LessonCard key={l.id} lesson={l} value={progress[l.id]} open={()=>setSelected(l.id)}/>)}</div>{!shown.length&&<p className={s.empty}>No sample lessons match this filter.</p>}</>)}
-    {screen==='Practice'&&(lesson?<div className={s.card}><button className={s.back} onClick={()=>setSelected(null)}><FiArrowLeft/>All practice lessons</button><div className={s.sectionTitle}><h4>{lesson.name}</h4><span>Question {questionIndex+1} / {lesson.quiz.length}</span></div><h4 className={s.question}>{quiz.q}</h4><fieldset className={s.choices}><legend>Choose one answer</legend>{quiz.options.map((option,index)=><label key={option}><input type="radio" name="practice-answer" value={index} checked={choice===index} disabled={checked} onChange={()=>setChoice(index)}/>{option}</label>)}</fieldset>{checked&&<p className={s.answer}>{quiz.explanation}</p>}<div className={s.toolbar}>{!checked?<button className={s.goldButton} disabled={choice===null} onClick={checkAnswer}>Check answer<FiCheck/></button>:<button className={s.goldButton} onClick={nextQuestion}>{questionIndex+1===lesson.quiz.length?'Finish sample practice':'Next question'}<FiArrowRight/></button>}</div></div>:<><Search value={search} setValue={setSearch}/><div className={s.practiceList}>{lmsLessons.filter(l=>l.name.toLowerCase().includes(search.toLowerCase())).map(l=><button key={l.id} onClick={()=>{setSelected(l.id);setQuestionIndex(0);setChoice(null);setChecked(false);}}><b>{l.id}</b><span><strong>{l.name}</strong><small>{l.quiz.length} sample question{l.quiz.length>1?'s':''}</small></span><FiArrowRight/></button>)}</div></>)}
-    {screen==='My tutes'&&<><div className={s.tabs} role="group" aria-label="Tute filter">{['All','Tutes & PDFs','Assignments','To do'].map(name=><button key={name} aria-pressed={filter===name} onClick={()=>setFilter(name)}>{name}</button>)}</div>{['All','Tutes & PDFs'].includes(filter)&&<div className={s.card}><h4>Circles · sample worksheet</h4><p>One printable PDF with three short exercises and an answer guide.</p><div className={s.toolbar}><a className={s.secondary} href="/documents/lms-sample-circles-worksheet.pdf" target="_blank" rel="noopener noreferrer"><FiFileText/>View sample PDF</a><a className={s.goldButton} href="/documents/lms-sample-circles-worksheet.pdf" download><FiDownload/>Download worksheet</a><button className={s.textButton} onClick={()=>navigate('Practice',1)}>Do exercises<FiArrowRight/></button></div></div>}{filter!=='Tutes & PDFs'&&(!assignment||filter!=='To do')&&<form className={s.card} onSubmit={e=>{e.preventDefault();setAssignment(true);setStatus('Sample assignment handed in locally. No teacher was contacted.');}}><div className={s.sectionTitle}><h4>Circle investigation</h4><span className={s.badge}>{assignment?'Handed in':'To do'}</span></div><p>Find three circular objects. Compare each object’s radius and diameter.</p><label className={s.field}>A note for your sample teacher<textarea maxLength="1000" value={note} onChange={e=>setNote(e.target.value)} placeholder="Write a short note (optional)" disabled={assignment}/></label><button className={s.goldButton} disabled={assignment}>{assignment?'Handed in':'Hand in sample assignment'}<FiCheck/></button></form>}{filter==='To do'&&assignment&&<p className={s.empty}>All sample assignments are handed in.</p>}</>}
-    {screen==='Game Mode'&&<><div className={s.gameHero}><span><FiAward/>DISCOVERY ISLAND · SAMPLE ADVENTURE</span><h4>{gameLevel<=5?`Level ${gameLevel} · Your next challenge is ready.`:'Your sample adventure is complete!'}</h4><p>Build confidence with short maths challenges.</p><button className={s.goldButton} disabled={gameLevel>5} onClick={()=>{setGameActive(true);setStatus('');}}>Continue adventure<FiArrowRight/></button></div><div className={s.homeGrid}><div className={s.card}><h4>My level road</h4><div className={s.levelRoad}>{[1,2,3,4,5].map(n=><button key={n} disabled={n!==gameLevel} aria-label={`Level ${n}${n<gameLevel?' completed':n===gameLevel?' available':' locked'}`} className={n<gameLevel?s.completedLevel:''} onClick={()=>setGameActive(true)}>{n<gameLevel?<FiCheck/>:n}</button>)}</div><p>Complete each level to unlock the next.</p>{gameActive&&<form onSubmit={finishLevel} className={s.challenge}><label className={s.field}>What is {gameLevel} + 2?<input type="number" required aria-label="Game answer" value={gameChoice} onChange={e=>setGameChoice(e.target.value)}/></label><button className={s.goldButton}>Check challenge<FiCheck/></button></form>}</div><div className={s.card}><h4>My character</h4><div className={s.avatar} aria-label="Sample learner character">{avatar}</div><button className={s.secondary} aria-expanded={wardrobe} onClick={()=>setWardrobe(!wardrobe)}>Wardrobe<FiChevronDown/></button>{wardrobe&&<div className={s.wardrobe}>{['🎓','🧑‍🚀','🧑‍🎨'].map((emoji,i)=><button aria-label={`Choose character ${i+1}`} key={emoji} aria-pressed={avatar===emoji} onClick={()=>setAvatar(emoji)}>{emoji}</button>)}</div>}<div className={s.listRow}><span>XP</span><b>{xp}</b></div><div className={s.listRow}><span>Coins</span><b>{coins}</b></div><div className={s.listRow}><span>Levels completed</span><b>{gameLevel-1}/5</b></div></div></div></>}
-    {screen==='Math tutor'&&<div className={s.card}><div className={s.sectionTitle}><h4><FiZap/>Your maths friend</h4><span className={s.badge}>Prepared demo answers</span></div><p>This preview uses written examples, not a live AI connection.</p><label className={s.field}>Explanation language<select aria-label="Explanation language" value={tutorLanguage} onChange={e=>setTutorLanguage(e.target.value)}>{['English','සිංහල','Singlish'].map(name=><option key={name}>{name}</option>)}</select></label><div className={s.prompts}>{lmsTutorExamples.map((e,i)=><button className={s.secondary} key={e.question} onClick={()=>askTutor(null,i)}>{e.question}</button>)}</div><div className={s.chat} aria-live="polite">{conversation.map((entry,i)=><div key={i}><p className={s.bubbleUser}>{entry.question}</p><p className={s.bubbleAnswer}><small>Example response · {entry.language}</small>{entry.answer}</p></div>)}</div><form className={s.composer} onSubmit={askTutor}><label className={s.field}>Your maths question<input maxLength="300" value={tutorQuestion} onChange={e=>setTutorQuestion(e.target.value)} placeholder="Try an example above or enter a question"/></label><button className={s.goldButton} disabled={!tutorQuestion.trim()} aria-label="Ask sample tutor"><FiSend/></button></form><button className={s.textButton} onClick={()=>setConversation([])}>New conversation<FiZap/></button></div>}
-    {screen==='Messages'&&<div className={s.card}><div className={s.sectionTitle}><h4>Demo teacher</h4><span className={s.badge}>Local preview only</span></div><div className={s.chat} aria-live="polite">{!messages.length&&<p className={s.empty}>Try writing a sample message. It stays in this preview.</p>}{messages.map((entry,i)=><div className={s.bubbleUser} key={i}><small>You · sample message</small><p>{entry.text}</p>{entry.file&&<span><FiFileText/>{entry.file}</span>}</div>)}</div><form onSubmit={sendMessage}><label className={s.field}>Your message<textarea maxLength="1000" value={messageDraft} onChange={e=>setMessageDraft(e.target.value)}/></label><div className={s.toolbar}><label className={s.fileLabel}><FiFileText/>Attach sample file<input type="file" aria-label="Attach sample file" onChange={e=>setAttachment(e.target.files?.[0]?.name||'')}/></label>{attachment&&<span>{attachment}</span>}<button className={s.goldButton} disabled={!messageDraft.trim()&&!attachment}>Save sample message<FiSend/></button></div></form></div>}
-    {screen==='My progress'&&<><div className={s.stats}><Stat value={`${overall}%`} label="Lesson progress"/><Stat value={`${completed}/${lmsLessons.length}`} label="Lessons completed"/><Stat value={`${accuracy}%`} label={`Practice accuracy (${attempts.length} answers)`}/><Stat value={`${assignment?1:0}/1`} label="Assignments handed in"/></div><div className={s.card}><div className={s.sectionTitle}><h4>Sample activity</h4><button className={s.textButton} onClick={()=>setAsTable(!asTable)}>{asTable?'Show as chart':'Show as table'}<FiArrowRight/></button></div>{asTable?<table className={s.activityTable}><caption>Current preview activity</caption><thead><tr><th>Activity</th><th>Count</th></tr></thead><tbody>{[['Practice answers',attempts.length],['Assignments',assignment?1:0],['Game levels',gameLevel-1]].map(([label,value])=><tr key={label}><td>{label}</td><td>{value}</td></tr>)}</tbody></table>:<div className={s.activityBars} role="img" aria-label={`${attempts.length} practice answers, ${assignment?1:0} assignments and ${gameLevel-1} game levels completed`}>{[['Practice',attempts.length],['Assignments',assignment?1:0],['Game levels',gameLevel-1]].map(([label,value])=><div key={label}><span>{label}</span><i style={{width:`${Math.min(100,value*15)}%`}}/><b>{value}</b></div>)}</div>}</div><div className={s.card}><h4>Keep learning</h4>{lmsLessons.slice(0,4).map(l=><div className={s.listRow} key={l.id}><span>{l.name}</span><button className={s.textButton} onClick={()=>navigate('Practice',l.id)}>Practise<FiArrowRight/></button></div>)}</div></>}
-    {screen==='My profile'&&<form className={s.card} onSubmit={e=>{e.preventDefault();if(!profileDraft.name.trim())return;setProfile({...profileDraft,name:profileDraft.name.trim()});setStatus('Sample profile updated in this preview only.');}}><h4>Your sample profile</h4><div className={s.fields}><label className={s.field}>Display name<input required maxLength="50" value={profileDraft.name} onChange={e=>setProfileDraft({...profileDraft,name:e.target.value})}/></label><label className={s.field}>Grade<select aria-label="Grade" value={profileDraft.grade} onChange={e=>setProfileDraft({...profileDraft,grade:e.target.value})}>{['Grade 6','Grade 7','Grade 8'].map(name=><option key={name}>{name}</option>)}</select></label><label className={s.field}>Preferred language<select aria-label="Preferred language" value={profileDraft.language} onChange={e=>setProfileDraft({...profileDraft,language:e.target.value})}>{['English','සිංහල','Singlish'].map(name=><option key={name}>{name}</option>)}</select></label></div><p>Changing the grade updates this sample profile label; this preview contains selected Grade 6 examples.</p><button className={s.goldButton}>Save sample profile<FiCheck/></button></form>}
-    {screen==='Help'&&<div className={s.card}>{[['How do I continue a lesson?','Open Math lessons, choose a sample topic, read the notes and try practice. Your progress stays in this preview until reset or reload.'],['How do I use the tutor?','Choose a prepared question and an explanation language. The demo is not connected to a live AI model.'],['Are messages and assignments sent?','No. Sample messages and assignment actions stay in your browser session. No teacher is contacted.'],['How do I switch themes?','Use the moon or sun button in the demo header. All sample screens support both light and dark colours.'],['Can I see the original system screens?','Choose Reference screens above the demo and select any supplied image. Original screenshots keep their original theme.']].map(([q,a])=><details className={s.helpItem} key={q}><summary>{q}<FiChevronDown/></summary><p>{a}</p></details>)}</div>}
-    </>}
-    <p className={s.message} role="status">{status||'Interactive sample · progress and changes reset on reload.'}</p>
-    </div><div className={s.insideFooter}><span>Webpoint LMS</span><span>Learn. Practise. Grow.</span></div></div></div><div className={s.caption}><span>Sample learner workspace · no real messages, submissions or AI requests</span><button onClick={reset}><FiRefreshCw/>Reset demo</button></div>
-  </section>;
+const MENU = {
+  student: [['Dashboard', FiGrid], ['Courses', FiBookOpen], ['Tests', FiCheckSquare], ['Assignments', FiEdit3], ['Progress', FiTrendingUp], ['Calendar', FiCalendar], ['Messages', FiMessageSquare], ['News', FiBell]],
+  teacher: [['Marking', FiEdit3], ['Attendance', FiClipboard], ['Messages', FiMessageSquare]],
+  parent: [['Dashboard', FiGrid], ['News', FiBell]],
+  office: [['People', FiUsers], ['Reports', FiBarChart2]],
+};
+const PEOPLE = {
+  student: ['Student', 'Amaya Silva'], teacher: ['Teacher', 'Kasun Fernando'],
+  parent: ['Parent', 'Malini Silva'], office: ['School office', 'Nadeesha Perera'],
+};
+const START = {
+  finished: modules.flatMap(([, list]) => list).slice(0, 4).map(([name]) => name),
+  answers: {}, quizIn: false, quizOut: false,
+  talk: '', talkIn: false, talkOut: null,
+  register: {}, saved: null, messages: firstMessages, joined: null,
+};
+const STATUS = ['Present', 'Late', 'Absent', 'Excused'];
+const total = modules.flatMap(([, list]) => list).length;
+
+const attendanceRate = (name, saved) => {
+  const n = [...(attendanceSoFar[name] || [0, 0, 0, 0])];
+  if (saved?.[name]) n[STATUS.indexOf(saved[name])] += 1;
+  const counted = n[0] + n[1] + n[2]; // excused days are left out
+  return counted ? Math.round(((n[0] + n[1]) / counted) * 1000) / 10 : null;
+};
+const level = (v) => (v >= 75 ? ['Strong', 'ok'] : v >= 55 ? ['Good', 'ok'] : v >= 35 ? ['Developing', 'warn'] : ['Needs practice', 'bad']);
+
+export default function LmsWorkspace() {
+  const [role, setRole] = useState('student');
+  const [page, setPage] = useState('Dashboard');
+  const [dark, setDark] = useState(false);
+  const [d, setD] = useState(START);
+  const [lesson, setLesson] = useState('');
+  const [taking, setTaking] = useState(false);
+  const [draft, setDraft] = useState('');
+  const [mark, setMark] = useState({ score: '', note: '' });
+  const [group, setGroup] = useState('10-A');
+  const [note, setNote] = useState('');
+  const body = useRef(null);
+
+  const put = (patch, text = '') => { setD((x) => ({ ...x, ...patch })); setNote(text); };
+  const go = (name) => { setPage(name); setLesson(''); setTaking(false); setNote(''); if (body.current) body.current.scrollTop = 0; };
+  const become = (key) => { setRole(key); go(MENU[key][0][0]); setDraft(''); };
+  const reset = () => { setD(START); become('student'); setMark({ score: '', note: '' }); setGroup('10-A'); };
+
+  const right = quiz.filter((x, i) => d.answers[i] === x.answer).length;
+  const lessonsPct = Math.round((d.finished.length / total) * 100);
+  const handed = 3 + (d.quizIn ? 1 : 0) + (d.talkIn ? 1 : 0);
+  const handedPct = Math.round((handed / 8) * 100);
+  const rate = attendanceRate('Amaya Silva', d.saved);
+  const knowledge = areas.map(([name, pct, n]) => {
+    if (name === 'Grammar' && d.quizOut) return [name, Math.round(((pct * n) / 100 + right) / (n + quiz.length) * 1000) / 10, n + quiz.length];
+    if (name === 'Speaking' && d.talkOut) return [name, Math.round((pct * n + d.talkOut.score * 5) / (n + 1) * 10) / 10, n + 1];
+    return [name, pct, n];
+  });
+  const students = d.joined === '10-A' ? [...classList, 'Sithumi Perera'] : classList;
+  const results = [
+    d.talkOut && ['One-minute talk', `${d.talkOut.score} / 20`, d.talkOut.note],
+    d.quizOut && ['Ten-minute check', `${right} / ${quiz.length}`],
+    ['Describe someone who serves your community', '15 / 20'], ['Term 1 test', '23 / 27'],
+  ].filter(Boolean);
+  const waiting = (d.quizIn && !d.quizOut ? 1 : 0) + (d.talkIn && !d.talkOut ? 1 : 0);
+
+  const send = (e) => {
+    e.preventDefault();
+    if (!draft.trim()) return;
+    put({ messages: [...d.messages, [role, draft.trim()]] }, `Sent. Switch to ${role === 'student' ? 'Teacher' : 'Student'} to read it.`);
+    setDraft('');
+  };
+
+  const rings = () => (
+    <div className="lw-hero">
+      <div>
+        <h4>{role === 'parent' ? 'Amaya has' : 'You have'} finished {d.finished.length} of {total} lessons and handed in {handed} pieces of work.</h4>
+        <ul>
+          <li><i className="g" />Lessons finished<b>{lessonsPct}%</b></li>
+          <li><i className="y" />Work handed in<b>{handedPct}%</b></li>
+          <li><i className="r" />Attendance<b>{rate}%</b></li>
+        </ul>
+      </div>
+      <svg viewBox="0 0 160 160" role="img" aria-label={`Lessons ${lessonsPct}%, work ${handedPct}%, attendance ${rate}%`}>
+        {[[66, lessonsPct, 'g'], [50, handedPct, 'y'], [34, rate, 'r']].map(([r, v, c]) => (
+          <g key={c} className={c}><circle cx="80" cy="80" r={r} /><circle className="on" cx="80" cy="80" r={r} pathLength="100" strokeDasharray={`${v} 100`} /></g>
+        ))}
+      </svg>
+    </div>
+  );
+  const latest = () => (
+    <div className="lw-card"><h4>Latest results</h4>
+      {results.map(([name, value, text]) => <div className="lw-row" key={name}><span>{name}{text && <small>“{text}”</small>}</span><b>{value}</b></div>)}
+    </div>
+  );
+
+  const views = {
+    student: {
+      Dashboard: () => <>
+        {rings()}
+        <div className="lw-two">
+          <div className="lw-card"><h4>Coming up</h4>
+            {!d.talkIn && <button className="lw-row" onClick={() => go('Assignments')}><span>One-minute talk<small>Assignment</small></span><em className="warn">Due in 4 days</em></button>}
+            {!d.quizIn && <button className="lw-row" onClick={() => go('Tests')}><span>Ten-minute check<small>Quiz</small></span><em className="ok">Open</em></button>}
+            <div className="lw-row"><span>Term 2 opening test<small>Exam</small></span><em>Opens in 6 days</em></div>
+          </div>
+          {latest()}
+        </div>
+      </>,
+      Courses: () => (lesson ? <div className="lw-card lw-read">
+        <button className="lw-back" onClick={() => setLesson('')}><FiChevronLeft />English Grade 10</button>
+        <h4>{lesson}</h4><p>{lessonNotes[lesson]}</p>
+        {d.finished.includes(lesson) ? <em className="ok"><FiCheck />You completed this lesson</em>
+          : <button className="lw-go" onClick={() => put({ finished: [...d.finished, lesson] }, 'Lesson complete. Your progress ring has moved.')}>Mark as complete</button>}
+      </div> : modules.map(([name, list], i) => <div className="lw-card" key={name}><h4>{i + 1}. {name}</h4>
+        {list.map(([title, min]) => <button className="lw-row" key={title} onClick={() => { setLesson(title); setNote(''); }}>
+          <span className="lw-lesson"><i className={d.finished.includes(title) ? 'done' : ''}><FiCheck /></i><span>{title}<small>{min} min</small></span></span><em>Open</em></button>)}
+      </div>)),
+      Tests: () => (taking ? <form className="lw-card" onSubmit={(e) => { e.preventDefault(); setTaking(false); put({ quizIn: true }, 'Handed in and marked by the system. Your teacher releases the result.'); }}>
+        <h4>Ten-minute check</h4>
+        {quiz.map((x, i) => <fieldset key={x.q}><legend>{i + 1}. {x.q}</legend>
+          {x.options.map((o, k) => <label key={o}><input type="radio" name={`q${i}`} checked={d.answers[i] === k} onChange={() => put({ answers: { ...d.answers, [i]: k } }, 'Answer saved.')} />{o}</label>)}
+        </fieldset>)}
+        <button className="lw-go" disabled={Object.keys(d.answers).length < quiz.length}>Hand in</button>
+      </form> : <div className="lw-card">
+        <div className="lw-row"><span>Ten-minute check<small>Quiz, 3 questions</small></span>
+          {d.quizOut ? <b>{right} / {quiz.length}</b> : d.quizIn ? <em className="warn">Waiting for release</em> : <button className="lw-go" onClick={() => { setTaking(true); setNote(''); }}>Start</button>}</div>
+        <div className="lw-row"><span>Term 1 test<small>Test</small></span><b>23 / 27</b></div>
+        <div className="lw-row"><span>Term 2 opening test<small>Exam, 60 min</small></span><em>Scheduled</em></div>
+      </div>),
+      Assignments: () => <>
+        <div className="lw-card"><h4>One-minute talk</h4><p>Write what you would say in a one-minute talk about a place in your town.</p>
+          {d.talkIn ? <><blockquote>{d.talk}</blockquote>{d.talkOut ? <div className="lw-row"><span>Your mark{d.talkOut.note && <small>“{d.talkOut.note}”</small>}</span><b>{d.talkOut.score} / 20</b></div> : <em className="warn">Handed in. Waiting for your teacher.</em>}</>
+            : <form onSubmit={(e) => { e.preventDefault(); if (d.talk.trim()) put({ talkIn: true }, 'Handed in. Switch to Teacher to mark it.'); }}>
+              <textarea aria-label="Your answer" maxLength="600" rows="4" placeholder="Type your answer" value={d.talk} onChange={(e) => put({ talk: e.target.value })} />
+              <button className="lw-go" disabled={!d.talk.trim()}>Hand in</button></form>}
+        </div>
+        <div className="lw-card"><div className="lw-row"><span>Word diary, week 6<small>Due 22 Dec</small></span><em className="bad">Overdue</em></div><div className="lw-row"><span>Describe someone who serves your community</span><b>15 / 20</b></div></div>
+      </>,
+      Progress: () => <>{rings()}
+        <div className="lw-card"><h4>My knowledge level</h4>
+          {knowledge.map(([name, pct, n]) => { const [word, tone] = level(pct); return <div className="lw-bar" key={name}><div><span>{name} <small>{n} marked answers</small></span><b>{pct}%</b><em className={tone}>{word}</em></div><i><u style={{ width: `${pct}%` }} className={tone} /></i></div>; })}
+          <p className="lw-small">Worked out only from marks the teacher has released.</p>
+        </div></>,
+      Calendar: () => <div className="lw-card"><h4>December 2026</h4>
+        <div className="lw-month">{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((x) => <b key={x}>{x}</b>)}<span className="off" />
+          {Array.from({ length: 31 }, (_, i) => i + 1).map((n) => <span key={n} className={n === 26 ? 'today' : ''}>{n}{calendar[n] && <i className={calendar[n][1]} title={calendar[n][0]}>{calendar[n][0]}</i>}</span>)}</div>
+        <p className="lw-key"><i className="lesson" />Lesson<i className="due" />Assignment due<i className="test" />Test</p></div>,
+      Messages: () => chat(), News: () => newsList(),
+    },
+    teacher: {
+      Marking: () => (!d.quizIn && !d.talkIn ? <div className="lw-card lw-empty"><h4>Nothing handed in yet</h4><p>Be the student first: take the ten-minute check or hand in the one-minute talk. It will appear here to mark.</p><button className="lw-go" onClick={() => become('student')}>Switch to Student</button></div> : <>
+        {d.quizIn && <div className="lw-card"><h4>Ten-minute check</h4><div className="lw-row"><span>Amaya Silva<small>Marked by the system: {right} / {quiz.length}</small></span>
+          {d.quizOut ? <em className="ok">Released</em> : <button className="lw-go" onClick={() => put({ quizOut: true }, 'Released. Amaya and her parent can see the mark now.')}>Release</button>}</div></div>}
+        {d.talkIn && <div className="lw-card"><h4>One-minute talk, Amaya Silva</h4><blockquote>{d.talk}</blockquote>
+          {d.talkOut ? <em className="ok">Released: {d.talkOut.score} / 20</em> : <form className="lw-mark" onSubmit={(e) => { e.preventDefault(); put({ talkOut: { score: Number(mark.score), note: mark.note.trim() } }, 'Saved and released. Amaya and her parent can see it now.'); }}>
+            <label>Mark out of 20<input type="number" min="0" max="20" required value={mark.score} onChange={(e) => setMark({ ...mark, score: e.target.value })} /></label>
+            <label>Feedback<input maxLength="120" value={mark.note} onChange={(e) => setMark({ ...mark, note: e.target.value })} /></label>
+            <button className="lw-go">Save and release</button></form>}</div>}
+      </>),
+      Attendance: () => <div className="lw-card"><h4>Grade 10, class 10-A</h4>
+        {students.map((name) => <div className="lw-row lw-reg" key={name}><span>{name}</span><div role="group" aria-label={`Attendance for ${name}`}>{STATUS.map((x) => <button key={x} data-s={x} aria-pressed={d.register[name] === x} onClick={() => put({ register: { ...d.register, [name]: x } })}>{x}</button>)}</div></div>)}
+        <div className="lw-actions"><button className="lw-plain" onClick={() => put({ register: Object.fromEntries(students.map((x) => [x, d.register[x] || 'Present'])) })}>Mark the rest present</button>
+          <button className="lw-go" disabled={students.some((x) => !d.register[x])} onClick={() => put({ saved: d.register }, 'Register saved. Attendance is updated everywhere.')}>Save register</button></div></div>,
+      Messages: () => chat(),
+    },
+    parent: {
+      Dashboard: () => <>{rings()}{latest()}{waiting > 0 && <p className="lw-small">Work that is handed in but not released does not appear here yet.</p>}</>,
+      News: () => newsList(),
+    },
+    office: {
+      People: () => <div className="lw-card"><h4>Waiting for approval</h4>
+        {d.joined ? <em className="ok">Sithumi Perera is active in {d.joined}</em> : <div className="lw-row lw-reg"><span>Sithumi Perera<small>Grade 10, email confirmed</small></span>
+          <div><select aria-label="Class for Sithumi Perera" value={group} onChange={(e) => setGroup(e.target.value)}><option>10-A</option><option>10-B</option></select>
+            <button className="lw-go" onClick={() => put({ joined: group }, group === '10-A' ? 'Approved. Sithumi is now on the 10-A register.' : 'Approved into 10-B.')}>Approve and activate</button></div></div>}
+        <h4 className="lw-gap">Active students, 10-A</h4>{students.map((x) => <div className="lw-row" key={x}><span>{x}</span><em className="ok">Active</em></div>)}</div>,
+      Reports: () => <div className="lw-card"><h4>Attendance, class 10-A</h4>
+        {students.map((x) => { const v = attendanceRate(x, d.saved); return <div className="lw-bar" key={x}><div><span>{x}</span><b>{v === null ? 'No days yet' : `${v}%`}</b></div><i><u className="ok" style={{ width: `${v || 0}%` }} /></i></div>; })}
+        <p className="lw-small">The real system downloads this as PDF, Excel or CSV.</p></div>,
+    },
+  };
+  function chat() {
+    return <div className="lw-card"><h4>{role === 'student' ? 'Kasun Fernando' : 'Amaya Silva'}</h4>
+      <div className="lw-chat" aria-live="polite">{d.messages.map(([who, text], i) => <p key={i} className={who === role ? 'me' : ''}>{text}</p>)}</div>
+      <form className="lw-send" onSubmit={send}><input aria-label="Write a message" placeholder="Write a message" maxLength="300" value={draft} onChange={(e) => setDraft(e.target.value)} /><button className="lw-go" disabled={!draft.trim()}><FiSend />Send</button></form></div>;
+  }
+  function newsList() {
+    return news.map(([title, who, text]) => <div className="lw-card" key={title}><div className="lw-title"><h4>{title}</h4><em>{who}</em></div><p>{text}</p></div>);
+  }
+
+  return (
+    <div className="lw" data-theme={dark ? 'dark' : 'light'}>
+      <div className="lw-roles" role="group" aria-label="Use the demo as">
+        {Object.keys(PEOPLE).map((key) => <button key={key} aria-pressed={role === key} data-role={key} onClick={() => become(key)}>{PEOPLE[key][0]}{key === 'teacher' && waiting > 0 && <b aria-label={`${waiting} to mark`}>{waiting}</b>}</button>)}
+        <button className="lw-reset" onClick={reset}><FiRefreshCw />Reset</button>
+      </div>
+      <div className="lw-frame">
+        <nav className="lw-side" aria-label="Demo menu">{MENU[role].map(([name, Icon], i) => <button key={name} data-c={i % 3} aria-current={page === name ? 'page' : undefined} onClick={() => go(name)}><i><Icon /></i>{name}</button>)}</nav>
+        <div className="lw-main">
+          <div className="lw-top"><img src="/images/lms-system/mark.webp" alt="" width="34" height="31" /><span><b>LMS SYSTEM</b><small>Sample data</small></span>
+            <button aria-label={dark ? 'Use light colours' : 'Use dark colours'} onClick={() => setDark(!dark)}>{dark ? <FiSun /> : <FiMoon />}</button>
+            <span className="lw-me"><b>{PEOPLE[role][1]}</b><small>{PEOPLE[role][0]}</small></span></div>
+          <h3>{page}</h3>
+          <div className="lw-body" ref={body} tabIndex={0} role="region" aria-label={`${PEOPLE[role][0]}: ${page}`}>{views[role][page]()}</div>
+          <p className="lw-note" role="status">{note}</p>
+        </div>
+      </div>
+    </div>
+  );
 }
-function Progress({value}){return <div className={s.progressRow}><div className={s.progressTrack} role="progressbar" aria-label="Lesson progress" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}><i style={{width:`${value}%`}}/></div><b>{value}%</b></div>;}
-function LessonCard({lesson,value,open}){return <button className={s.lessonCard} onClick={open}><div><b>{lesson.id}</b><span className={s.badge}>{value===100?'Completed':value>0?'In progress':'Not started'}</span></div><h4>{lesson.name}</h4><Progress value={value}/><small>{lesson.quiz.length} sample practice questions</small></button>;}
-function Search({value,setValue}){return <label className={s.search}><FiSearch/><input aria-label="Search lessons" placeholder="Search lessons…" value={value} onChange={e=>setValue(e.target.value)}/></label>;}
-function Stat({value,label}){return <div className={s.stat}><strong>{value}</strong><span>{label}</span></div>;}

@@ -58,7 +58,7 @@ const Register = () => {
       brand={{
         eyebrow: 'Free account',
         title: <>Start your <em>14-day free trial</em> today</>,
-        text: 'Create an account to try Mint POS, RestoMaster, SalonFlow, Webpoint One or Webpoint LMS — no card needed.',
+        text: 'Create an account to try Mint POS, RestoMaster, SalonFlow, Webpoint One or LMS System — no card needed.',
         points: ['Personal or business accounts', 'Full dashboard access from day one', 'Upgrade, change or cancel plans anytime'],
       }}
       badge="Create account"

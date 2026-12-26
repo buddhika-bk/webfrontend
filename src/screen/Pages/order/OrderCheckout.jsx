@@ -15,6 +15,7 @@ import {
 import { GlassBackdrop } from '../../../components/glass/Glass';
 import { useAuth } from '../../../context/AuthContext';
 import { ordersAPI, getDashboardRoute } from '../../services/api';
+import SystemLogo from '../../../components/SystemLogo';
 import './OrderCheckout.css';
 import UsdHint from '../../../components/UsdHint';
 
@@ -277,7 +278,7 @@ export default function OrderCheckout() {
                       onClick={() => setProductKey(p.key)}
                       aria-pressed={p.key === productKey}
                     >
-                      <i />
+                      <SystemLogo id={p.key} size={38} />
                       <b>{p.name}</b>
                       <small>{p.tagline}</small>
                     </button>
@@ -513,7 +514,7 @@ export default function OrderCheckout() {
             {product ? (
               <>
                 <div className="oc-sum-product" style={{ '--acc': product.accent }}>
-                  <i />
+                  <SystemLogo id={product.key} size={42} />
                   <div>
                     <b>{product.name}</b>
                     <small>{plan ? `${plan.name} plan` : 'Choose a plan'}</small>

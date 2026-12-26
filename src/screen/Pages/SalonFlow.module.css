@@ -114,3 +114,13 @@
 .page:global(#salonflow-page) .whatsappButton svg:first-child { width:23px; height:23px; fill:currentColor!important; stroke:none!important; }
 .page:global(#salonflow-page) .whatsappButton svg:last-child { width:16px; height:16px; }
 .page:global(#salonflow-page) .planFeatures li { line-height:1.6; }
+
+/* Product logo */
+.page:global(#salonflow-page) .brandName { display:grid; gap:3px; letter-spacing:0; margin:0; }
+.page:global(#salonflow-page) .brandName b { font-size:24px; line-height:1; font-weight:750; letter-spacing:-.9px; color:#2b1a12!important; }
+.page:global(#salonflow-page) .brandName i { font-style:normal; color:#b13a12!important; }
+.page:global(#salonflow-page) .brandName small { font-size:13px; line-height:1.2; font-weight:450; letter-spacing:0; color:#6b4f40!important; }
+@media(max-width:760px) { .page:global(#salonflow-page) .brandName b { font-size:20px; }.page:global(#salonflow-page) .brand img { width:36px!important; height:36px!important; }.page:global(#salonflow-page) .brand .brandName small { font-size:12px; white-space:nowrap; } }
+@media(max-width:480px) { .page:global(#salonflow-page) .navCta { white-space:nowrap; font-size:13px; padding:10px 12px; }.page:global(#salonflow-page) .navCta svg { display:none; }.page:global(#salonflow-page) .navInner { padding:0 14px; } }
+@media(max-width:480px) { .page:global(#salonflow-page) .brand .brandName small { display:none; }.page:global(#salonflow-page) .navInner,.page:global(#salonflow-page) .brand { gap:8px; }.page:global(#salonflow-page) .menuButton,.page:global(#salonflow-page) .navCta { margin-left:0; } }
+@media(max-width:380px) { .page:global(#salonflow-page) .navInner { padding:0 8px; }.page:global(#salonflow-page) .brand,.page:global(#salonflow-page) .navInner { gap:6px; }.page:global(#salonflow-page) .navCta { padding:10px; } }

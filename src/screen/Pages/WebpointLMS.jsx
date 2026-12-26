@@ -1,58 +1,180 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FiArrowRight, FiArrowUpRight, FiAward, FiBarChart2, FiBookOpen, FiCheck, FiChevronDown, FiEdit3, FiFileText, FiHelpCircle, FiMenu, FiMessageCircle, FiUser, FiX, FiZap } from 'react-icons/fi';
+import { FiArrowUpRight, FiCheck, FiChevronDown, FiDownload, FiMenu, FiX } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
-import MintGlassBackground from './MintGlassBackground';
-import useMintMotion from './useMintMotion';
 import LmsWorkspace from './LmsWorkspace';
+import { faqs, functions, roles, safeguards, steps } from './lmsContent';
 import { whatsappUrl } from './mintPosContent';
-import webpointLogo from '../../assets/logo.png';
-import s from './WebpointLMS.module.css';
 import UsdHint from '../../components/UsdHint';
+import './WebpointLMS.css';
 
-const features=[
-  {icon:FiBookOpen,title:'A clear path through lessons.',tag:'START WITH UNDERSTANDING',text:'Bring lesson content, practice and learning materials together, with a dashboard that helps students continue where they left off.'},
-  {icon:FiAward,title:'Make progress feel rewarding.',tag:'A LITTLE MOTIVATION, EVERY DAY',text:'Explore a game-inspired learning experience with levels, characters, XP and coins alongside the core learning journey.'},
-  {icon:FiBarChart2,title:'See the next step clearly.',tag:'TURN ACTIVITY INTO DIRECTION',text:'Give learners a view of their practice, assignments and progress, with space for teacher communication and tutor support.'},
-];
-const areas=[
-  {icon:FiBookOpen,title:'Lessons & learning paths',text:'Topic cards, lesson status, progress and a place to continue studying.',items:['Lesson catalogue','Status filters and search','Individual lesson view']},
-  {icon:FiEdit3,title:'Practice & feedback',text:'Work through questions and review explanations, one step at a time.',items:['Multiple-choice questions','Answer checking','Practice progress']},
-  {icon:FiFileText,title:'Tutes & assignments',text:'Keep learning materials and work to hand in together.',items:['PDF learning materials','Lesson exercises','Assignment notes and submission interface']},
-  {icon:FiAward,title:'Game Mode',text:'A learning adventure with a visible path to the next challenge.',items:['Level road','Character and wardrobe','XP and coins']},
-  {icon:FiZap,title:'Math tutor',text:'An explanation interface with language choices for different learners.',items:['English, Sinhala and Singlish','Conversation interface','Prepared examples in this demo']},
-  {icon:FiMessageCircle,title:'Teacher messages',text:'A dedicated space for questions and classroom communication.',items:['Teacher conversation view','Message composition','Attachment interface']},
-  {icon:FiBarChart2,title:'Student progress',text:'Bring learning activity into a view students can understand.',items:['Lesson completion','Practice accuracy','Activity chart and table']},
-  {icon:FiUser,title:'Profile & help',text:'Personal details and guidance within the student workspace.',items:['Learner profile','Theme controls','Help and guidance']},
-];
-const faqs=[
-  ['What is Webpoint LMS?','Webpoint LMS is our learning-management offering. Explore a mathematics classroom here to see the student experience: lessons, practice, tutes, assignments, Game Mode, tutor explanations, messages and progress.'],
-  ['Can I try light and dark mode?','Yes. The sun/moon button in the demo changes the entire sample workspace. Reference screens also include the supplied light and dark home views. Original screenshots retain their original theme.'],
-  ['Is the tutor connected to live AI in this demo?','No. This preview uses prepared explanations for three example maths questions, with English, Sinhala and Singlish versions. Ask us about the live tutor integration, content sources, usage limits and pricing for your setup.'],
-  ['Are messages or assignments sent to a real teacher?','No. Sample messages, attachments, assignments, profile changes and progress stay in this preview. No teacher is contacted, no file is uploaded and no real coursework is submitted.'],
-  ['What does Webpoint LMS cost?','Plans start at LKR 8,999 per month. Contact us to confirm your subjects, learner and teacher numbers, content setup, integrations, taxes and support. Our team will confirm the included tools and access limits for your setup.'],
-  ['Can it be adapted to my teaching brand?','Tell us about your classes, subjects, learners and branding. We can discuss the right scope, setup and rollout. This demo shows selected Grade 6 maths examples. We’ll discuss the content and scope for your own teaching setup.'],
-];
+const GUIDE = '/documents/lms-system-guide.pdf';
+const ORDER = '/order?product=webpoint-lms';
+const NAV = [['Who it’s for', '#roles'], ['How it works', '#process'], ['Try the demo', '#preview'], ['Functions', '#functions'], ['Guide', '#system-document'], ['Pricing', '#pricing']];
 
-export default function WebpointLMS(){
-  const [menu,setMenu]=useState(false);
-  const [motion,setMotion]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const root=useRef(null);useMintMotion(root,motion);
-  const demo=whatsappUrl('Hi WebPoint.lk, I would like a Webpoint LMS demo. Please share pricing, learner and teacher limits, subjects, branding options, tutor integration, setup, support and trial access.');
-  useEffect(()=>{const previous=document.title;document.title='Webpoint LMS — A brighter learning journey | WebPoint.lk';return()=>{document.title=previous;};},[]);
-  const navigation=[['Why LMS?','#features'],['Try the demo','#preview'],['Learning tools','#tools'],['Pricing','#pricing'],['FAQs','#faq']];
-  return <div id="webpoint-lms-page" className={s.page} data-lms-page ref={root}>
-    <MintGlassBackground enabled={motion} variant="lms"/><div className={s.readingProgress} aria-hidden="true"/><a className={s.skip} href="#lms-main">Skip to content</a>
-    <header className={s.header}><div className={s.navInner}><Link className={s.brand} to="/webpoint-lms" aria-label="Webpoint LMS home"><span className={s.lmsMark}>∑</span>Webpoint <span className={s.oneName}>LMS</span></Link><nav className={s.nav} aria-label="Webpoint LMS navigation">{navigation.map(([label,url])=><a href={url} key={url}>{label}</a>)}</nav><a className={s.navCta} href={demo} target="_blank" rel="noopener noreferrer">Request a demo<FiArrowUpRight/></a><button className={s.menuButton} aria-label={menu?'Close navigation':'Open navigation'} aria-expanded={menu} aria-controls="lms-mobile-nav" onClick={()=>setMenu(!menu)}>{menu?<FiX/>:<FiMenu/>}</button></div>{menu&&<nav id="lms-mobile-nav" className={s.mobileNav} aria-label="Webpoint LMS mobile navigation">{navigation.map(([label,url])=><a key={url} href={url} onClick={()=>setMenu(false)}>{label}<FiArrowUpRight/></a>)}</nav>}</header>
-    <main id="lms-main">
-      <section className={s.hero}><div className={s.heroGlass}><div className={s.heroCopy}><div className={s.eyebrow}><span/>WEBPOINT LMS / EVERY STEP FORWARD</div><h1>Learn a little.<br/><span>Grow a lot.</span><br/>Every day.</h1><p>A clearer path from the first lesson to the next achievement. Bring lessons, practice and student progress together in one engaging learning workspace.</p><div className={s.actions}><a className={s.primary} href={demo} target="_blank" rel="noopener noreferrer">Request a demo<FiArrowUpRight/></a><a className={s.secondary} href="#preview">Explore the classroom<FiArrowRight/></a></div><div className={s.heroNotes}><span><FiCheck/>Lessons, practice and progress</span><span><FiCheck/>Built by WebPoint.lk</span></div></div><div className={s.brandScene} data-brand-scene aria-label="Webpoint LMS learning workspace"><div className={s.sceneCoordinate}>SMALL STEPS / BRIGHTER POSSIBILITIES</div><div className={s.sceneStage}><div className={s.sceneBack}><img src="/images/webpoint-lms/home-dark.png" alt=""/><span>LEARN. PRACTISE. GROW.</span></div><div className={s.sceneScreen}><img src="/images/webpoint-lms/home-light.png" alt="Supplied mathematics learning portal in light mode"/></div><Link className={s.originalLogo} to="/home" aria-label="Visit WebPoint.lk"><img src={webpointLogo} alt="WebPoint.lk original logo"/><span>BUILT BY WEBPOINT.LK<FiArrowUpRight/></span></Link><div className={s.sceneTag}><span>01 / YOUR LEARNING JOURNEY</span><strong>A little more possibility.</strong></div></div><div className={s.sceneBottom}><span>Built by WebPoint.lk</span><button className={s.motionButton} aria-pressed={!motion} onClick={()=>setMotion(!motion)}>{motion?'Pause effects':'Enable effects'}</button></div></div></div><LmsWorkspace/></section>
-      <section className={s.industryStrip} aria-label="Learning environments"><span>MORE WAYS TO TEACH.<br/><b>MORE REASONS TO LEARN.</b></span>{['Tutors','Learning centres','Online classes','Course creators'].map(text=><span key={text}><FiBookOpen/>{text}</span>)}</section>
-      <section id="features" className={s.section}><div className={s.sectionHeading}><div><span className={s.kicker}>MAKE ROOM FOR PROGRESS</span><h2>Great teaching.<br/>A connected experience.</h2></div><p>Give students a place to learn, practise, ask questions and see how far they’ve come.</p></div><div className={s.featureGrid}>{features.map(({icon:Icon,title,tag,text},i)=><article className={s.featureCard} data-depth key={title}><div className={s.featureTop}><span className={s.featureIcon}><Icon/></span><span>0{i+1}</span></div><small>{tag}</small><h3>{title}</h3><p>{text}</p></article>)}</div></section>
-      <section id="tools" className={`${s.section} ${s.moduleSection}`}><div className={s.sectionHeading}><div><span className={s.kicker}>THE STUDENT WORKSPACE</span><h2>Everything for<br/>the next step.</h2></div><p>From the next lesson to the next achievement, explore the tools that connect the learning journey. Try selected workflows in the sample classroom above.</p></div><div className={s.moduleCards}>{areas.map(({icon:Icon,title,text,items})=><article className={s.moduleCard} key={title} data-depth><span className={s.moduleIcon}><Icon/></span><h3>{title}</h3><p>{text}</p><ul>{items.map(item=><li key={item}>{item}</li>)}</ul></article>)}</div></section>
-      <section id="pricing" className={s.packagesSection}><div className={s.centerHeading}><span className={s.kicker}>YOUR CLASSES. YOUR NEXT CHAPTER.</span><h2>A learning platform.<br/><span>Built around your teaching.</span></h2><p>Discuss the subjects, learners and tools your teaching setup needs.</p></div><div className={s.oneQuote}><div><span className={s.kicker}>WEBPOINT LMS · STARTING FROM</span><div className={s.actualPrice}><span>LKR</span>8,999<small>/ month</small></div><UsdHint lkr={8999} per="month" /><h3>Let’s shape your classroom.</h3><p>Confirm learner and teacher limits, content setup, branding, AI integrations, taxes and support with our team. We’ll help define a scope that fits your classes.</p><Link className={s.primary} to="/order?product=webpoint-lms">Start 14-day free trial<FiArrowUpRight/></Link></div><ul>{['Discuss your subjects and student journey','Plan your content and teaching brand','Confirm learner and teacher access','Explore onboarding, integrations and support'].map(text=><li key={text}><FiCheck/>{text}</li>)}</ul></div></section>
-      <section id="trial" className={s.trialSection} data-depth><div className={s.trialCopy}><span className={s.lightKicker}>LET’S BUILD THE NEXT STEP</span><h2>Your teaching.<br/><span>More possibilities.</span></h2><p>Tell us about your learners and the experience you want to create. We’ll walk you through Webpoint LMS and discuss demo or trial access.</p><a className={s.trialButton} href={demo} target="_blank" rel="noopener noreferrer">Request a demo<FiArrowUpRight/></a><p className={s.trialMeta}>Opens WhatsApp with an LMS enquiry. You choose when to send it.</p><a className={s.whatsappButton} href={demo} target="_blank" rel="noopener noreferrer"><FaWhatsapp aria-hidden="true"/><span>WhatsApp · 070 731 2180</span><FiArrowUpRight/></a></div><div className={s.trialSteps}><span className={s.stepsLabel}>FROM YOUR VISION TO THEIR NEXT LESSON</span>{[['Meet your classroom','Discuss your subjects, students and daily teaching workflow.'],['Explore the experience','Try the relevant tools and confirm what your setup includes.'],['Plan your launch','Agree on pricing, content setup, onboarding and support.']].map(([title,text],i)=><div className={s.step} key={title}><span>0{i+1}</span><div><h3>{title}</h3><p>{text}</p></div></div>)}</div></section>
-      <section id="faq" className={`${s.section} ${s.faqSection}`}><div className={s.faqIntro}><span className={s.kicker}>BEFORE THE NEXT LESSON</span><h2>A little more<br/>clarity.</h2><p>Have a question about your classes?</p><a href={demo} target="_blank" rel="noopener noreferrer">Talk to our team<FiArrowUpRight/></a></div><div className={s.faqList}>{faqs.map(([q,a])=><details key={q}><summary>{q}<FiChevronDown/></summary><p>{a}</p></details>)}</div></section>
-      <section className={s.closing}><span>LEARNING STARTS WITH POSSIBILITY.</span><h2>Make the next lesson count.</h2><Link to="/order?product=webpoint-lms">Start your free trial<FiArrowUpRight/></Link></section>
-    </main><footer className={s.footer}><div><Link className={s.footerBrand} to="/webpoint-lms"><FiBookOpen/>Webpoint LMS</Link><p>A brighter learning journey. By WebPoint.lk.</p></div><div className={s.footerLinks}><Link to="/home">Home</Link><Link to="/service">All services</Link><Link to="/webpoint-one">Webpoint One</Link><Link to="/mint-pos">Mint POS</Link></div><div className={s.footerBottom}><span>© {new Date().getFullYear()} WebPoint.lk. All rights reserved.</span><span>Learn. Practise. Grow.</span></div></footer>
-  </div>;
+const Brand = () => (
+  <><img src="/images/lms-system/mark.webp" alt="" width="42" height="39" /><span><b>LMS System</b><small>Powered by WebPoint.lk</small></span></>
+);
+
+/** The three page edges of the book, used wherever one part of the story ends. */
+const Ribbon = () => (
+  <svg className="lm-ribbon" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+    {['g', 'y', 'r'].map((c, i) => <path key={c} className={c} pathLength="1" d={`M-10 ${84 + i * 9} C 260 ${20 + i * 9}, 470 ${118 + i * 7}, 760 ${66 + i * 9} S 1230 ${8 + i * 9}, 1450 ${52 + i * 9}`} />)}
+  </svg>
+);
+
+/** One role at a time: what that person can do, beside their real screens. */
+function Roles() {
+  const [active, setActive] = useState('office');
+  const [screen, setScreen] = useState(0);
+  const tabs = useRef([]);
+  const role = roles.find((r) => r.key === active);
+  const [name, src] = role.shots[screen];
+  const pick = (key) => { setActive(key); setScreen(0); };
+  const onKey = (e, i) => {
+    const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: roles.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    const n = (to + roles.length) % roles.length;
+    pick(roles[n].key);
+    tabs.current[n]?.focus();
+  };
+  return (
+    <div className="lm-roles" data-role={active}>
+      <div className="lm-tabs" role="tablist" aria-label="People who use the system">
+        {roles.map(({ key, name: label, icon: Icon }, i) => (
+          <button key={key} role="tab" id={`lm-tab-${key}`} aria-selected={active === key} aria-controls="lm-role-panel" tabIndex={active === key ? 0 : -1}
+            data-role={key} ref={(el) => { tabs.current[i] = el; }} onClick={() => pick(key)} onKeyDown={(e) => onKey(e, i)}><Icon />{label}</button>
+        ))}
+      </div>
+      <div className="lm-panel" role="tabpanel" id="lm-role-panel" aria-labelledby={`lm-tab-${active}`}>
+        <div className="lm-panel-copy">
+          <h3>{role.line}</h3>
+          <ul>{role.can.map((x) => <li key={x}><FiCheck />{x}</li>)}</ul>
+        </div>
+        <figure>
+          <a href={src} target="_blank" rel="noopener noreferrer" aria-label={`Open the ${name} screen full size`}>
+            <img key={src} src={src} alt={`${role.name} view: ${name}`} width="1915" height="960" loading="lazy" />
+          </a>
+          {role.shots.length > 1 && <figcaption>{role.shots.map(([label], i) => <button key={label} aria-pressed={i === screen} onClick={() => setScreen(i)}>{label}</button>)}</figcaption>}
+        </figure>
+      </div>
+    </div>
+  );
+}
+
+export default function WebpointLMS() {
+  const [menu, setMenu] = useState(false);
+  const demo = whatsappUrl('Hi WebPoint.lk, I would like a demo of LMS System for my school or classes. Please share pricing, student and teacher limits, setup, training and support.');
+  useEffect(() => {
+    const previous = document.title;
+    document.title = 'LMS System: lessons, tests, marks and attendance for schools | WebPoint.lk';
+    return () => { document.title = previous; };
+  }, []);
+
+  return (
+    <div id="webpoint-lms-page" data-lms-page>
+      <a className="lm-skip" href="#lms-main">Skip to content</a>
+      <header className="lm-head">
+        <div className="lm-wrap">
+          <Link className="lm-brand" to="/webpoint-lms" aria-label="LMS System home"><Brand /></Link>
+          <nav className="lm-nav" aria-label="LMS System">{NAV.map(([label, url]) => <a key={url} href={url}>{label}</a>)}</nav>
+          <Link className="lm-btn lm-btn-go" to={ORDER}>Start free trial</Link>
+          <button className="lm-menu" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} aria-controls="lm-mobile" onClick={() => setMenu(!menu)}>{menu ? <FiX /> : <FiMenu />}</button>
+        </div>
+        {menu && <nav id="lm-mobile" className="lm-mobile" aria-label="LMS System menu">{NAV.map(([label, url]) => <a key={url} href={url} onClick={() => setMenu(false)}>{label}</a>)}</nav>}
+      </header>
+
+      <main id="lms-main">
+        <section className="lm-hero">
+          <div className="lm-wrap lm-hero-grid">
+            <div>
+              <h1>Every lesson, one page away.</h1>
+              <p>LMS System keeps lessons, tests, marks, attendance and messages together, for the school office, teachers, students and parents. It opens in a web browser, on a computer or a phone.</p>
+              <div className="lm-actions">
+                <Link className="lm-btn lm-btn-go" to={ORDER}>Start 14-day free trial</Link>
+                <a className="lm-btn lm-btn-line" href="#preview">Try the demo</a>
+              </div>
+            </div>
+            <img className="lm-book" src="/images/lms-system/book.webp" alt="An open book with green, red and yellow pages" width="1500" height="1060" />
+          </div>
+          <Ribbon />
+          <div className="lm-wrap"><img className="lm-shot" src="/images/lms-system/dashboard.webp" alt="Student dashboard with progress rings, lessons completed and work coming up" width="1915" height="967" /></div>
+        </section>
+
+        <section id="roles" className="lm-sec lm-wrap">
+          <h2>One place for the whole school</h2>
+          <p className="lm-lead">Everyone uses the same sign-in page. The system then opens the right dashboard, with only the pages meant for that person.</p>
+          <Roles />
+        </section>
+
+        <section id="process" className="lm-sec lm-process">
+          <div className="lm-wrap">
+            <h2>From an empty school to a full report</h2>
+            <p className="lm-lead">Each step makes the next one possible. Steps 1 and 2 are mostly done once a year. Steps 3 to 8 repeat for every unit.</p>
+            <ol>{steps.map(([title, text, who, tone], i) => <li key={title} data-role={tone}><b>{i + 1}</b><h3>{title}</h3><p>{text}</p><span>{who}</span></li>)}</ol>
+          </div>
+        </section>
+
+        <section id="preview" className="lm-sec lm-wrap">
+          <h2>Hand it in. Mark it. See it arrive.</h2>
+          <p className="lm-lead">Use the sample school as four different people. Take the test as the student, release the mark as the teacher, then open the parent’s view to see it there.</p>
+          <LmsWorkspace />
+        </section>
+
+        <section id="functions" className="lm-sec lm-wrap">
+          <h2>What it can do</h2>
+          <dl className="lm-functions">{functions.map(([Icon, title, text]) => <div key={title}><dt><Icon />{title}</dt><dd>{text}</dd></div>)}</dl>
+        </section>
+
+        <section className="lm-safe" aria-labelledby="lm-safe-title">
+          <div className="lm-wrap">
+            <div><h2 id="lm-safe-title">Marks and records stay where they belong</h2><p>The office decides what each role may do, and can open the audit log to see who changed what, and when.</p></div>
+            <ul>{safeguards.map(([Icon, title, text]) => <li key={title}><Icon /><h3>{title}</h3><p>{text}</p></li>)}</ul>
+          </div>
+        </section>
+
+        <section id="system-document" className="lm-sec lm-wrap lm-guide">
+          <a href={GUIDE} target="_blank" rel="noopener noreferrer" aria-label="Open the LMS System guide"><img src="/documents/lms-system-guide.jpg" alt="Guide cover: How your school runs on one system" width="1100" height="777" loading="lazy" /></a>
+          <div>
+            <h2>Read the full guide</h2>
+            <p>A short guide to every function: what it does, where to find it and how to use it. It has a part for the office, teachers, students and parents.</p>
+            <small>PDF, 18 pages, 5.4 MB</small>
+            <div className="lm-actions">
+              <a className="lm-btn lm-btn-go" href={GUIDE} target="_blank" rel="noopener noreferrer">Open the guide</a>
+              <a className="lm-btn lm-btn-line" href={GUIDE} download="LMS-System-Guide.pdf"><FiDownload />Download PDF</a>
+            </div>
+          </div>
+        </section>
+
+        <section id="pricing" className="lm-sec lm-wrap lm-price">
+          <div>
+            <h2>Start with 14 days free</h2>
+            <p>Try it with your own classes first. We confirm the final price with you, based on your students, teachers, setup and training.</p>
+            <a className="lm-wa" href={demo} target="_blank" rel="noopener noreferrer"><FaWhatsapp />Ask for a demo on WhatsApp, 070 731 2180</a>
+          </div>
+          <div className="lm-ticket">
+            <span>Plans from</span>
+            <strong>LKR 8,999<small> / month</small></strong>
+            <UsdHint lkr={8999} per="month" style={{ margin: '4px 0 20px' }} />
+            <Link className="lm-btn lm-btn-go" to={ORDER}>Start free trial</Link>
+          </div>
+        </section>
+
+        <section id="faq" className="lm-sec lm-wrap lm-faq">
+          <h2>Questions schools ask</h2>
+          <div>{faqs.map(([q, a]) => <details key={q}><summary>{q}<FiChevronDown /></summary><p>{a}</p></details>)}</div>
+        </section>
+      </main>
+
+      <footer className="lm-foot">
+        <Ribbon />
+        <div className="lm-wrap">
+          <Link className="lm-brand" to="/webpoint-lms"><Brand /></Link>
+          <nav aria-label="More from WebPoint.lk"><Link to="/home">WebPoint.lk home</Link><Link to="/service">All services</Link><Link to="/webpoint-one">Webpoint One</Link><Link to="/mint-pos">Mint POS</Link><a href={demo} target="_blank" rel="noopener noreferrer">WhatsApp<FiArrowUpRight /></a></nav>
+          <small>© {new Date().getFullYear()} WebPoint.lk. All rights reserved.</small>
+        </div>
+      </footer>
+    </div>
+  );
 }

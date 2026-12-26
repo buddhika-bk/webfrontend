@@ -14,6 +14,7 @@ import {
   FiX,
 } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
+import SystemLogo from './SystemLogo';
 import UserAvatar from './glass/UserAvatar';
 import './Header.css';
 
@@ -30,9 +31,11 @@ const MORE = [
   { label: 'Web Development', path: '/webservice', hint: 'Websites & demos' },
   { label: 'Digital Marketing', path: '/digital-solution', hint: 'Creative & ads' },
   { label: 'POS Systems', path: '/pos-system', hint: 'Offline & cloud' },
-  { label: 'Mint POS', path: '/mint-pos', hint: 'Retail product' },
-  { label: 'SalonFlow', path: '/salonflow', hint: 'Salon product' },
-  { label: 'RestoMaster', path: '/restomaster', hint: 'Restaurant product' },
+  { label: 'Mint POS', path: '/mint-pos', logo: 'mint-pos', hint: 'Retail product' },
+  { label: 'SalonFlow', path: '/salonflow', logo: 'salonflow', hint: 'Salon product' },
+  { label: 'RestoMaster', path: '/restomaster', logo: 'restomaster', hint: 'Restaurant product' },
+  { label: 'Webpoint One', path: '/webpoint-one', logo: 'webpoint-one', hint: 'ERP product' },
+  { label: 'LMS System', path: '/webpoint-lms', logo: 'webpoint-lms', hint: 'School product' },
 ];
 
 function Header() {
@@ -261,7 +264,7 @@ function Header() {
         <div className="wph-sheet-grid">
           {MORE.map((m) => (
             <a key={m.path} href={m.path} onClick={go(m.path)} className={pathname.startsWith(m.path) ? 'is-active' : ''}>
-              <strong>{m.label}</strong>
+              <strong>{m.logo && <SystemLogo id={m.logo} size={24} />}{m.label}</strong>
               <small>{m.hint}</small>
             </a>
           ))}

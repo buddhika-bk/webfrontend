@@ -48,6 +48,7 @@
 .sysCopy { display: flex; flex-direction: column; padding: clamp(24px, 3.2vw, 46px); }
 .kind { color: var(--accent); font-weight: 600; font-size: 14.5px; }
 .sysCopy h3 { font-size: clamp(32px, 3.8vw, 54px); font-weight: 700; letter-spacing: -0.04em; margin: 10px 0 14px; }
+.sysCopy .sysName { display: flex; align-items: center; gap: 14px; }
 .sysCopy p { color: var(--wp-muted); font-size: 16px; line-height: 1.65; max-width: 40ch; }
 .sysCopy ul { list-style: none; display: grid; gap: 10px; margin: 22px 0 28px; padding: 0; font-size: 15px; }
 .sysCopy li { display: flex; align-items: center; gap: 10px; }

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ordersAPI } from '../../services/api';
 import { orderStatus, fmtDate, lkr } from './orderStatus';
+import SystemLogo from '../../../components/SystemLogo';
 import './Orders.css';
 import Ico from '../../../components/glass/AppIcon';
 
@@ -47,7 +48,7 @@ export default function MyOrders() {
         <div className="ord-empty ord-empty--big">
           <span className="ord-empty-icon"><Ico g="🚀" /></span>
           <h3>No systems yet</h3>
-          <p>Try Mint POS, RestoMaster, SalonFlow, Webpoint One or Webpoint LMS free for 14 days.</p>
+          <p>Try Mint POS, RestoMaster, SalonFlow, Webpoint One or LMS System free for 14 days.</p>
           <Link className="ord-btn ord-btn--primary" to="/order">
             Start a free trial
           </Link>
@@ -62,7 +63,8 @@ export default function MyOrders() {
             return (
               <article key={o._id} className="ord-card">
                 <header>
-                  <div>
+                  <SystemLogo id={o.product?.key} size={42} />
+                  <div style={{ flex: 1 }}>
                     <span className="ord-no">{o.orderNo}</span>
                     <h3>
                       {o.product.name} <small>· {o.plan.name}</small>

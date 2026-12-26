@@ -5,6 +5,7 @@ import { FiArrowDown, FiArrowLeft, FiArrowRight, FiArrowUpRight, FiCheck, FiMaxi
 import { GlassBackdrop, SectionHead } from '../../components/glass/Glass';
 import useStartProject from '../../components/useStartProject';
 import { useReveal } from '../../components/glass/motion';
+import SystemLogo from '../../components/SystemLogo';
 import { creative, demos, systems } from '../../data/works';
 import UsdHint from '../../components/UsdHint';
 import styles from './portfolio.module.css';
@@ -164,7 +165,7 @@ const Portfolio = () => {
               <article key={s.key} className={styles.system} style={{ '--accent': s.accent, '--i': i }}>
                 <div className={styles.sysCopy}>
                   <span className={styles.kind}>{s.kind}</span>
-                  <h3>{s.name}</h3>
+                  <h3 className={styles.sysName}><SystemLogo id={s.path.slice(1)} size={52} />{s.name}</h3>
                   <p>{s.text}</p>
                   <ul>
                     {s.points.map((p) => <li key={p}><FiCheck /> {p}</li>)}

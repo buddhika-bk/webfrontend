@@ -2,18 +2,19 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   IoCheckmark, IoEyeOutline, IoEyeOffOutline, IoFlashOutline, IoLockClosedOutline, IoStar,
-  IoCartOutline, IoRestaurantOutline, IoCutOutline, IoSchoolOutline, IoBusinessOutline, IoTrendingUp,
+  IoTrendingUp,
 } from 'react-icons/io5';
 import { GlassBackdrop } from '../../../components/glass/Glass';
+import SystemLogo from '../../../components/SystemLogo';
 import Header from '../../../components/Header';
 import './AuthGlass.css';
 
 const SYSTEMS = [
-  { name: 'Mint POS', icon: <IoCartOutline />, tile: '#30d158' },
-  { name: 'RestoMaster', icon: <IoRestaurantOutline />, tile: '#ff9f0a' },
-  { name: 'SalonFlow', icon: <IoCutOutline />, tile: '#ff375f' },
-  { name: 'Webpoint One', icon: <IoBusinessOutline />, tile: '#5e5ce6' },
-  { name: 'Webpoint LMS', icon: <IoSchoolOutline />, tile: '#0a84ff' },
+  { id: 'mint-pos', name: 'Mint POS' },
+  { id: 'restomaster', name: 'RestoMaster' },
+  { id: 'salonflow', name: 'SalonFlow' },
+  { id: 'webpoint-one', name: 'Webpoint One' },
+  { id: 'webpoint-lms', name: 'LMS System' },
 ];
 
 /** Left panel: brand message + a live-looking mini dashboard preview. */
@@ -48,14 +49,14 @@ function BrandPanel({ eyebrow, title, text, points = [] }) {
         </div>
         <div className="wpa-mini wpa-mini--trial">
           <div className="wpa-mini-row">
-            <span className="wpa-tile" style={{ '--tile': '#ff9f0a' }}><IoRestaurantOutline /></span>
+            <SystemLogo id="restomaster" size={32} />
             <div><b>RestoMaster</b><span>Free trial · 9 days left</span></div>
           </div>
           <div className="wpa-track"><i /></div>
         </div>
         <div className="wpa-systems">
           {SYSTEMS.map((s) => (
-            <span key={s.name} className="wpa-tile" style={{ '--tile': s.tile }} title={s.name}>{s.icon}</span>
+            <span key={s.id} title={s.name}><SystemLogo id={s.id} size={32} /></span>
           ))}
           <small>5 systems · 14-day free trial</small>
         </div>

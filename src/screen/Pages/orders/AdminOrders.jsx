@@ -11,7 +11,7 @@ const PRODUCTS = [
   ['restomaster', 'RestoMaster'],
   ['salonflow', 'SalonFlow'],
   ['webpoint-one', 'Webpoint One'],
-  ['webpoint-lms', 'Webpoint LMS'],
+  ['webpoint-lms', 'LMS System'],
 ];
 
 /** Admin: every system order, with the actions that drive the 14-day trial lifecycle. */

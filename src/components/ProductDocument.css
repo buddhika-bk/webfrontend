@@ -1,0 +1,28 @@
+/* The wrapper ids keep these rules above each product page's own scoped styles. */
+:is(#mint-pos-page,#restomaster-page,#salonflow-page,#webpoint-one-page) {
+  .wsd-document { --doc-ink:#214b39; --doc-muted:#425e50; --doc-accent:#176347; --doc-soft:#edf8f1; max-width:1264px; margin:50px auto; display:grid; grid-template-columns:minmax(0,300px) minmax(0,1fr); align-items:center; gap:56px; padding:36px 44px; background:#fffffff0!important; border:1px solid #fff!important; border-radius:22px; box-shadow:0 18px 55px #204c3914; position:relative; }
+  .wsd-cover { display:block; border-radius:10px; overflow:hidden; box-shadow:0 14px 34px #0000002e; transition:transform .25s; }
+  .wsd-cover:hover { transform:translateY(-4px); }
+  .wsd-cover img { display:block; width:100%; height:auto; }
+  .wsd-copy { min-width:0; }
+  .wsd-copy h2 { color:var(--doc-ink)!important; font-size:clamp(27px,2.9vw,38px)!important; letter-spacing:-1px; line-height:1.2!important; margin:0 0 14px!important; }
+  .wsd-copy p { color:var(--doc-muted)!important; font-size:17px; line-height:1.7; margin:0; max-width:62ch; }
+  .wsd-copy ul { list-style:none; margin:20px 0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 34px; }
+  .wsd-copy li { padding:10px 0; border-bottom:1px solid #00000014; color:var(--doc-ink)!important; font-size:15px; }
+  .wsd-meta { display:flex; align-items:center; gap:9px; color:var(--doc-muted)!important; font-size:14px; }
+  .wsd-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; }
+  .wsd-actions a { min-height:46px; padding:11px 18px; display:inline-flex; align-items:center; justify-content:center; gap:12px; font-size:15px; line-height:1.4; font-weight:600; border-radius:8px; text-decoration:none; }
+  .wsd-actions .wsd-view { color:#fff!important; background:var(--doc-accent)!important; border:1px solid var(--doc-accent)!important; }
+  .wsd-actions .wsd-download { color:var(--doc-accent)!important; background:var(--doc-soft)!important; border:1px solid currentColor!important; }
+  .wsd-document svg { width:17px; height:17px; fill:none!important; stroke:currentColor!important; }
+}
+#restomaster-page .wsd-document { --doc-ink:#143f3f; --doc-muted:#44605f; --doc-accent:#16514f; --doc-soft:#e8f4f3; }
+#salonflow-page .wsd-document { --doc-ink:#452d22; --doc-muted:#6b4f40; --doc-accent:#a73816; --doc-soft:#fff1e6; }
+#webpoint-one-page .wsd-document { --doc-ink:#24244f; --doc-muted:#50507a; --doc-accent:#4443b4; --doc-soft:#f0f0fe; }
+@media(max-width:1360px) { :is(#mint-pos-page,#restomaster-page,#salonflow-page,#webpoint-one-page) .wsd-document { margin-inline:48px; } }
+@media(max-width:760px) { :is(#mint-pos-page,#restomaster-page,#salonflow-page,#webpoint-one-page) {
+  .wsd-document { margin:32px 18px; padding:24px; gap:26px; grid-template-columns:1fr; }
+  .wsd-cover { width:min(210px,70%); }
+  .wsd-copy ul { grid-template-columns:1fr; }
+  .wsd-actions a { flex:1 1 160px; }
+} }

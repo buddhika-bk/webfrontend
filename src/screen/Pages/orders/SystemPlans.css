@@ -50,6 +50,7 @@
 .sp-addon { position: relative; display: grid; gap: 4px; padding: 16px 16px 16px 20px; border-radius: 16px; border: 1px solid var(--o-line); background: var(--o-glass); text-decoration: none; color: var(--o-text); overflow: hidden; transition: transform .3s cubic-bezier(.22,1,.36,1), border-color .25s; }
 .sp-addon:hover { transform: translateY(-3px); border-color: var(--acc); }
 .sp-addon i { position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 3px; background: var(--acc); box-shadow: 0 0 12px var(--acc); }
+.sp-addon img { margin-bottom: 6px; }
 .sp-addon b { color: #fff; font-size: 15px; }
 .sp-addon span { color: var(--o-muted); font-size: 13px; }
 .sp-addon em { font-style: normal; font-size: 12.5px; color: #ffb27a; margin-top: 4px; }
@@ -74,7 +75,6 @@
 .sp-sys::after { content: ''; position: absolute; inset: 0 0 auto; height: 2px; background: linear-gradient(90deg, transparent, var(--acc), transparent); }
 .sp-sys:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--acc) 60%, transparent); box-shadow: 0 24px 50px -30px var(--acc); }
 .sp-sys-top { display: flex; justify-content: space-between; align-items: center; }
-.sp-sys-icon { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 22px; background: color-mix(in srgb, var(--acc) 22%, transparent); border: 1px solid color-mix(in srgb, var(--acc) 40%, transparent); }
 .sp-sys h3 { font-size: 19px !important; }
 .sp-sys-tag { color: var(--o-muted); font-size: 13.5px; }
 .sp-sys ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; }

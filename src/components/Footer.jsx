@@ -27,8 +27,8 @@ const columns = [
       ['Mint POS', '/mint-pos'],
       ['SalonFlow', '/salonflow'],
       ['RestoMaster', '/restomaster'],
-      ['ERP System', '/service#webpoint-systems'],
-      ['LMS System', '/service#webpoint-systems'],
+      ['ERP System', '/webpoint-one'],
+      ['LMS System', '/webpoint-lms'],
     ],
   },
   {

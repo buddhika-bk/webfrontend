@@ -142,3 +142,12 @@
 
 :global(#restomaster-page) .workspace .welcome>span { background:rgba(255,255,255,.14) !important; border:1px solid rgba(255,255,255,.25) !important; color:#fff !important; }
 :global(#restomaster-page) .workspace .welcome>span svg { color:#ddb34a !important; }
+
+/* Table bills on the point of sale */
+:global(#restomaster-page) .workspace .tables { display:grid; grid-template-columns:repeat(auto-fill,minmax(86px,1fr)); gap:8px; margin-bottom:14px; }
+:global(#restomaster-page) .workspace .tables button { display:grid; gap:2px; min-height:50px; padding:8px 11px; text-align:left; border:1px solid var(--border)!important; border-radius:8px; background:var(--surface)!important; color:var(--text)!important; }
+:global(#restomaster-page) .workspace .tables button[data-open] { background:#fbf0d3!important; border-color:#d9b04c!important; color:#4c3a0c!important; }
+:global(#restomaster-page) .workspace .tables button[aria-pressed=true] { outline:2px solid #16514f; outline-offset:1px; }
+:global(#restomaster-page) .workspace .tables b { font-size:13px; }:global(#restomaster-page) .workspace .tables small { font-size:11px; color:inherit!important; white-space:nowrap; }
+:global(#restomaster-page) .workspace .openBill { display:grid; gap:4px; margin-bottom:10px; padding:10px 12px; border-radius:8px; background:#e3f1f0!important; color:#143f3f!important; }
+:global(#restomaster-page) .workspace .openBill span { display:flex; justify-content:space-between; gap:8px; font-size:12px; font-weight:600; color:inherit!important; }:global(#restomaster-page) .workspace .openBill small { font-size:12px; color:inherit!important; }

@@ -14,11 +14,11 @@ export const demos = [
 ].map((d) => ({ ...d, image: `${P}/demo-${d.key}.webp`, mobile: `${P}/demo-${d.key}-m.webp` }));
 
 export const systems = [
-  { key: 'mint', name: 'Mint POS', kind: 'Retail & business', accent: '#34d399', path: '/mint-pos', lkr: 2499, text: 'Checkout, stock, customers and reports for shops that want a clearer view of the day.', points: ['Checkout & inventory', 'Customer workflows', 'Business reports'] },
-  { key: 'salonflow', name: 'SalonFlow', kind: 'Salons & beauty studios', accent: '#fb923c', path: '/salonflow', lkr: 5999, text: 'Bookings, people, services and payments for a salon, moving together.', points: ['Appointments & clients', 'Staff & services', 'Checkout & operations'] },
-  { key: 'resto', name: 'RestoMaster', kind: 'Restaurants & cafés', accent: '#f87171', path: '/restomaster', lkr: 4999, text: 'Every table and every ticket: POS, kitchen display, recipes, stock and accounts.', points: ['POS & kitchen display', 'Recipes & food cost', 'Accounts & payroll'] },
-  { key: 'one', name: 'Webpoint One', kind: 'ERP business suite', accent: '#818cf8', path: '/webpoint-one', lkr: 10999, text: 'A whole company in one workspace, from sales and manufacturing to HR and finance.', points: ['12 business apps', 'Multi-branch control', 'HR, payroll & finance'] },
-  { key: 'lms', name: 'Webpoint LMS', kind: 'Learning management', accent: '#facc15', path: '/webpoint-lms', lkr: 8999, text: 'Lessons, practice, tutes and progress for every student, with a built-in tutor.', points: ['Lessons & practice', 'Student progress', 'Tutor & messages'] },
+  { key: 'mint', name: 'Mint POS', kind: 'Retail & business', accent: '#34d399', path: '/mint-pos', lkr: 2499, text: 'Run your shop, one simple step at a time: one sale updates stock, cash, customers and reports.', points: ['Checkout, stock & customers', 'Android register works offline', 'Invoices & accounting'] },
+  { key: 'salonflow', name: 'SalonFlow', kind: 'Salons & beauty studios', accent: '#fb923c', path: '/salonflow', lkr: 5999, text: 'A salon from booking to report: clients book online and one checkout updates money and stock.', points: ['Online booking & calendar', 'Services & products on one bill', 'Stock, finance & reports'] },
+  { key: 'resto', name: 'RestoMaster', kind: 'Restaurants & cafés', accent: '#f87171', path: '/restomaster', lkr: 4999, text: 'One open bill for every table, a kitchen screen, and stock and accounts that update by themselves.', points: ['Table bills & kitchen screen', 'Recipes & food cost', 'Accounts & payroll'] },
+  { key: 'one', name: 'Webpoint One', kind: 'ERP business suite', accent: '#818cf8', path: '/webpoint-one', lkr: 10999, text: 'A whole company in one workspace: buying, making, stocking, selling, money and people.', points: ['27 connected apps', 'Head office, factory & showrooms', 'HR, payroll & finance'] },
+  { key: 'lms', name: 'LMS System', kind: 'Schools & classes', accent: '#2bc48a', path: '/webpoint-lms', lkr: 8999, text: 'Lessons, tests, marks, attendance and messages for the office, teachers, students and parents.', points: ['Courses, videos & tutes', 'Tests that mark themselves', 'Attendance, progress & reports'] },
 ].map((s) => ({ ...s, image: `${P}/system-${s.key}.webp` }));
 
 // Order = down each of the three columns on the portfolio wall (client campaigns on top).

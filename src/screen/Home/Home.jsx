@@ -121,9 +121,9 @@ const heroWords = [
 const heroScreens = [
   { key: 'web', code: 'WEB', name: 'Websites', kind: 'Web development', accent: '#3b82f6', path: '/webservice' },
   { key: 'pos', code: 'POS', name: 'POS Systems', kind: 'Offline & cloud', accent: '#ff7a1a', path: '/pos-system' },
-  { key: 'erp', code: 'ERP', name: 'Webpoint One', kind: 'ERP system', accent: '#6366f1', path: '/service#webpoint-systems' },
-  { key: 'salon', code: 'SAL', name: 'SalonFlow', kind: 'Salon management', accent: '#f97316', path: '/salonflow' },
-  { key: 'lms', code: 'LMS', name: 'Webpoint LMS', kind: 'Learning platform', accent: '#eab308', path: '/service#webpoint-systems' },
+  { key: 'erp', code: 'ERP', name: 'Webpoint One', kind: 'ERP system', accent: '#6366f1', path: '/webpoint-one' },
+  { key: 'salon', code: 'SAL', name: 'SalonFlow', kind: 'Salon management', accent: '#f97316', path: '/salonflow', logo: '/images/logos/salonflow.svg' },
+  { key: 'lms', code: 'LMS', name: 'LMS System', kind: 'Schools & classes', accent: '#2bc48a', path: '/webpoint-lms', logo: '/images/lms-system/mark.webp' },
   { key: 'app', code: 'APP', name: 'Mobile Apps', kind: 'iOS & Android', accent: '#22c55e', path: '/service' },
 ]
 
@@ -241,7 +241,7 @@ const Home = () => {
               <button className="wp-btn wp-btn--primary" onClick={() => navigate('/contact')}>
                 Let&apos;s Talk <FiArrowRight />
               </button>
-              <button className="wp-btn" onClick={() => scrollTo('#webpoint-systems')}>
+              <button className="wp-btn" onClick={() => scrollTo('#webpoint-one-flagship')}>
                 Explore products <FiArrowUpRight />
               </button>
             </div>

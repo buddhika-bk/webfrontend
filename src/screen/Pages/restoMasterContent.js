@@ -2,7 +2,7 @@
 export { whatsappUrl, enquiryUrl } from './mintPosContent';
 
 const posCore = [
-  'POS billing for dine in, takeaway and delivery',
+  'Table bills, takeaway and delivery',
   'Customer bill and KOT printing (80 mm)',
   'Kitchen display screen',
   'Food menu and beverages menu',
@@ -108,10 +108,17 @@ export const restoSales = [
 ];
 
 export const restoTickets = [
-  { id: 'KOT-00037', order: 'POS-00366', type: 'Dine-in', table: 'T5', stage: 'new', minutes: 6, items: [['Chicken kottu', 2], ['Dhal curry', 1]] },
+  { id: 'KOT-00037', order: 'TAB-00005', type: 'Dine-in', table: 'T5', stage: 'new', minutes: 6, items: [['Chicken kottu', 2], ['Dhal curry', 1]] },
   { id: 'KOT-00036', order: 'POS-00365', type: 'Takeaway', table: '', stage: 'preparing', minutes: 11, items: [['Chicken biryani', 1]] },
-  { id: 'KOT-00035', order: 'POS-00364', type: 'Dine-in', table: 'T3', stage: 'ready', minutes: 18, items: [['Fish rice and curry', 1], ['Curd and treacle', 1]] },
+  { id: 'KOT-00035', order: 'TAB-00003', type: 'Dine-in', table: 'T3', stage: 'ready', minutes: 18, items: [['Fish rice and curry', 1], ['Curd and treacle', 1]] },
 ];
+
+// Open table bills: menu index → quantity. T5 and T3 match the kitchen tickets above.
+export const restoTables = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8'];
+export const restoBills = {
+  T3: { id: 'TAB-00003', items: { 8: 1, 4: 1 } },
+  T5: { id: 'TAB-00005', items: { 2: 2, 5: 1 } },
+};
 
 export const lkr = (value) =>
   `LKR ${Number(value).toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

@@ -148,7 +148,7 @@ const Systems = () => {
           id: 'lms',
           title: 'Learning Management System (LMS)',
           icon: '📖',
-          features: ['Online Classes', 'Assignments', 'Quizzes', 'Videos']
+          features: ['Lessons & Videos', 'Tests & Assignments', 'Attendance', 'Progress & Reports']
         },
         {
           id: 'exam',

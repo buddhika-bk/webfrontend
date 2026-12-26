@@ -17,6 +17,9 @@ import {
 } from 'react-icons/fi';
 import RestoWorkspace from './RestoWorkspace';
 import MintGlassBackground from './MintGlassBackground';
+import ProductDocument from '../../components/ProductDocument';
+import SystemGuide from '../../components/SystemGuide';
+import { restoGuide } from '../../data/systemGuides';
 import useMintMotion from './useMintMotion';
 import webpointLogo from '../../assets/logo.png';
 import { restoComparison, restoPackages, whatsappUrl } from './restoMasterContent';
@@ -27,20 +30,20 @@ const benefits = [
   {
     icon: FiCoffee,
     tag: 'FROM TABLE TO KITCHEN',
-    title: 'Orders that reach the pass.',
-    text: 'Take dine-in, takeaway and delivery orders, print the bill and KOT, and watch every ticket move from new to served on the kitchen display.',
+    title: 'One bill for every table.',
+    text: 'Hold a table’s bill open while guests keep ordering. Each round prints a KOT with only the new items, and one full bill prints at the end.',
   },
   {
     icon: FiPieChart,
     tag: 'KNOW EVERY PLATE',
     title: 'Food cost you can see.',
-    text: 'Recipes deduct ingredients automatically, so food cost, profit per dish and low-ingredient alerts are always up to date.',
+    text: 'Recipes take the ingredients off your stock as soon as an order is sent, so you see cost, profit and how many portions are left.',
   },
   {
     icon: FiBarChart2,
     tag: 'RUN THE WHOLE RESTAURANT',
     title: 'One clear back office.',
-    text: 'Suppliers, purchase orders, accounting, payroll with EPF and ETF, cash sessions and reports — connected to every sale.',
+    text: 'Suppliers, accounting, payroll with EPF and ETF, cash sessions and reports. Every sale goes into your books without typing.',
   },
 ];
 
@@ -55,15 +58,23 @@ const faqs = [
   ],
   [
     'Can the kitchen see orders as soon as they are placed?',
-    'Yes. Every POS order sends a KOT to the kitchen display, where staff move tickets from New orders to Preparing to Ready to serve. You can also print KOTs on an 80 mm printer. Try it in the interactive demo above.',
+    'Yes. Every order goes to the kitchen screen by itself, oldest first, and it checks for new ones every 5 seconds with a sound. An order turns amber after 10 minutes and red after 20. You can also print KOTs on an 80 mm printer.',
+  ],
+  [
+    'What if a table orders more later?',
+    'Choose the same table, add the new items and hold the bill again. Only the new items print for the kitchen. When the guest is ready, close the bill and one full bill prints with every item from every round.',
   ],
   [
     'Does RestoMaster work if the internet drops?',
-    'Each plan includes offline days for the register — 1 day on Starter, 3 on Growth and 7 on Enterprise. Ask our team how syncing works for your outlets and devices.',
+    'Yes, on an Android register. It keeps selling offline and sends the sales later: up to 1 day on Starter, 3 on Growth and 7 on Enterprise.',
   ],
   [
     'Can I try RestoMaster before choosing a package?',
-    'Yes — use Try RestoMaster or Request a demo to open WhatsApp at 070 731 2180 with a RestoMaster enquiry. Our team can confirm trial access, duration and device requirements.',
+    'Yes. The free trial lasts 14 days with everything open. When it ends the system pauses, but your data is kept safe until you choose a package. Use Try RestoMaster to start, or message us on WhatsApp at 070 731 2180.',
+  ],
+  [
+    'How do I pay?',
+    'By bank transfer, monthly or annually. Type the transfer reference and date in RestoMaster, and we check it and switch your package on.',
   ],
   [
     'Does this demo create real orders?',
@@ -91,7 +102,9 @@ export default function RestoMaster() {
   const navLinks = [
     ['Why RestoMaster?', '#features'],
     ['Product preview', '#preview'],
+    ['How it works', '#how-it-works'],
     ['Packages', '#packages'],
+    ['Guide', '#system-document'],
     ['FAQs', '#faq'],
   ];
 
@@ -163,8 +176,8 @@ export default function RestoMaster() {
                 In one flow.
               </h1>
               <p>
-                From the first order to the final bill. RestoMaster connects your POS, kitchen display, recipes, stock,
-                suppliers and accounts — so service runs smoothly and every plate earns its place.
+                From the first order to the final bill. RestoMaster keeps one open bill for each table, tells the kitchen
+                what to cook and updates your stock and accounts by itself.
               </p>
               <div className={s.actions}>
                 <Link className={s.primary} to="/order?product=restomaster">
@@ -221,6 +234,7 @@ export default function RestoMaster() {
           <RestoWorkspace />
         </section>
 
+        <ProductDocument {...restoGuide.document} />
         <section className={s.industryStrip} aria-label="RestoMaster businesses">
           <span>
             GREAT FOOD.
@@ -268,7 +282,7 @@ export default function RestoMaster() {
             </span>
             <div>
               <h3>From the order to the kitchen. In the same flow.</h3>
-              <p>Place a sample order in the demo and watch its ticket appear on the kitchen display.</p>
+              <p>Hold a table’s bill in the demo and watch its ticket appear on the kitchen display.</p>
             </div>
             <a href="#preview">
               See it in action
@@ -277,6 +291,7 @@ export default function RestoMaster() {
           </div>
         </section>
 
+        <SystemGuide guide={restoGuide} part="work" />
         <section className={s.packagesSection} id="packages">
           <div className={s.centerHeading}>
             <span className={s.kicker}>A PLAN FOR YOUR KITCHEN</span>
@@ -404,6 +419,7 @@ export default function RestoMaster() {
           </div>
         </section>
 
+        <SystemGuide guide={restoGuide} part="start" />
         <section className={s.trialSection} id="trial" data-depth>
           <div className={s.trialCopy}>
             <span className={s.lightKicker}>LET’S SET YOUR TABLE</span>

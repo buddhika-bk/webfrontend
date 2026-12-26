@@ -5,6 +5,7 @@ import { SERVICES, chosenPlan, rememberPlan } from '../../../data/serviceCatalog
 import { serviceOrdersAPI } from '../../services/api';
 import { useUsdLkr, dual, rateLine, fmt, fmtLkr, fmtUsd } from '../../../data/fx';
 import Ico from '../../../components/glass/AppIcon';
+import SystemLogo from '../../../components/SystemLogo';
 import './client.css';
 
 const STATUS = {
@@ -80,7 +81,7 @@ export default function ServiceCatalog() {
       </div>
 
       <button type="button" className="svc-pos" onClick={() => document.getElementById('wp-systems')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
-        <span className="svc-pos-ic"><Ico g="🛒" /></span>
+        <SystemLogo id="mint-pos" size={38} />
         <span><b>Need a POS system?</b><span>Mint POS is ready to use — checkout, stock, customers and reports. Start a free trial below.</span></span>
         <IoArrowForward />
       </button>

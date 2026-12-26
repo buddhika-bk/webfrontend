@@ -25,7 +25,7 @@ import {
   FiUsers,
   FiX,
 } from 'react-icons/fi';
-import { lkr, restoMenu as menu, restoSales, restoTickets } from './restoMasterContent';
+import { lkr, restoBills, restoMenu as menu, restoSales, restoTables, restoTickets } from './restoMasterContent';
 import s from './RestoWorkspace.module.css';
 
 const screens = [
@@ -75,7 +75,9 @@ export default function RestoWorkspace() {
   const [category, setCategory] = useState('All items');
   const [cart, setCart] = useState({});
   const [orderType, setOrderType] = useState('Dine-in');
-  const [table, setTable] = useState('');
+  const [table, setTable] = useState('T1');
+  const [bills, setBills] = useState(restoBills);
+  const [kotNo, setKotNo] = useState(38);
   const [note, setNote] = useState('');
   const [payment, setPayment] = useState('Cash');
   const [sales, setSales] = useState(restoSales);
@@ -92,6 +94,10 @@ export default function RestoWorkspace() {
   const cartItems = Object.entries(cart).filter(([, q]) => q > 0);
   const quantity = cartItems.reduce((n, [, q]) => n + q, 0);
   const total = cartItems.reduce((n, [i, q]) => n + menu[i].price * q, 0);
+  const dineIn = orderType === 'Dine-in';
+  const bill = dineIn ? bills[table] : undefined;
+  const sum = (items) => Object.entries(items).reduce((n, [i, q]) => n + menu[i].price * q, 0);
+  const billTotal = bill ? sum(bill.items) : 0;
   const salesTotal = sales.reduce((n, x) => n + x.total, 0);
   const openTickets = tickets.length;
 
@@ -108,27 +114,57 @@ export default function RestoWorkspace() {
     setStatus(`${menu[i].name} added to the sample order.`);
   }
 
-  function takePayment() {
-    if (!quantity) return;
-    const n = 365 + sales.length - restoSales.length + 2;
-    const receiptNo = `POS-${String(n).padStart(5, '0')}`;
-    const sale = { receipt: receiptNo, customer: 'Walk-in', payment, total, type: orderType };
+  function sendKot(order, tableName) {
     const kot = {
-      id: `KOT-${String(38 + sales.length - restoSales.length).padStart(5, '0')}`,
-      order: receiptNo,
+      id: `KOT-${String(kotNo).padStart(5, '0')}`,
+      order,
       type: orderType,
-      table: orderType === 'Dine-in' ? table || 'T1' : '',
+      table: tableName,
       stage: 'new',
       minutes: 0,
       note,
       items: cartItems.map(([i, q]) => [menu[i].name, q]),
     };
-    setSales((prev) => [sale, ...prev]);
+    setKotNo(kotNo + 1);
     setTickets((prev) => [kot, ...prev]);
     setCart({});
     setNote('');
+    return kot.id;
+  }
+
+  function addSale(amount) {
+    const receiptNo = `POS-${String(367 + sales.length - restoSales.length).padStart(5, '0')}`;
+    const sale = { receipt: receiptNo, customer: 'Walk-in', payment, total: amount, type: orderType };
+    setSales((prev) => [sale, ...prev]);
     setReceipt(sale);
-    setStatus(`Demo order ${receiptNo} paid and ${kot.id} sent to the kitchen display. No payment was taken.`);
+    return receiptNo;
+  }
+
+  // Dine-in: the bill stays open and each round prints only its new items.
+  function holdBill() {
+    if (!quantity) return;
+    const id = bill?.id || `TAB-${String(kotNo).padStart(5, '0')}`;
+    const items = { ...bill?.items };
+    cartItems.forEach(([i, q]) => {
+      items[i] = (items[i] || 0) + q;
+    });
+    setBills((prev) => ({ ...prev, [table]: { id, items } }));
+    const kot = sendKot(id, table);
+    setStatus(`${kot} sent to the kitchen display. Table ${table} stays open and nothing is charged yet.`);
+  }
+
+  function closeBill() {
+    if (!bill || quantity) return;
+    const receiptNo = addSale(billTotal);
+    setBills(({ [table]: _closed, ...rest }) => rest);
+    setStatus(`Table ${table} closed. One full bill printed as ${receiptNo}. No payment was taken in this demo.`);
+  }
+
+  function takePayment() {
+    if (!quantity) return;
+    const receiptNo = addSale(total);
+    const kot = sendKot(receiptNo, '');
+    setStatus(`Demo order ${receiptNo} paid and ${kot} sent to the kitchen display. No payment was taken.`);
   }
 
   function move(id, dir) {
@@ -168,7 +204,10 @@ export default function RestoWorkspace() {
     setCategory('All items');
     setReceipt(null);
     setNote('');
-    setTable('');
+    setTable('T1');
+    setBills(restoBills);
+    setKotNo(38);
+    setOrderType('Dine-in');
     setStatus('Demo reset to its starting state.');
   }
 
@@ -343,6 +382,16 @@ export default function RestoWorkspace() {
                       </button>
                     ))}
                   </div>
+                  {dineIn && (
+                    <div className={s.tables} role="group" aria-label="Tables">
+                      {restoTables.map((name) => (
+                        <button key={name} aria-pressed={table === name} data-open={!!bills[name] || undefined} onClick={() => setTable(name)}>
+                          <b>{name}</b>
+                          <small>{bills[name] ? lkr(sum(bills[name].items)) : 'Free'}</small>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   <div className={s.checkout}>
                     <div className={s.products}>
                       {filtered.map((m) => (
@@ -368,7 +417,7 @@ export default function RestoWorkspace() {
 
                     <div className={s.order}>
                       <div className={s.orderTitle}>
-                        <strong>Current order</strong>
+                        <strong>{dineIn ? `Table ${table}` : 'Current order'}</strong>
                         <button onClick={() => setCart({})} disabled={!quantity}>
                           Clear
                         </button>
@@ -382,17 +431,24 @@ export default function RestoWorkspace() {
                         ))}
                       </div>
                       <div className={s.orderFields}>
-                        {orderType === 'Dine-in' && (
-                          <label>
-                            Table
-                            <input placeholder="e.g. T4" value={table} onChange={(e) => setTable(e.target.value)} />
-                          </label>
-                        )}
                         <label>
                           Kitchen note
                           <input placeholder="e.g. less spicy, no onion" value={note} onChange={(e) => setNote(e.target.value)} />
                         </label>
                       </div>
+                      {bill && (
+                        <div className={s.openBill}>
+                          <span>
+                            On the bill · {bill.id}
+                            <b>{lkr(billTotal)}</b>
+                          </span>
+                          {Object.entries(bill.items).map(([i, q]) => (
+                            <small key={i}>
+                              {q} × {menu[i].name}
+                            </small>
+                          ))}
+                        </div>
+                      )}
                       <div className={s.orderItems}>
                         {cartItems.length ? (
                           cartItems.map(([i, q]) => (
@@ -414,14 +470,14 @@ export default function RestoWorkspace() {
                         ) : (
                           <div className={s.emptyCart}>
                             <FiShoppingCart />
-                            <strong>Your cart is empty</strong>
-                            <span>Select a dish to start an order.</span>
+                            <strong>{bill ? 'Nothing new to send' : 'No items yet'}</strong>
+                            <span>{bill ? 'Tap a dish for another round, or close the bill.' : 'Tap a dish to start an order.'}</span>
                           </div>
                         )}
                       </div>
                       <div className={s.totals}>
                         <span>
-                          Subtotal<b>{lkr(total)}</b>
+                          Subtotal<b>{lkr(total + billTotal)}</b>
                         </span>
                         <span>
                           Discount<b>{lkr(0)}</b>
@@ -430,19 +486,35 @@ export default function RestoWorkspace() {
                           Tax (demo)<b>{lkr(0)}</b>
                         </span>
                         <strong>
-                          Total <b>{lkr(total)}</b>
+                          Total <b>{lkr(total + billTotal)}</b>
                         </strong>
                       </div>
-                      <select aria-label="Payment method" value={payment} onChange={(e) => setPayment(e.target.value)}>
-                        {['Cash', 'Card', 'Bank transfer'].map((p) => (
-                          <option key={p}>{p}</option>
-                        ))}
-                      </select>
-                      <button className={s.greenButton} disabled={!quantity} onClick={takePayment}>
-                        <FiCreditCard />
-                        Take payment &amp; send KOT
-                        <FiArrowRight />
-                      </button>
+                      {(!dineIn || (bill && !quantity)) && (
+                        <select aria-label="Payment method" value={payment} onChange={(e) => setPayment(e.target.value)}>
+                          {['Cash', 'Card', 'Bank transfer'].map((p) => (
+                            <option key={p}>{p}</option>
+                          ))}
+                        </select>
+                      )}
+                      {!dineIn ? (
+                        <button className={s.greenButton} disabled={!quantity} onClick={takePayment}>
+                          <FiCreditCard />
+                          Take payment &amp; send KOT
+                          <FiArrowRight />
+                        </button>
+                      ) : bill && !quantity ? (
+                        <button className={s.greenButton} onClick={closeBill}>
+                          <FiCreditCard />
+                          Close bill &amp; print
+                          <FiArrowRight />
+                        </button>
+                      ) : (
+                        <button className={s.greenButton} disabled={!quantity} onClick={holdBill}>
+                          <FiPrinter />
+                          Hold bill &amp; print KOT
+                          <FiArrowRight />
+                        </button>
+                      )}
                       <small className={s.paymentNote}>Sample order only · no real payment</small>
                     </div>
                   </div>

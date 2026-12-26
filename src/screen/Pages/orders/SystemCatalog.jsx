@@ -4,10 +4,8 @@ import { useSystems } from './SystemPlans';
 import { orderStatus, lkr } from './orderStatus';
 import './Orders.css';
 import './SystemPlans.css';
-import Ico from '../../../components/glass/AppIcon';
+import SystemLogo from '../../../components/SystemLogo';
 import UsdHint from '../../../components/UsdHint';
-
-const ICONS = { 'mint-pos': <Ico g="🛒" />, restomaster: <Ico g="🍽️" />, salonflow: <Ico g="💇" />, 'webpoint-one': <Ico g="🏢" />, 'webpoint-lms': <Ico g="🎓" /> };
 
 /** Services page → the five WebPoint systems, each with a free-trial button (or its current status). */
 export default function SystemCatalog() {
@@ -29,7 +27,7 @@ export default function SystemCatalog() {
           return (
             <article key={p.key} className="sp-sys" style={{ '--acc': p.accent }}>
               <div className="sp-sys-top">
-                <span className="sp-sys-icon">{ICONS[p.key] || <Ico g="◈" />}</span>
+                <SystemLogo id={p.key} size={46} />
                 {o && <span className={`ord-badge ord-badge--${orderStatus(o.displayStatus || o.status).tone}`}>{orderStatus(o.displayStatus || o.status).label}</span>}
               </div>
               <h3>{p.name}</h3>

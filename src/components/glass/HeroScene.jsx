@@ -151,21 +151,23 @@ export default function HeroScene({ screens, onSelect, onFront, className }) {
         g.fillStyle = sheen;
         g.fill();
 
-        // code badge
-        rr(g, 30, 32, 136, 136, 38);
-        const badge = g.createLinearGradient(30, 32, 166, 168);
-        badge.addColorStop(0, s.accent);
-        badge.addColorStop(1, 'rgba(10, 16, 40, 0.9)');
-        g.fillStyle = badge;
-        g.fill();
-        g.lineWidth = 2;
-        g.strokeStyle = 'rgba(255,255,255,0.35)';
-        g.stroke();
-        g.fillStyle = '#fff';
-        g.textAlign = 'center';
-        g.textBaseline = 'middle';
-        g.font = '800 44px "JetBrains Mono", monospace';
-        g.fillText(s.code, 98, 102);
+        // the product's own logo is painted once it has loaded; the others get a code badge
+        if (!s.logo) {
+          rr(g, 30, 32, 136, 136, 38);
+          const badge = g.createLinearGradient(30, 32, 166, 168);
+          badge.addColorStop(0, s.accent);
+          badge.addColorStop(1, 'rgba(10, 16, 40, 0.9)');
+          g.fillStyle = badge;
+          g.fill();
+          g.lineWidth = 2;
+          g.strokeStyle = 'rgba(255,255,255,0.35)';
+          g.stroke();
+          g.fillStyle = '#fff';
+          g.textAlign = 'center';
+          g.textBaseline = 'middle';
+          g.font = '800 44px "JetBrains Mono", monospace';
+          g.fillText(s.code, 98, 102);
+        }
 
         // name + kind (shrink to fit)
         g.textAlign = 'left';
@@ -194,6 +196,16 @@ export default function HeroScene({ screens, onSelect, onFront, className }) {
         const t = new THREE.CanvasTexture(c);
         t.colorSpace = THREE.SRGBColorSpace;
         t.anisotropy = 4;
+        if (s.logo) {
+          const logo = new Image();
+          logo.onload = () => {
+            if (disposed) return;
+            const k = Math.min(136 / logo.width, 136 / logo.height);
+            g.drawImage(logo, 98 - (logo.width * k) / 2, 100 - (logo.height * k) / 2, logo.width * k, logo.height * k);
+            t.needsUpdate = true;
+          };
+          logo.src = s.logo;
+        }
         return t;
       };
 

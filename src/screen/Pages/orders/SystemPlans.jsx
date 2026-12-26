@@ -4,6 +4,7 @@ import { ordersAPI } from '../../services/api';
 import { orderStatus, fmtDate, lkr } from './orderStatus';
 import './Orders.css';
 import './SystemPlans.css';
+import SystemLogo from '../../../components/SystemLogo';
 import Ico from '../../../components/glass/AppIcon';
 
 const DAY = 864e5;
@@ -193,7 +194,8 @@ export default function SystemPlans() {
             return (
               <article key={o._id} className="ord-card sp-card">
                 <header>
-                  <div>
+                  <SystemLogo id={o.product?.key} size={42} />
+                  <div style={{ flex: 1 }}>
                     <span className="ord-no">{o.orderNo}</span>
                     <h3>{o.product?.name} <small>· {o.plan?.name}</small></h3>
                     <p className="ord-sub">{lkr(o.plan?.amount)} / {perLabel(o.plan?.billingCycle)}{o.status !== 'active' ? ' after the trial' : ''}</p>
@@ -239,6 +241,7 @@ export default function SystemPlans() {
             {notOwned.map((p) => (
               <Link key={p.key} to={`/order?product=${p.key}`} className="sp-addon" style={{ '--acc': p.accent }}>
                 <i />
+                <SystemLogo id={p.key} size={36} />
                 <b>{p.name}</b>
                 <span>{p.tagline}</span>
                 <em>From {lkr(Math.min(...p.plans.map((x) => x.monthly)))} / month</em>

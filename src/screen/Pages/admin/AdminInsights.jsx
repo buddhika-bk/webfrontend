@@ -25,7 +25,8 @@ const PRODUCT_COLORS = {
   RestoMaster: '#6c63ff',
   SalonFlow: '#8b7bff',
   'Webpoint One': '#5aa9ff',
-  'Webpoint LMS': '#ff9f5a',
+  'LMS System': '#ff9f5a',
+  'Webpoint LMS': '#ff9f5a', // name on orders placed before the new LMS
 };
 const colorFor = (name, i) => PRODUCT_COLORS[name] || ['#6c63ff', '#5aa9ff', '#5ee2b5', '#8b7bff', '#ff9f5a'][i % 5];
 
